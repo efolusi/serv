@@ -1,0 +1,541 @@
+/**
+ * What the page says, sentence by sentence, and where in serv it is true.
+ *
+ * Every prose sentence of lib/landing/copy.ts is here, in both languages, next to the places of the
+ * source of serv at CHECKED_COMMIT that carry its fact (`src`: a file and a phrase the file contains).
+ * test/page-facts.test.ts holds the page to this list from both sides:
+ *   - the sentences of the page and the sentences here are the same set, so a sentence that is changed,
+ *     added or dropped on the page fails until its fact is looked at again;
+ *   - with SERV_CLI_DIR, every phrase is found in its file, so a fact that the source does not carry fails;
+ *   - a sentence that names a price, a token, a hosted service or a rent is marked `denies`, and says
+ *     "no", "not" or "only": nothing on the page reads as an offer.
+ * A fact that no phrase can carry (an absence, or a fact of the brand) says how it was checked in `by`;
+ * `none` lists patterns that no path of the source tree may match, for an absence the tree can show.
+ *
+ * The two sentences of a pair are the same claim in each language: change both together.
+ */
+
+export type Src = readonly [file: string, phrase: string]
+export type Fact = {
+  key: string
+  say: readonly (readonly [en: string, id: string])[]
+  src: readonly Src[]
+  /** How a fact that a phrase of the source cannot carry was checked. */
+  by?: string
+  /** Patterns (as text) that no path of the source tree may match. */
+  none?: readonly string[]
+  /** The sentence denies or limits what a word of an offer would promise. */
+  denies?: true
+}
+
+export const FACTS: readonly Fact[] = [
+  {
+    key: "headline",
+    say: [
+      ["Run an app and its database from a chain instead of a server you keep alive.", "Jalankan aplikasi dan basis datanya dari blockchain tanpa peladen yang harus dijaga."],
+      ["serv · Run apps from a chain instead of a server", "serv · Jalankan aplikasi dari blockchain tanpa peladen"],
+      ["Run apps from a chain instead of a server", "Jalankan aplikasi dari blockchain tanpa peladen"],
+    ],
+    src: [
+      ["README.md", "with a blockchain as their home instead of a server you keep alive"],
+    ],
+  },
+  {
+    key: "ordered-log-on-evm-chain",
+    say: [
+      ["Every write goes into an ordered log on an EVM chain.", "Setiap penulisan masuk ke log berurutan di blockchain EVM."],
+      ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi dan basis datanya dari log berurutan di blockchain EVM."],
+    ],
+    src: [
+      ["README.md", "serv keeps one ordered log of writes per app on the chain"],
+      ["README.md", "EVM chains first"],
+      ["README.md", "Every app on a node has a SQL database (SQLite)."],
+      ["docs/compatibility.md", "| Files of a program | works |"],
+      ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
+    ],
+  },
+  {
+    key: "any-computer-replays",
+    say: [
+      ["Any computer that runs serv replays that log into the same app, the same database and the same files.", "Komputer mana pun yang menjalankan serv memutar ulang log itu menjadi aplikasi, basis data, dan berkas yang sama."],
+      ["A node, any computer that runs serv, reads the list from the start and works out the state of the app and its services.", "Node, yaitu komputer mana pun yang menjalankan serv, membaca daftar itu dari awal dan menghitung keadaan aplikasi beserta layanannya."],
+    ],
+    src: [
+      ["README.md", "A node, any computer running `serv`, replays the log into the state of the app and its services."],
+    ],
+  },
+  {
+    key: "what-the-log-holds",
+    say: [
+      ["A log on the chain, replayed by any node", "Log di blockchain, diputar ulang oleh node mana pun"],
+      ["For each app, serv keeps one ordered list of writes on an EVM chain: the code of the app, its files and every request that changes something.", "Untuk setiap aplikasi, serv menyimpan satu daftar penulisan berurutan di blockchain EVM: kode aplikasi, berkasnya, dan setiap permintaan yang mengubah sesuatu."],
+      ["The code of the app", "Kode aplikasi"],
+      ["A file of its site", "Sebuah berkas situsnya"],
+      ["A request that changes something", "Permintaan yang mengubah sesuatu"],
+      ["A value for key-value storage", "Sebuah nilai untuk penyimpanan key-value"],
+      ["A job pushed to a queue", "Sebuah tugas yang dimasukkan ke antrean"],
+    ],
+    src: [
+      ["README.md", "serv keeps one ordered log of writes per app on the chain, the app's code included."],
+      ["docs/compatibility.md", "| Static site | works | Files as blobs in the log, served by any node |"],
+      ["docs/compatibility.md", "**A request that changes something is written to the log with its body and these headers"],
+      ["README.md", "A write is an entry of the log"],
+      ["docs/compatibility.md", "| Key-value | works |"],
+      ["docs/compatibility.md", "| Queue | works |"],
+    ],
+  },
+  {
+    key: "checked-on-a-local-chain-only",
+    say: [
+      ["Early software, checked on a local chain only, against commit b20a23e (v0.21.0).", "Perangkat lunak tahap awal, baru diperiksa di blockchain lokal, terhadap commit b20a23e (v0.21.0)."],
+      ["Early: checked on a local chain only, no release yet.", "Masih awal: baru diperiksa di blockchain lokal."],
+    ],
+    src: [
+      ["docs/compatibility.md", "State: v0.21.0, checked on a local chain only."],
+      ["cmd/serv/main.go", "const version = \"0.21.0\""],
+      ["README.md", "early"],
+    ],
+    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step",
+  },
+  {
+    key: "no-release-no-service-no-token",
+    say: [
+      ["There is no release, no hosted service and no token.", "Belum ada rilis, layanan terkelola, maupun token."],
+      ["No release, no price, no token, no dashboard", "Belum ada rilis, harga, token, atau dasbor"],
+      ["There is no git tag and no release.", "Belum ada tag git dan rilis."],
+      ["There is no price, no token to buy and no hosted service.", "Belum ada harga, token untuk dibeli, atau layanan terkelola."],
+      ["There is no dashboard.", "Dasbor belum ada."],
+      ["There is no release and no installer yet.", "Belum ada rilis dan belum ada pemasang."],
+    ],
+    src: [],
+    by: "absence: no git tag in the repository at b20a23e (`git tag -l` empty, 2026-12-19) and no file of a dashboard, a price, a token or an installer in its tree",
+    none: ["dashboard","pricing|billing|checkout|invoice","^contracts/[^/]*Token\\.sol$","(^|/)install(er)?\\.(sh|ps1)$|goreleaser"],
+    denies: true,
+  },
+  {
+    key: "limits-at-the-checked-commit",
+    say: [
+      ["These are the limits at commit b20a23e.", "Berikut batasannya pada commit b20a23e."],
+    ],
+    src: [],
+    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step",
+  },
+  {
+    key: "nothing-of-value",
+    say: [
+      ["Do not put anything of value on it.", "Jangan taruh apa pun yang berharga di dalamnya."],
+      ["Early software on a real chain can lose your data or your money.", "Perangkat lunak tahap awal di blockchain sungguhan bisa menghilangkan data atau uang."],
+    ],
+    src: [
+      ["README.md", "Do not put anything of value on it."],
+    ],
+  },
+  {
+    key: "sample-is-the-example",
+    say: [
+      ["The guestbook example from the repository.", "Contoh guestbook dari repositori."],
+    ],
+    src: [
+      ["README.md", "The example is a guestbook: a static page, a dynamic site written in Go, and its data."],
+      ["examples/guestbook/serv.yaml", "guestbook:"],
+    ],
+  },
+  {
+    key: "hash-is-shortened",
+    say: [
+      ["The hash is shortened at the ellipsis.", "Hash dipersingkat pada tanda elipsis."],
+      ["Its hash is shortened at the ellipsis.", "Hash-nya dipersingkat pada tanda elipsis."],
+    ],
+    src: [
+      ["cmd/serv/machine.go", "\"steps: %d\\nhash:  %s\\n\""],
+    ],
+    by: "the hash in the boxes is cut at the ellipsis: test/cli-source.test.ts reads both boxes against the format strings of serv",
+  },
+  {
+    key: "two-nodes-same-state",
+    say: [
+      ["A node on one computer", "Node di satu komputer"],
+      ["The app and its services, built from the log.", "Aplikasi dan layanannya, disusun dari log."],
+      ["A node on another", "Node di komputer lain"],
+      ["The same, built from the same log, with an account of its own.", "Hal yang sama, disusun dari log yang sama, dengan akun sendiri."],
+      ["Any node replaces any other", "Node mana pun bisa menggantikan yang lain"],
+      ["A node keeps nothing that the chain cannot give back.", "Node tidak menyimpan apa pun yang tidak bisa dikembalikan blockchain."],
+      ["Checked on a local chain: a second node with another account read the chain and reached the same state root.", "Diperiksa di blockchain lokal: node kedua dengan akun lain membaca blockchain dan mencapai akar keadaan (state root) yang sama."],
+    ],
+    src: [
+      ["README.md", "A node keeps nothing the chain cannot give back, so any node replaces any other."],
+      ["docs/design.md", "**Any node replaces any other.** Checked: a second node with another account read the chain and reached the same state root."],
+      ["docs/compatibility.md", "| Two nodes with different accounts on one chain agree; an account that is not a writer is refused | works | |"],
+      ["README.md", "replays the log into the state of the app and its services"],
+    ],
+  },
+  {
+    key: "reads-from-memory",
+    say: [
+      ["Reads come from memory", "Pembacaan dari memori"],
+      ["A read is answered from the memory of a node.", "Pembacaan dijawab dari memori sebuah node."],
+      ["Only writes cost gas and wait for a block.", "Hanya penulisan yang memakan gas dan menunggu satu blok."],
+    ],
+    src: [
+      ["docs/design.md", "**Reads are free and fast** (from a node's memory). Only writes cost gas and wait for a block."],
+    ],
+  },
+  {
+    key: "history-is-checked",
+    say: [
+      ["History is checked", "Riwayat diperiksa"],
+      ["A node checks every entry against the head hash kept in the contract, so the log cannot be rewritten unseen.", "Node memeriksa setiap entri terhadap hash kepala yang tersimpan di kontrak, jadi log tidak bisa ditulis ulang tanpa terlihat."],
+      ["A failed request changes nothing, on every node alike.", "Permintaan yang gagal tidak mengubah apa pun, di setiap node."],
+    ],
+    src: [
+      ["docs/design.md", "**History cannot be rewritten.** A node checks every entry against the head hash in the contract."],
+      ["docs/design.md", "**A failed request changes nothing**, on every node alike."],
+    ],
+  },
+  {
+    key: "four-kinds-and-the-services",
+    say: [
+      ["Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the serv SDK | works |"],
+      ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works |"],
+      ["docs/compatibility.md", "| Container image (Dockerfile, OCI image) | works, in part |"],
+      ["docs/compatibility.md", "| `docker-compose.yml`, `serv up` | works, in part |"],
+      ["docs/compatibility.md", "| Key-value | works |"],
+      ["docs/compatibility.md", "| Cache with expiry | works |"],
+      ["docs/compatibility.md", "| Queue | works |"],
+      ["docs/compatibility.md", "| Files of a program | works |"],
+      ["docs/compatibility.md", "| SQL: SQLite | works |"],
+    ],
+  },
+  {
+    key: "go-wasm-app",
+    say: [
+      ["Go compiled to WebAssembly", "Go yang dikompilasi ke WebAssembly"],
+      ["`serv up` reads a file that names the app, its code and its static site.", "`serv up` membaca satu berkas yang menyebut aplikasi, kodenya, dan situs statisnya."],
+      ["The app uses the serv SDK: a `GET` is a question that the node answers from its state, and every other method is written to the chain first.", "Aplikasi memakai SDK serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu."],
+      ["Run `serv up` again after a change: only files and code that changed are written.", "Jalankan `serv up` lagi setelah ada perubahan: hanya berkas dan kode yang berubah yang ditulis."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the serv SDK | works | `examples/guestbook` |"],
+      ["README.md", "`serv up` reads a file that names the app, its code and its static site"],
+      ["README.md", "a `GET` is a question the node answers from its state; every other method is written to the chain first, then run by every node."],
+      ["README.md", "Run `serv up` again after a change: only files and code that changed are written."],
+    ],
+  },
+  {
+    key: "linux-program",
+    say: [
+      ["A Linux program", "Program Linux"],
+      ["A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`.", "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`."],
+      ["Only Go was tried.", "Baru Go yang dicoba."],
+      ["It runs in serv's own machine, which answers the system calls itself.", "Program berjalan di mesin milik serv sendiri, yang menjawab sendiri panggilan sistemnya."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works | Built for Linux on RISC-V, statically linked. Either a server that listens on a port"],
+      ["docs/compatibility.md", "| Rust, C, C++, Zig | not yet |"],
+      ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
+      ["docs/design.md", "serv's own RISC-V machine answers Linux system calls itself"],
+    ],
+  },
+  {
+    key: "images-and-compose-files",
+    say: [
+      ["Container images and compose files", "Image kontainer dan berkas compose"],
+      ["From an ordinary Dockerfile, or a `docker-compose.yml` whose services become one app.", "Dari Dockerfile biasa, atau `docker-compose.yml` yang layanannya menjadi satu aplikasi."],
+      ["Python 3.13 and Node.js 22 were tried, unchanged; packages from pip or npm, and frameworks, were not.", "Python 3.13 dan Node.js 22 dicoba tanpa diubah; paket pip atau npm, dan kerangka kerja, belum dicoba."],
+      ["`postgres` is the official image, run as it is; `redis` is the one serv has itself.", "`postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki serv sendiri."],
+      ["Docker builds the images for `linux/riscv64`, and is not needed after that.", "Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya."],
+      ["Many compose files run, not all: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen.", "Banyak berkas compose berjalan, tetapi tidak semua: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara dua permintaan tidak berjalan."],
+      ["The example takes about a minute and a half to start.", "Contohnya perlu sekitar satu setengah menit untuk mulai."],
+    ],
+    src: [
+      ["docs/compatibility.md", "An image from an ordinary Dockerfile runs"],
+      ["docs/compatibility.md", "| `docker-compose.yml`, `serv up` | works, in part | All services are one app"],
+      ["docs/compatibility.md", "CPython 3.13 of the image `python:3.13-alpine` for `linux/riscv64`, unchanged"],
+      ["docs/compatibility.md", "Node.js 22 of Alpine 3.22 for `riscv64`, unchanged"],
+      ["docs/compatibility.md", "Not tried: packages of `pip`, frameworks"],
+      ["docs/compatibility.md", "Not tried: packages of `npm`, frameworks"],
+      ["README.md", "`postgres` is the official image, run as it is; `redis` is the one serv has itself."],
+      ["README.md", "Docker builds the images for `linux/riscv64`, and is not needed after that."],
+      ["docs/compatibility.md", "an image has to exist for that processor"],
+      ["docs/compatibility.md", "| Outgoing network calls from an app | not yet |"],
+      ["docs/compatibility.md", "**Refused**: more than one Redis, `secrets`, `configs`"],
+      ["docs/compatibility.md", "Work between requests does not happen"],
+      ["README.md", "The example takes about a minute and a half to start"],
+    ],
+  },
+  {
+    key: "sql-and-the-rest-over-http",
+    say: [
+      ["SQL, key-value, cache, queue and files", "SQL, key-value, cache, antrean, dan berkas"],
+      ["A SQLite database inside the state machine, over HTTP, and the rest on the same address, `127.0.0.1:7377` by default in `serv dev`.", "Basis data SQLite di dalam mesin keadaan, lewat HTTP, dan sisanya di alamat yang sama, secara bawaan `127.0.0.1:7377` pada `serv dev`."],
+      ["Every node ends with the same database file, byte for byte.", "Setiap node berakhir dengan berkas basis data yang sama, byte demi byte."],
+      ["SQL whose result could differ between nodes is refused: `random()`, the date and time functions, `PRAGMA`, `ATTACH`.", "SQL yang hasilnya bisa berbeda antarnode ditolak: `random()`, fungsi tanggal dan waktu, `PRAGMA`, `ATTACH`."],
+    ],
+    src: [
+      ["docs/design.md", "| Database (SQL) | SQLite inside the state machine |"],
+      ["docs/compatibility.md", "| SQL: SQLite | works | Through serv's HTTP API."],
+      ["README.md", "`serv dev` listens there at 127.0.0.1:7377"],
+      ["README.md", "A write is an entry of the log, so every node ends with the same database file, byte for byte."],
+      ["docs/design.md", "**Reads are free and fast** (from a node's memory)."],
+      ["README.md", "SQL whose result would differ between nodes is refused: `random()`, `uuid()`, the date and time functions"],
+      ["README.md", "`PRAGMA`, `ATTACH`."],
+    ],
+  },
+  {
+    key: "redis-and-postgres-clients",
+    say: [
+      ["Redis and Postgres clients", "Klien Redis dan Postgres"],
+      ["A node started with `-redis` or `-postgres` answers Redis clients or Postgres drivers on a local address.", "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal."],
+      ["Neither asks for a password.", "Keduanya tidak meminta kata sandi."],
+      ["Strings, hashes, sets, sorted sets, lists, counters, expiry and transactions work in Redis; streams, publish and subscribe, scripts and `BLPOP` do not yet.", "String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum."],
+      ["The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client has no transaction that spans more than one statement.", "SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien tidak punya transaksi yang mencakup lebih dari satu pernyataan."],
+      ["For the real server, use the official `postgres` image in a compose file.", "Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose."],
+    ],
+    src: [
+      ["docs/compatibility.md", "a node started with `-redis 127.0.0.1:6379`"],
+      ["docs/compatibility.md", "a node started with `-postgres 127.0.0.1:5432`"],
+      ["docs/compatibility.md", "there are no passwords"],
+      ["docs/compatibility.md", "no password is asked and TLS is refused"],
+      ["docs/compatibility.md", "strings (`SET` with all its options"],
+      ["docs/compatibility.md", "counters (`INCR`, `INCRBY`, `INCRBYFLOAT`), hashes, sets, sorted sets, lists"],
+      ["docs/compatibility.md", "times to live"],
+      ["docs/compatibility.md", "transactions (`MULTI`, `EXEC`, `WATCH`)"],
+      ["docs/compatibility.md", "Not yet: waiting (`BLPOP`), streams, publish and subscribe, scripts (`EVAL`)"],
+      ["docs/compatibility.md", "Tried with `psql` 17 and these drivers"],
+      ["docs/compatibility.md", "**The SQL is that of the SQL service (SQLite), not that of Postgres**: no `pg_catalog` (so `\\d` fails)"],
+      ["docs/compatibility.md", "**From outside, no transactions over more than one statement**"],
+      ["docs/compatibility.md", "The official image, in a `docker-compose.yml`: `image: postgres:17-alpine`. It is the real server"],
+    ],
+  },
+  {
+    key: "sealed-for-owner-and-readers",
+    say: [
+      ["Private unless the owner says public", "Privat, kecuali pemilik menyatakan publik"],
+      ["What an app writes to the chain is sealed.", "Apa yang ditulis aplikasi ke blockchain disegel."],
+      ["Only the owner and the readers the owner names can open it, and every node that runs the app is one of them.", "Hanya pemilik dan pembaca yang disebut pemilik yang bisa membukanya, dan setiap node yang menjalankan aplikasi itu adalah salah satunya."],
+      ["The code of the app and its files", "Kode aplikasi dan berkasnya"],
+      ["Its variables", "Variabelnya"],
+      ["Every request that changes something, with its cookies", "Setiap permintaan yang mengubah sesuatu, beserta cookie-nya"],
+    ],
+    src: [
+      ["README.md", "What an app writes to the chain is sealed: its code, its files, the variables, and every request with its cookies. Only the owner and the readers the owner names can open it."],
+      ["README.md", "An app is private from its first entry on or never."],
+      ["docs/compatibility.md", "**A node that runs the app reads all of it.**"],
+    ],
+  },
+  {
+    key: "sealed-with",
+    say: [
+      ["Entries are sealed with XChaCha20-Poly1305.", "Entri disegel dengan XChaCha20-Poly1305."],
+      ["Each reader gets the key sealed with ML-KEM-768 and X25519 together.", "Setiap pembaca menerima kuncinya yang disegel dengan ML-KEM-768 dan X25519 bersama-sama."],
+    ],
+    src: [
+      ["docs/compatibility.md", "XChaCha20-Poly1305 for the entries, ML-KEM-768 with X25519 for their keys"],
+      ["docs/design.md", "ML-KEM-768 and X25519 together"],
+    ],
+  },
+  {
+    key: "still-visible",
+    say: [
+      ["When something is written, and by which account", "Kapan sesuatu ditulis, dan oleh akun mana"],
+      ["About how large it is, filled up to about 130 sizes", "Kira-kira seberapa besar, dibulatkan ke atas ke sekitar 130 ukuran"],
+      ["That the app exists, how many readers it has, and when they change", "Bahwa aplikasi itu ada, berapa pembacanya, dan kapan mereka berubah"],
+      ["That a reading key is the same one as in another app", "Bahwa sebuah kunci baca sama dengan kunci di aplikasi lain"],
+    ],
+    src: [
+      ["docs/compatibility.md", "when something is written, by which account, about how large it is (filled up to about 130 sizes), that the app exists, how many readers it has, when they change, and that a reading key is the same one as in another app"],
+    ],
+  },
+  {
+    key: "naming-a-reader",
+    say: [
+      ["A friend prints their key with `serv key` and you put it under `readers:`.", "Pembaca mencetak kuncinya dengan `serv key`, lalu pemilik menaruhnya di bawah `readers:`."],
+      ["An app that everybody may read and check says `public: true`; an app is private from its first entry on, or never.", "Aplikasi yang boleh dibaca dan diperiksa siapa saja memakai `public: true`; aplikasi privat sejak entri pertamanya, atau tidak sama sekali."],
+      ["Keep a copy of the reading key file that the first `serv up` on a chain makes: without it, and without a node that can still read the app, its data is lost for good.", "Simpan salinan berkas kunci baca yang dibuat `serv up` pertama di sebuah blockchain: tanpa berkas itu dan tanpa node yang masih bisa membaca aplikasinya, datanya hilang selamanya."],
+    ],
+    src: [
+      ["README.md", "They print their public key with `serv key`, and you put it in `serv.yaml`"],
+      ["README.md", "readers: [node-of-a-friend.pub]"],
+      ["README.md", "An app that everybody may read and check says `public: true`"],
+      ["README.md", "An app is private from its first entry on or never."],
+      ["README.md", "The first `serv up` on a chain makes a reading key on your computer and says in which file it is."],
+      ["README.md", "**Keep a copy of that file**: without it, and without a node that can still read the app, its data is lost for good."],
+    ],
+  },
+  {
+    key: "limit-local-chain",
+    say: [
+      ["Local chain only", "Hanya blockchain lokal"],
+      ["Everything was checked on a local EVM chain, with no more than two nodes and no load.", "Semuanya diperiksa di blockchain EVM lokal, dengan paling banyak dua node dan tanpa beban."],
+      ["There is no public test network and no network of node operators.", "Belum ada jaringan uji publik dan belum ada jaringan operator node."],
+      ["Someone must run the nodes: until then, that is you.", "Seseorang harus menjalankan node: untuk sekarang, orang itu adalah Anda sendiri."],
+    ],
+    src: [
+      ["docs/design.md", "no public test network, no more than two nodes, no load"],
+      ["docs/compatibility.md", "| A public test network | not yet | |"],
+      ["docs/design.md", "Until the operator network exists, that is you"],
+      ["docs/design.md", "**Someone must run nodes.**"],
+    ],
+  },
+  {
+    key: "limit-signatures",
+    say: [
+      ["Signatures are not post-quantum", "Tanda tangan belum pascakuantum"],
+      ["Accounts sign with the chain's own scheme, secp256k1, which a quantum computer can break.", "Akun menandatangani dengan skema bawaan blockchain, secp256k1, yang bisa dibobol komputer kuantum."],
+      ["The keys that seal private apps are hybrid post-quantum.", "Kunci yang menyegel aplikasi privat sudah hibrida pascakuantum."],
+      ["Signatures can change only after the chains support a new scheme.", "Tanda tangan baru bisa berganti setelah blockchain mendukung skema baru."],
+    ],
+    src: [
+      ["docs/design.md", "**Signatures are the chain's own (secp256k1), not post-quantum.** That waits on the chains."],
+      ["docs/design.md", "secp256k1, which a quantum computer gets from a signature"],
+      ["docs/compatibility.md", "ML-KEM-768 with X25519 for their keys"],
+    ],
+  },
+  {
+    key: "limit-private-apps",
+    say: [
+      ["Limits of private apps", "Batas aplikasi privat"],
+      ["A reader the owner takes off can still open entries until every node has read the new key, a few seconds.", "Pembaca yang dicabut pemilik masih bisa membuka entri sampai setiap node membaca kunci baru, beberapa detik."],
+      ["Throwing the keys of an app away is not built, and neither is the judge for private apps.", "Membuang kunci sebuah aplikasi belum ada, begitu juga hakim untuk aplikasi privat."],
+    ],
+    src: [
+      ["docs/design.md", "The reader that was taken off can open such an entry"],
+      ["docs/design.md", "for the few seconds until every node has read the new key"],
+      ["docs/compatibility.md", "Not yet: throwing the keys of an app away, the judge for private apps."],
+    ],
+  },
+  {
+    key: "limit-slow-and-gas",
+    say: [
+      ["Slow computing, writes that cost gas", "Komputasi lambat, penulisan memakan gas"],
+      ["A program runs in serv's own RISC-V machine at about 10 million steps a second, far slower than a real processor.", "Program berjalan di mesin RISC-V milik serv dengan sekitar 10 juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan."],
+      ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu satu blok, jadi jalur tulis yang sibuk tidak cocok."],
+    ],
+    src: [
+      ["README.md", "About 10 million steps a second: far slower than a real processor."],
+      ["docs/design.md", "**Every write is a transaction.** Gas and one block of waiting"],
+      ["docs/design.md", "A busy write path does not fit."],
+    ],
+  },
+  {
+    key: "limit-disputes",
+    say: [
+      ["Disputes", "Sengketa"],
+      ["A court contract takes a stake for each claim and can prove a wrong result of bare machine code wrong on the chain.", "Kontrak pengadilan mengambil stake untuk setiap klaim dan bisa membuktikan di blockchain bahwa hasil kode mesin mentah salah."],
+      ["A Linux program runs in the machine, but the contract does not know Linux mode yet, so its result cannot be disputed.", "Program Linux berjalan di mesin itu, tetapi kontraknya belum mengenal mode Linux, sehingga hasilnya belum bisa disengketakan."],
+      ["A network of nodes with stakes does not exist yet.", "Jaringan node dengan stake belum ada."],
+    ],
+    src: [
+      ["README.md", "It posts the hash of the result with a stake"],
+      ["README.md", "the court judges bare machine code only (RV64IM)"],
+      ["docs/compatibility.md", "| A wrong result of bare machine code is proven wrong on the chain | works | Local chain |"],
+      ["docs/compatibility.md", "| The same for a Linux program | not yet | The judge on the chain does not know Linux mode |"],
+      ["docs/compatibility.md", "| A network of nodes with stakes | not yet | |"],
+    ],
+  },
+  {
+    key: "limit-not-there-yet",
+    say: [
+      ["Not there yet", "Belum ada"],
+      ["MySQL, MongoDB, Kafka, RabbitMQ, NATS and SQS.", "MySQL, MongoDB, Kafka, RabbitMQ, NATS, dan SQS."],
+      ["A custom domain with TLS.", "Domain sendiri dengan TLS."],
+      ["Calls from an app to another computer.", "Panggilan dari aplikasi ke komputer lain."],
+      ["Programs in Rust, C, PHP, Ruby, Java and .NET were not tried.", "Program Rust, C, PHP, Ruby, Java, dan .NET belum dicoba."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| MySQL / MariaDB | not yet | |"],
+      ["docs/compatibility.md", "| MongoDB | not yet | |"],
+      ["docs/compatibility.md", "| Kafka, RabbitMQ, NATS, SQS | not yet | |"],
+      ["docs/compatibility.md", "| Custom domain, TLS | not yet | |"],
+      ["docs/compatibility.md", "| Outgoing network calls from an app | not yet |"],
+      ["docs/compatibility.md", "| Rust, C, C++, Zig | not yet |"],
+      ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
+    ],
+  },
+  {
+    key: "limit-log-format-and-rent",
+    say: [
+      ["The format of the log has changed between versions and may change again.", "Format log sudah berubah antarversi dan bisa berubah lagi."],
+      ["An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.", "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji."],
+    ],
+    src: [
+      ["docs/compatibility.md", "steps and hashes changed with v0.20.0 and again with v0.20.1"],
+      ["docs/compatibility.md", "A log is read by nodes of one version: steps and hashes changed"],
+      ["docs/compatibility.md", "Rent: an app is paid for by the hour, in advance, in a token of the chain (a stablecoin)"],
+      ["docs/compatibility.md", "Checked on a local chain with a test token only, never with a real stablecoin"],
+    ],
+    denies: true,
+  },
+  {
+    key: "build-needs",
+    say: [
+      ["You need git and Go 1.27 or newer.", "Yang diperlukan: git dan Go 1.27 atau lebih baru."],
+    ],
+    src: [
+      ["README.md", "Needs Go 1.27 or newer."],
+      ["skills/serv/SKILL.md", "From the source: `go build ./cmd/serv`."],
+      ["go.mod", "module github.com/sgnd/serv"],
+    ],
+  },
+  {
+    key: "licence",
+    say: [
+      ["The source is on GitHub, and the `LICENSE` file in the repository is the GNU Affero General Public License, version 3.", "Kode sumbernya ada di GitHub, dan berkas `LICENSE` di repositori adalah GNU Affero General Public License versi 3."],
+    ],
+    src: [
+      ["README.md", "AGPL-3.0. See [LICENSE](LICENSE)."],
+      ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
+      ["LICENSE", "Version 3, 19 November 2007"],
+    ],
+  },
+  {
+    key: "guestbook-page-and-chain",
+    say: [
+      ["Its page opens at `http://127.0.0.1:7378`.", "Halamannya terbuka di `http://127.0.0.1:7378`."],
+      ["To use a chain, start a local one with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.", "Untuk memakai blockchain, jalankan blockchain lokal dengan `anvil` dari Foundry dan sebut di bawah `chain:` pada `serv.yaml`; kunci privat akun yang membayar penulisan dibaca dari `SERV_KEY`."],
+    ],
+    src: [
+      ["README.md", "Open http://127.0.0.1:7378."],
+      ["README.md", "Start a local chain (`anvil`, from Foundry)"],
+      ["README.md", "| `chain` | `rpc` and `contract` of an EVM chain."],
+      ["README.md", "The private key of the account that pays for writes is read from `SERV_KEY`"],
+    ],
+  },
+  {
+    key: "box-keeps-running",
+    say: [
+      ["Keeps running.", "Terus berjalan."],
+      ["Use a second terminal for the rest.", "Pakai terminal kedua untuk sisanya."],
+    ],
+    src: [
+      ["README.md", "`serv dev` listens there at 127.0.0.1:7377"],
+    ],
+    by: "`serv up` and `serv dev` serve until they are stopped: seen in a run on the in-memory chain, 2026-12-19",
+  },
+  {
+    key: "box-not-run",
+    say: [
+      ["From the README.", "Dari README."],
+      ["Not run for this page.", "Tidak dijalankan untuk halaman ini."],
+    ],
+    src: [
+      ["README.md", "cd examples/compose"],
+      ["README.md", "psql \"host=127.0.0.1 port=5432 sslmode=disable\""],
+      ["README.md", "They print their public key with `serv key`"],
+    ],
+    by: "the three boxes that carry this note are the lines of the README that were not run: test/pages.test.ts counts them",
+  },
+  {
+    key: "made-by-efolusi",
+    say: [
+      ["Open-source software that runs apps from a chain, made by Efolusi.", "Perangkat lunak sumber terbuka untuk menjalankan aplikasi dari blockchain, dibuat oleh Efolusi."],
+    ],
+    src: [
+      ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
+    ],
+    by: "that Efolusi makes serv is a fact of the brand, not of the source",
+  },
+]

@@ -6,7 +6,7 @@ import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
-import { COPY, LANGS, type Lang } from "../lib/landing/copy"
+import { COPY, ENTRY_BOXES, LANGS, PRIVATE_BOXES, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
 const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
@@ -28,18 +28,18 @@ describe("the landing page", () => {
     const markup = html(lang)
     const ids = new Set(attrs(markup, "id"))
     const targets = attrs(markup, "href").filter((href) => href.startsWith("#"))
-    // The five header links, the six footer links, the hero and band buttons.
-    expect(targets.length).toBeGreaterThanOrEqual(13)
+    // The five header links, the five footer links, the hero and band buttons.
+    expect(targets.length).toBeGreaterThanOrEqual(11)
     for (const target of targets) expect(ids.has(target.slice(1)), `${lang}: ${target}`).toBe(true)
-    // Every section of the page is a landmark region that starts with its own h2.
-    for (const id of ["how", "deploy", "services", "private", "limits", "get", "faq"]) {
-      expect(markup, `${lang}: ${id}`).toMatch(new RegExp(`<section id="${id}"[^>]*><div class="sv-wrap"><div class="sv-head"><h2>`))
+    // Every section of the page is a landmark region that starts with its own h2, on the left of the grid.
+    for (const id of ["how", "runs", "private", "limits", "get"]) {
+      expect(markup, `${lang}: ${id}`).toMatch(new RegExp(`<section id="${id}"[^>]*><div class="sv-wrap[^"]*"><div class="sv-head[^"]*"><h2>`))
     }
   })
 
   it.each(LANGS)("has header items that jump to the sections of the page (%s)", (lang) => {
     const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(html(lang))?.[1] ?? ""
-    expect(attrs(nav, "href")).toEqual(["#how", "#deploy", "#private", "#limits", "#get"])
+    expect(attrs(nav, "href")).toEqual(["#how", "#runs", "#private", "#limits", "#get"])
     const labels = Object.values(COPY[lang].header.nav)
     for (const label of labels) expect(nav).toContain(`>${label}</a>`)
   })
@@ -53,11 +53,7 @@ describe("the landing page", () => {
       c.header.themeToLight,
       c.header.themeToDark,
       c.hero.sampleLabel,
-      c.deploy.fileLabel,
-      c.deploy.runLabel,
-      c.deploy.linuxLabel,
-      c.deploy.composeLabel,
-      ...c.services.rows.map((row) => row.label),
+      ...c.runs.entries.flatMap((entry) => entry.labels),
       c.private.keyLabel,
       c.private.readersLabel,
       c.get.label,
@@ -83,16 +79,24 @@ describe("the landing page", () => {
     expect(prompts).toHaveLength(BOX_STEPS.length)
     for (const tag of prompts) expect(tag).toContain('aria-hidden="true"')
     // The prompt is not in the text of the command: the line starts with the command itself.
-    expect(markup).toContain('$ </span><span class="sv-word">serv</span>')
-    // A file is not typed, so it has no prompt: its lines are output lines.
-    expect(markup).toContain('<span class="sv-out sv-ind-0"><span class="sv-word">apps:</span></span>')
+    expect(markup).toContain('$ </span>serv up</span>')
+    // A file is not typed, so it has no prompt: its lines are output lines, with their own indentation.
+    expect(markup).toContain('<span class="sv-out">apps:</span>\n<span class="sv-out">  guestbook:</span>')
   })
 
-  it.each(LANGS)("keeps every flag in one piece, so a line can break only at a space (%s)", (lang) => {
+  it.each(LANGS)("keeps every flag of inline code in one piece, so a line can break only at a space (%s)", (lang) => {
     const markup = html(lang)
-    for (const flag of ["-redis", "-postgres", "-d", "-X"]) expect(markup).toContain(`<span class="sv-word">${flag}</span>`)
-    // A word of a command is never split by markup inside it.
+    for (const flag of ["-redis", "-postgres"]) expect(markup).toContain(`<span class="sv-word">${flag}</span>`)
+    // A word of inline code is never split by markup inside it.
     expect(markup).not.toMatch(/<span class="sv-word">[^<]*<(?!\/span>)/)
+  })
+
+  it.each(LANGS)("keeps every line of a box whole: a command and its output are never cut into words (%s)", (lang) => {
+    const markup = decode(html(lang))
+    expect(markup).toContain(`$ </span>curl -X PUT -d 'hello' http://127.0.0.1:7377/_serv/kv/greeting</span>`)
+    expect(markup).toContain('<span class="sv-out">serv: http://127.0.0.1:7378, app "guestbook", chain in memory (lost on exit)</span>')
+    // The box is the only place a command is written, and it has no word markup inside it.
+    for (const box of markup.match(/<pre class="sv-code[\s\S]*?<\/pre>/g) ?? []) expect(box).not.toContain("sv-word")
   })
 
   it.each(LANGS)("shows what each command printed, line by line (%s)", (lang) => {
@@ -106,11 +110,24 @@ describe("the landing page", () => {
     expect(html(lang)).not.toContain("`")
   })
 
-  it.each(LANGS)("makes every scrolling code box a keyboard stop with a named group around it (%s)", (lang) => {
+  it.each(LANGS)("has a named group around every code box, and no box is a keyboard stop until it scrolls (%s)", (lang) => {
     const markup = html(lang)
-    const boxes = markup.match(/<pre class="sv-code[^"]*" tabindex="0">/g) ?? []
+    // The server cannot know whether a box scrolls, so it renders none as a stop: ScrollBox adds the
+    // stop in the browser, only to a box wider than its place. 13 of 43 stops of the first build were boxes that did not scroll.
+    const boxes = markup.match(/<pre class="sv-code[^"]*">/g) ?? []
+    expect(markup).not.toMatch(/<pre[^>]*tabindex/i)
     expect(boxes.length).toBe(markup.match(/<div class="sv-cmd" role="group" aria-label="[^"]+">/g)?.length)
     expect(boxes.length).toBeGreaterThan(10)
+  })
+
+  it.each(LANGS)("says under a box that it keeps running or was not run, where it is so (%s)", (lang) => {
+    const markup = html(lang)
+    const specs = [...ENTRY_BOXES.flat(), ...PRIVATE_BOXES]
+    const keeps = specs.filter((spec) => "steps" in spec && spec.keeps).length + 1 // the box of the hero keeps running too
+    const unrun = specs.filter((spec) => "steps" in spec && spec.unrun).length
+    expect(unrun).toBe(3) // the compose file, the Postgres client and `serv key`: lines of the README, not run
+    expect(markup.split(`<p class="sv-cap">${COPY[lang].session.keeps}</p>`).length - 1).toBe(keeps)
+    expect(markup.split(`<p class="sv-cap">${COPY[lang].session.unrun}</p>`).length - 1).toBe(unrun)
   })
 
   it.each(LANGS)("gives every link a name, and every link to another page the language it is in (%s)", (lang) => {

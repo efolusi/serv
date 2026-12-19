@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { HERO_STEPS } from "../lib/landing/copy"
 
 // The unit suite has no browser, so it cannot measure a button or a line. The fit was measured in
 // headless Chromium at 320, 360, 390 and 1280 px in both languages (see the review text of the
@@ -45,31 +46,38 @@ describe("the call-to-action buttons on a phone", () => {
 })
 
 describe("the command lines", () => {
-  it("break only at spaces: a word never breaks, and the box wraps by space or scrolls", () => {
-    expect(rule(css, ".sv-word")).toMatch(/white-space:\s*nowrap/)
+  it("keep every line whole: a command and its output never wrap, and a wide box scrolls inside itself", () => {
     const code = rule(css, ".sv-code")
-    expect(code).toMatch(/white-space:\s*pre-wrap/)
-    expect(code).toMatch(/overflow-wrap:\s*normal/)
+    expect(code).toMatch(/white-space:\s*pre;/)
     expect(code).toMatch(/overflow-x:\s*auto/)
-    expect(code).not.toMatch(/break-all|break-word|anywhere/)
+    // Nothing breaks a line of a box anywhere: a line wrapped at the box edge reads as a new line of output.
+    expect(code).not.toMatch(/pre-wrap|break-all|break-word|anywhere/)
+    expect(css).not.toMatch(/\.sv-out[^{]*\{[^}]*(white-space:\s*normal|overflow-wrap)/)
+    // The old hanging indents (`.sv-line`, `.sv-ind-*`) belonged to wrapped lines and are gone.
+    expect(css).not.toMatch(/\.sv-ind-|text-indent/)
   })
 
-  it("lets what a command printed break anywhere in a narrow box, and nothing else", () => {
-    const printed = rule(css, ".sv-code:not(.sv-code--file) .sv-out .sv-word")
-    expect(printed).toMatch(/white-space:\s*normal/)
-    expect(printed).toMatch(/overflow-wrap:\s*anywhere/)
+  it("tell the typed line from the printed one by the prompt and by colour", () => {
+    expect(rule(css, ".sv-out")).toMatch(/color:\s*var\(--text-secondary\)/)
+    expect(rule(css, ".sv-prompt")).toMatch(/color:\s*var\(--text-muted\)/)
   })
 
-  it("hang a wrapped line of a file under its own indentation", () => {
-    for (const [n, ch] of [[0, 2], [2, 4], [4, 6], [6, 8]]) {
-      expect(rule(css, `.sv-ind-${n}`)).toMatch(new RegExp(`padding-left:\\s*${ch}ch;\\s*text-indent:\\s*-${ch}ch`))
-    }
+  it("show a soft edge on the side that hides more lines, drawn from gradients only", () => {
+    const code = rule(css, ".sv-code")
+    expect(code).toMatch(/linear-gradient\(to right, var\(--surface-sunken\) 30%, transparent\) left center \/ 28px 100% no-repeat local/)
+    expect(code).toMatch(/linear-gradient\(to left, var\(--sv-shade\), transparent\) right center \/ 14px 100% no-repeat scroll/)
   })
 
-  it("hang a wrapped line under the command, not under the $ prompt", () => {
-    const line = rule(css, ".sv-line")
-    expect(line).toMatch(/padding-left:\s*2ch/)
-    expect(line).toMatch(/text-indent:\s*-2ch/)
+  it("size the hero's run so its longest line (76 characters) fits at 1440 px", () => {
+    // The wrap is 1152 px wide at 1440 px, the gap 64 px: the run takes 1.3 of 2.3 parts, 615 px (a gap of 57.6 px at 1440 px
+    // leaves 618 px), and its text box is 618 - 36 (padding) - 2 (border) = 580 px: 77 characters of 7.5 px at 12.5 px.
+    expect(rule(css, ".sv-hero__grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/)
+    expect(rule(css, ".sv-code--hero")).toMatch(/font-size:\s*12\.5px/)
+    // The rule of the hero comes after .sv-code: at equal weight the later one wins, and the 13 px of the base would.
+    expect(css.indexOf(".sv-code--hero {")).toBeGreaterThan(css.indexOf(".sv-code {"))
+    const longest = Math.max(...HERO_STEPS.flatMap((step) => [step.command.length + 2, ...(step.output ?? []).map((line) => line.length)]))
+    expect(longest).toBe(76)
+    expect(longest * 12.5 * 0.6 + 38).toBeLessThanOrEqual(((1152 - 57.6) * 1.3) / 2.3)
   })
 
   it("leave the prompt out of a selection", () => {
@@ -81,13 +89,35 @@ describe("the command lines", () => {
   })
 })
 
+describe("the heads of the sections", () => {
+  it("stand on the left edge of the grid; only the closing band is centred", () => {
+    const head = rule(css, ".sv-head")
+    expect(head).not.toMatch(/text-align:\s*center|margin:[^;]*auto/)
+    expect(rule(css, ".sv-lede")).not.toMatch(/auto/)
+    expect(rule(css, ".sv-band")).toMatch(/text-align:\s*center/)
+    // No other rule centres text, except the notice of the 404 and the buttons.
+    const centred = [...css.matchAll(/([^{}]+)\{[^}]*text-align:\s*center[^}]*\}/g)].map((m) => m[1].trim())
+    expect(centred.every((selector) => /sv-band|sv-notice|sv-btn|sv-flow__link/.test(selector)), centred.join(" | ")).toBe(true)
+  })
+})
+
+describe("the controls", () => {
+  it("draw their edge with --sv-edge, which is 3:1 against the page, the card and the sunken surface in both themes", () => {
+    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-nav a", ".sv-lang"]) {
+      expect(rule(css, selector), selector).toMatch(/border(?:-color)?:[^;]*var\(--sv-edge\)/)
+    }
+    expect(rule(globals, ":root")).toContain("--sv-edge: var(--sand-500)")
+    expect(rule(globals, '[data-theme="dark"]')).toContain("--sv-edge: var(--sand-600)")
+  })
+})
+
 describe("the layout on a tablet and a phone", () => {
   const tablet = mediaBlock(css, "(max-width: 1020px)")
   const phone = mediaBlock(css, "(max-width: 640px)")
 
-  it("puts the hero's run under its text, and stacks the file, the two-up, the sealed list and the limits", () => {
-    expect(rule(css, ".sv-hero__grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1\.05fr\) minmax\(0, 1fr\)/)
-    expect(tablet).toMatch(/\.sv-limits, \.sv-hero__grid, \.sv-deploy, \.sv-two, \.sv-seal \{ grid-template-columns: minmax\(0, 1fr\); \}/)
+  it("puts the hero's run under its text, and stacks every two-column section", () => {
+    expect(rule(css, ".sv-hero__grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/)
+    expect(tablet).toMatch(/\.sv-hero__grid, \.sv-head--split, \.sv-entry, \.sv-private, \.sv-get, \.sv-limits \{ grid-template-columns: minmax\(0, 1fr\); \}/)
   })
 
   it("stacks the log, the arrow and the nodes, and turns the arrow to point down", () => {
@@ -97,32 +127,42 @@ describe("the layout on a tablet and a phone", () => {
   })
 
   it("lets a grid child shrink, so a long command scrolls in its box and never widens the page", () => {
-    for (const selector of [".sv-hero__grid > *", ".sv-flow > *", ".sv-deploy > *", ".sv-two > *"]) {
+    for (const selector of [".sv-hero__grid > *", ".sv-flow > *", ".sv-entry > *", ".sv-private > *", ".sv-get > *"]) {
       expect(rule(css, selector), selector).toMatch(/min-width:\s*0/)
     }
     expect(rule(css, ".sv-cmd")).toMatch(/min-width:\s*0/)
     expect(rule(css, ".sv")).toMatch(/overflow-x:\s*clip/)
   })
 
-  it("keeps the four facts in two columns on a tablet and one on a phone", () => {
-    expect(rule(css, ".sv-facts")).toMatch(/repeat\(4, minmax\(0, 1fr\)\)/)
-    expect(rule(tablet, ".sv-facts")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/)
-    expect(rule(phone, ".sv-facts")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/)
+  it("keeps the three facts in three columns and one on a tablet and a phone", () => {
+    expect(rule(css, ".sv-facts")).toMatch(/repeat\(3, minmax\(0, 1fr\)\)/)
+    expect(rule(tablet, ".sv-facts")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/)
+    expect(phone).not.toMatch(/\.sv-facts \{ grid-template-columns/)
+  })
+
+  it("reads the private section, and the build section, in the order of the page when they stack", () => {
+    expect(rule(tablet, ".sv-private")).toMatch(/grid-template-areas:\s*"head" "seal" "key"/)
+    expect(rule(tablet, ".sv-get")).toMatch(/grid-template-areas:\s*"head" "boxes" "notes"/)
   })
 })
 
 describe("the header on a phone", () => {
   const tablet = mediaBlock(css, "(max-width: 900px)")
 
-  it("keeps the section links on screen instead of hiding them", () => {
-    expect(rule(tablet, ".sv-nav")).not.toMatch(/display:\s*none/)
-    expect(rule(tablet, ".sv-nav")).toMatch(/flex-wrap:\s*wrap/)
-    expect(rule(tablet, ".sv-nav a")).toMatch(/height:\s*44px/)
+  it("is one row: the brand, the language and the theme, with the section links left to the footer", () => {
+    expect(rule(tablet, ".sv-nav")).toMatch(/display:\s*none/)
+    expect(rule(tablet, ".sv-header__row")).not.toMatch(/flex-wrap/)
+    expect(rule(css, ".sv-header__row")).not.toMatch(/flex-wrap/)
+    expect(rule(tablet, ".sv")).toMatch(/--sv-nav-h:\s*56px/)
   })
 
-  it("stops being sticky, so two rows of header do not hold a quarter of the screen", () => {
+  it("stops being sticky, so the header does not hold a tenth of the screen", () => {
     expect(rule(tablet, ".sv-header")).toMatch(/position:\s*static/)
     expect(rule(css, ".sv-header")).toMatch(/position:\s*sticky/)
+  })
+
+  it("keeps the language link on one line, so its box stays 36 px tall at 320 px", () => {
+    expect(rule(css, ".sv-lang")).toMatch(/white-space:\s*nowrap/)
   })
 
   it("leaves a section clear of the sticky header when a link jumps to it", () => {

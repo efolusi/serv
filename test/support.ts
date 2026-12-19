@@ -1,12 +1,11 @@
 import {
   BUILD_COMMANDS,
-  COMPOSE_STEPS,
   COPY,
-  FILE_STEPS,
+  ENTRY_BOXES,
   HERO_STEPS,
-  KEY_STEPS,
-  LINUX_STEPS,
+  PRIVATE_BOXES,
   RUN_COMMANDS,
+  type BoxSpec,
   type Lang,
   type Step,
 } from "../lib/landing/copy"
@@ -26,16 +25,16 @@ export function shape(lang: Lang): string[] {
   return leaves(COPY[lang]).map(([path]) => path)
 }
 
+/** The typed steps of a box; a file has none. */
+export const stepsOf = (spec: BoxSpec): readonly Step[] => ("steps" in spec ? spec.steps : [])
+
 /** Every command the page shows in a box, as typed. The same in both languages. */
 export const BOX_STEPS: readonly Step[] = [
   ...HERO_STEPS,
-  ...FILE_STEPS,
-  ...LINUX_STEPS,
-  ...COMPOSE_STEPS,
-  ...KEY_STEPS,
+  ...ENTRY_BOXES.flat().flatMap(stepsOf),
+  ...PRIVATE_BOXES.flatMap(stepsOf),
   ...BUILD_COMMANDS.map((command) => ({ command })),
   ...RUN_COMMANDS.map((command) => ({ command })),
-  ...COPY.en.services.rows.flatMap((row) => row.steps),
 ]
 
 /** The part of a typed line that is a serv command: `serv up`, `./serv version`, `../../serv up`; else nothing. */

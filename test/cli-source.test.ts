@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
@@ -10,16 +10,15 @@ import {
   HERO_STEPS,
   LINUX_STEPS,
   READERS_LINES,
-  SIZE_COUNT,
-  STEPS_PER_SECOND,
 } from "../lib/landing/copy"
 import { cliDir, haveCli, source } from "./cli-checkout"
-import { BOX_STEPS, servCommand, servCommandsIn } from "./support"
+import { servCommandsIn } from "./support"
 
-// What the page says, read from the source and the docs of serv at the commit the page names. CI checks
-// it out at that commit and sets SERV_CLI_DIR (test/ci.test.ts keeps the two in step). On a machine with
-// no checkout these are skipped, and test/copy.test.ts is what runs. Nothing from the checkout is run:
-// the files are read as text.
+// The commands, the flags and the samples of the page, read from the source of serv at the commit the
+// page names. CI checks it out at that commit and sets SERV_CLI_DIR (test/ci.test.ts keeps the two in
+// step). On a machine with no checkout these are skipped, and test/copy.test.ts is what runs. Nothing
+// from the checkout is run: the files are read as text. The sentences of the page are held to the same
+// source by test/page-facts.test.ts.
 const run = haveCli ? describe : describe.skip
 
 /** The flags a command of serv reads: the names its flag set declares, up to the first `Parse`. */
@@ -69,6 +68,9 @@ run("the commands and flags on the page exist in serv", () => {
     expect(source("go.mod")).toMatch(new RegExp(`^go ${GO_VERSION.replace(".", "\\.")}$`, "m"))
     expect(source("go.mod")).toMatch(/^module github\.com\/sgnd\/serv$/m)
     expect(source("README.md")).toContain(`Needs Go ${GO_VERSION} or newer.`)
+    // The README of that commit has no build line: the skill of the repository names `go build ./cmd/serv`
+    // and `serv version`, and the module path is the address that `git clone` takes.
+    expect(source("skills/serv/SKILL.md")).toContain("`serv version` tells whether it is there. From the source: `go build ./cmd/serv`.")
     // The build command of the page is `go build` of the one `main` package, under cmd/serv.
     expect(BUILD_COMMANDS[0]).toBe("git clone https://github.com/sgnd/serv.git")
     expect(BUILD_COMMANDS[1]).toBe("cd serv && go build -o serv ./cmd/serv")
@@ -85,6 +87,11 @@ run("the commands and flags on the page exist in serv", () => {
 })
 
 run("the file and the sample on the page are the example's own", () => {
+  it("shows the readers of an app as the README writes them", () => {
+    // The file lines keep their indentation, so they are read from the text as it is written.
+    expect(source("README.md")).toContain(READERS_LINES.join("\n"))
+  })
+
   it("shows the serv.yaml of the guestbook example, without its comments", () => {
     const file = source("examples/guestbook/serv.yaml")
       .split("\n")
@@ -140,110 +147,5 @@ run("the file and the sample on the page are the example's own", () => {
     expect(source("README.md")).toContain(`curl -d '{"sql":"CREATE TABLE note (id INTEGER PRIMARY KEY, text TEXT)"}' localhost:7377/_serv/sql`)
     expect(source("README.md")).toContain("redis-cli set greeting hello")
     expect(source("README.md")).toContain('psql "host=127.0.0.1 port=5432 sslmode=disable"')
-  })
-})
-
-run("the claims of the page are the docs' of that commit", () => {
-  // The docs wrap their lines: a phrase is read with every run of white space as one space.
-  const flat = (text: string) => text.replace(/\s+/g, " ")
-  const compat = () => flat(source("docs/compatibility.md"))
-  const design = () => flat(source("docs/design.md"))
-  const readme = () => flat(source("README.md"))
-
-  it("say the state: a local chain only, no public test network, no network of nodes", () => {
-    expect(compat()).toContain(`State: ${CHECKED_VERSION}, checked on a local chain only.`)
-    expect(compat()).toContain("| A public test network | not yet | |")
-    expect(compat()).toContain("| A network of nodes with stakes | not yet | |")
-    expect(design()).toContain("no public test network, no more than two nodes, no load")
-    expect(design()).toContain("Someone must run nodes.")
-  })
-
-  it("say what is sealed, with what, and what stays visible", () => {
-    expect(design()).toContain("XChaCha20-Poly1305")
-    expect(design()).toContain("ML-KEM-768 and X25519 together")
-    expect(compat()).toContain("XChaCha20-Poly1305 for the entries, ML-KEM-768 with X25519 for their keys")
-    expect(compat()).toContain(`(filled up to about ${SIZE_COUNT} sizes)`)
-    expect(compat()).toContain("how many readers it has, when they change, and that a reading key is the same one as in another app")
-    expect(compat()).toContain("**A node that runs the app reads all of it.**")
-    expect(compat()).toContain("Not yet: throwing the keys of an app away, the judge for private apps.")
-    expect(design()).toContain("The reader that was taken off can open such an entry")
-    expect(readme()).toContain("An app is private from its first entry on or never.")
-    expect(readme()).toContain("**Keep a copy of that file**")
-  })
-
-  it("say that signatures are not post-quantum", () => {
-    expect(design()).toContain("**Signatures are the chain's own (secp256k1), not post-quantum.**")
-  })
-
-  it("say how slow the machine is, and that a write costs gas and waits for a block", () => {
-    expect(readme()).toContain(`About ${STEPS_PER_SECOND} million steps a second: far slower than a real processor.`)
-    expect(design()).toContain("**Every write is a transaction.** Gas and one block of waiting")
-  })
-
-  it("say what the court can judge, and what is not there", () => {
-    expect(readme()).toContain("the court judges bare machine code only (RV64IM)")
-    expect(compat()).toContain("| The same for a Linux program | not yet | The judge on the chain does not know Linux mode |")
-    expect(compat()).toContain("| Custom domain, TLS | not yet | |")
-    for (const row of ["| MySQL / MariaDB | not yet |", "| MongoDB | not yet |", "| Kafka, RabbitMQ, NATS, SQS | not yet |"]) expect(compat()).toContain(row)
-    expect(compat()).toContain("| Rust, C, C++, Zig | not yet |")
-    expect(compat()).toContain("| PHP, Ruby, Java, .NET | not yet | Not tried.")
-    expect(compat()).toContain("| Outgoing network calls from an app | not yet |")
-  })
-
-  it("say what was tried, and what was not", () => {
-    expect(compat()).toContain("CPython 3.13 of the image `python:3.13-alpine`")
-    expect(compat()).toContain("Node.js 22 of Alpine")
-    expect(compat()).toContain("Not tried: packages of `pip`, frameworks")
-    expect(compat()).toContain("Not tried: packages of `npm`, frameworks")
-    expect(compat()).toContain("**Docker** builds for `linux/riscv64`")
-    expect(readme()).toContain("The example takes about a minute and a half to start")
-  })
-
-  it("say what the Redis and Postgres clients can and cannot do", () => {
-    expect(compat()).toContain("Not yet: waiting (`BLPOP`), streams, publish and subscribe, scripts (`EVAL`)")
-    expect(compat()).toContain("no `pg_catalog` (so `\\d` fails)")
-    expect(compat()).toContain("**From outside, no transactions over more than one statement**")
-    expect(compat()).toContain("there are no passwords")
-    expect(compat()).toContain("a node started with `-postgres 127.0.0.1:5432`")
-  })
-
-  it("say that SQL which differs between nodes is refused, and that every node ends with the same file", () => {
-    expect(readme()).toContain("every node ends with the same database file, byte for byte")
-    expect(readme()).toContain("`random()`, `uuid()`, the date and time functions")
-    expect(readme()).toContain("`PRAGMA`, `ATTACH`")
-  })
-
-  it("say that two nodes agree, that reads cost nothing and that the history is checked", () => {
-    expect(design()).toContain("a second node with another account read the chain and reached the same state root")
-    expect(design()).toContain("A node checks every entry against the head hash in the contract.")
-    expect(design()).toContain("A failed request changes nothing")
-    expect(compat()).toContain("| Two nodes with different accounts on one chain agree; an account that is not a writer is refused | works | |")
-  })
-
-  it("say that rent exists, checked with a test token on a local chain only, and that the log is read by nodes of one version", () => {
-    expect(compat()).toContain("Checked on a local chain with a test token only, never with a real stablecoin")
-    expect(compat()).toContain("A log is read by nodes of one version")
-  })
-
-  it("say how a reader is named, what `serv key` does, and the chain a person starts", () => {
-    expect(readme()).toContain("They print their public key with `serv key`")
-    expect(readme()).toContain("readers: [node-of-a-friend.pub]")
-    // The file lines keep their indentation, so they are read from the text as it is written.
-    expect(source("README.md")).toContain(READERS_LINES.join("\n"))
-    expect(readme()).toContain("`public: true`")
-    expect(readme()).toContain("The private key of the account that pays for writes is read from `SERV_KEY`")
-    expect(readme()).toContain("Start a local chain (`anvil`, from Foundry)")
-    expect(source("cmd/serv/main.go")).toContain("Print the public reading key of this computer, and make the key when")
-  })
-
-  it("is licensed as the page says: the LICENSE file is the GNU AGPL, version 3", () => {
-    expect(source("LICENSE")).toContain("GNU AFFERO GENERAL PUBLIC LICENSE")
-    expect(source("LICENSE")).toMatch(/Version 3, 19 November 2007/)
-  })
-
-  it("has no release: the page says so, and the README of the repository still carries no tag", () => {
-    expect(BOX_STEPS.some((step) => /releases|download|brew|apt|npm install/i.test(step.command))).toBe(false)
-    expect(servCommand("serv up")).toBe("serv up")
-    expect(readFileSync(join(cliDir, "go.mod"), "utf8")).toContain("module github.com/sgnd/serv")
   })
 })

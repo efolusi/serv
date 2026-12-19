@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
+import { COMPATIBILITY_URL } from "../lib/addresses"
 import {
   BUILD_COMMANDS,
   CHECKED_COMMIT,
   CHECKED_VERSION,
   COPY,
+  ENTRY_BOXES,
   GO_VERSION,
   HERO_STEPS,
   LANGS,
@@ -24,7 +26,12 @@ describe("copy", () => {
 
   it("keeps the commands the same in both languages", () => {
     expect(servCommandsIn("id")).toEqual(servCommandsIn("en"))
-    expect(COPY.id.services.rows.map((row) => row.steps)).toEqual(COPY.en.services.rows.map((row) => row.steps))
+    // The boxes are one list for both languages (ENTRY_BOXES): each language names each of them.
+    COPY.en.runs.entries.forEach((entry, index) => {
+      expect(entry.labels.length, `en entry ${index}`).toBe(ENTRY_BOXES[index].length)
+      expect(COPY.id.runs.entries[index].labels.length, `id entry ${index}`).toBe(ENTRY_BOXES[index].length)
+    })
+    expect(ENTRY_BOXES.length).toBe(COPY.en.runs.entries.length)
   })
 
   it.each(LANGS)("has no em dash or en dash (%s)", (lang) => {
@@ -152,29 +159,57 @@ describe("no sentence promises more than serv does", () => {
   })
 
   it("says in both languages that it is early, local only, without a release, a price or a token", () => {
-    expect(COPY.en.hero.sub).toContain("checked on a local chain only")
-    expect(COPY.id.hero.sub).toContain("baru diperiksa di blockchain lokal")
+    expect(COPY.en.hero.proof).toContain("Early software, checked on a local chain only")
+    expect(COPY.id.hero.proof).toContain("baru diperiksa di blockchain lokal")
     expect(COPY.en.hero.proof).toContain("There is no release, no hosted service and no token. Do not put anything of value on it.")
     expect(COPY.id.hero.proof).toContain("Belum ada rilis, layanan terkelola, maupun token. Jangan taruh apa pun yang berharga di dalamnya.")
     expect(COPY.en.limits.lede).toContain("Early software on a real chain can lose your data or your money.")
     expect(COPY.id.limits.lede).toContain("Perangkat lunak tahap awal di blockchain sungguhan bisa menghilangkan data atau uang.")
     const titles = (lang: "en" | "id") => COPY[lang].limits.items.map((item) => item.title)
     expect(titles("en")).toEqual(
-      expect.arrayContaining(["Local chain only", "Signatures are not post-quantum", "Limits of private apps", "No price, no token, no dashboard", "No release"]),
+      expect.arrayContaining(["Local chain only", "Signatures are not post-quantum", "Limits of private apps", "No release, no price, no token, no dashboard"]),
     )
     expect(titles("id")).toEqual(
-      expect.arrayContaining(["Hanya blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat", "Belum ada harga, token, atau dasbor", "Belum ada rilis"]),
+      expect.arrayContaining(["Hanya blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat", "Belum ada rilis, harga, token, atau dasbor"]),
     )
   })
 
-  it("says that the dashboard does not exist, in both languages", () => {
-    expect(COPY.en.limits.items.find((item) => item.title.startsWith("No price"))?.body).toContain("planned and does not exist")
-    expect(COPY.id.limits.items.find((item) => item.title.startsWith("Belum ada harga"))?.body).toContain("masih rencana dan belum ada")
+  it("says that there is no dashboard, in both languages", () => {
+    expect(COPY.en.limits.items.find((item) => item.title.startsWith("No release"))?.body).toContain("There is no dashboard.")
+    expect(COPY.id.limits.items.find((item) => item.title.startsWith("Belum ada rilis"))?.body).toContain("Dasbor belum ada.")
+  })
+
+  it("says what is not proved, in the sentence that makes the claim", () => {
+    // A statically linked program: only Go was tried. Compose: many files run, not all, and the list is linked.
+    expect(COPY.en.runs.entries[1].body).toContain("Only Go was tried.")
+    expect(COPY.id.runs.entries[1].body).toContain("Baru Go yang dicoba.")
+    for (const lang of LANGS) expect(COPY[lang].runs.entries[2].more?.href, lang).toBe(COMPATIBILITY_URL)
+    expect(COPY.en.runs.entries[2].body).toContain("an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside")
+    expect(COPY.id.runs.entries[2].body).toContain("image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar")
+    expect(COPY.en.runs.entries[2].body).toContain("Many compose files run, not all")
+    expect(COPY.id.runs.entries[2].body).toContain("Banyak berkas compose berjalan, tetapi tidak semua")
+  })
+
+  it("never says that a compose file runs unchanged, or that any program does", () => {
+    for (const lang of LANGS) {
+      for (const [path, value] of leaves(COPY[lang])) {
+        expect(value, `${lang} ${path}`).not.toMatch(/runs unchanged|run unchanged|berjalan tanpa diubah|any statically linked|program apa pun/i)
+      }
+    }
+  })
+
+  it("says that the court takes a stake, and that what is missing is a network of staked nodes", () => {
+    const body = (lang: "en" | "id") => COPY[lang].limits.items.find((item) => item.title === (lang === "en" ? "Disputes" : "Sengketa"))?.body ?? ""
+    expect(body("en")).toContain("takes a stake for each claim")
+    expect(body("en")).toContain("A network of nodes with stakes does not exist yet.")
+    expect(body("en")).not.toContain("Nodes have no stakes yet")
+    expect(body("id")).toContain("mengambil stake untuk setiap klaim")
+    expect(body("id")).toContain("Jaringan node dengan stake belum ada.")
   })
 
   it("names the licence as the LICENSE file does, and nothing more", () => {
-    expect(COPY.en.faq.items.at(-1)?.a).toContain("the GNU Affero General Public License, version 3.")
-    expect(COPY.id.faq.items.at(-1)?.a).toContain("GNU Affero General Public License versi 3.")
+    expect(COPY.en.get.licence).toContain("the GNU Affero General Public License, version 3.")
+    expect(COPY.id.get.licence).toContain("GNU Affero General Public License versi 3.")
     expect(COPY.en.footer.project.links.map((l) => l.label)).toContain("Licence (GNU AGPL version 3)")
     expect(COPY.id.footer.project.links.map((l) => l.label)).toContain("Lisensi (GNU AGPL versi 3)")
     for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/commercial licen[cs]e|lisensi komersial|\bMIT\b|\bApache\b/i)

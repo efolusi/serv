@@ -6,7 +6,9 @@ It is a Next.js site built with OpenNext and served by the Cloudflare Worker `se
 The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. There is no
 release of serv yet, so the page names the commit it was checked against (`CHECKED_COMMIT`) and says how to build serv
 from source. Every command, flag, number and line of sample output on the page is read from the source and the docs of
-that commit by `test/cli-source.test.ts`.
+that commit by `test/cli-source.test.ts`. Every sentence of the page, in both languages, is listed in `test/page-facts.ts`
+beside the phrase of the source that carries its fact; `test/page-facts.test.ts` fails when a sentence of the page is not
+in the list, when a listed sentence is not on the page, or (with a checkout) when the source does not say the phrase.
 
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
 prerendered at build time. The one route that is not is `/healthz` (see below).
@@ -41,8 +43,8 @@ SERV_CLI_DIR=$PWD/serv-cli pnpm test
 
 The folder `serv-cli/` is ignored by git, the tests, the linter and the type check.
 
-When serv moves on, read the page against the new source, change the text that is no longer true, then move
-`CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
+When serv moves on, read the page against the new source, change the text that is no longer true and its pair in
+`test/page-facts.ts`, then move `CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
 
 ## Security headers
 

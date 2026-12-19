@@ -7,9 +7,13 @@
    data-theme on <html> (components/shared/theme-provider.tsx). */
 :root {
   --logo-mark: var(--brand-800);
+  /* The edge of a control (the language link, the outline button, the section links): 3:1 against the
+     page, the card and the sunken surface. Meridian's --border-strong is 1.5:1 and is for rules. */
+  --sv-edge: var(--sand-500);
 }
 [data-theme="dark"] {
   --logo-mark: var(--brand-300);
+  --sv-edge: var(--sand-600);
 }
 
 html {

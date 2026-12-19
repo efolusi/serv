@@ -5,16 +5,14 @@ import { FileBlock, Inline, Session } from "@/components/features/landing/words"
 import { LEGAL_ENTITY } from "@/lib/legal"
 import {
   BUILD_COMMANDS,
-  COMPOSE_STEPS,
   COPY,
-  FILE_LINES,
-  FILE_STEPS,
+  ENTRY_BOXES,
   HERO_STEPS,
-  KEY_STEPS,
-  LINUX_STEPS,
   PATHS,
-  READERS_LINES,
+  PRIVATE_BOXES,
   RUN_COMMANDS,
+  type BoxSpec,
+  type Copy,
   type Lang,
 } from "@/lib/landing/copy"
 import { REPO_URL, SKILL_URL } from "@/lib/addresses"
@@ -35,9 +33,11 @@ import "./landing.css"
  * rule is stated there. The page has no sign-in, no price, no token and no app link, because none
  * exists.
  *
- * Rhythm: a hero with the real run beside it; a flow of the log into two nodes; a file beside a list
- * and a two-up; rows of commands; two columns of what is sealed and what is not; a tinted list of
- * limits; a narrow install; questions; a band. The identity motif is the numbered entry of the log.
+ * Rhythm: every section opens on the left edge of the grid and has the shape of what it holds. A
+ * hero with the real run beside it; the log flowing into two nodes and three facts; a split head over
+ * a list of what runs, each with its real commands; a head and the two lists of what is sealed beside
+ * the way to name a reader; a tinted, numbered list of limits; a head beside the build commands; one
+ * centred band. The identity motif is the numbered entry of the log.
  *
  * Links on this page are plain anchors, not next/link, on purpose: "/" and "/id" have different root
  * layouts (app/(en), app/(id)), each with its own `<html lang>`, so a click between them has to be a
@@ -60,6 +60,13 @@ function ArrowIcon() {
   )
 }
 
+/** One box of a spec, with what is said under it: it keeps running, it was not run. */
+function Box({ spec, label, c }: { spec: BoxSpec; label: string; c: Copy }) {
+  if ("file" in spec) return <FileBlock lines={spec.file} label={label} />
+  const notes = [spec.keeps ? c.session.keeps : "", spec.unrun ? c.session.unrun : ""].filter(Boolean)
+  return <Session steps={spec.steps} label={label} notes={notes} />
+}
+
 export function LandingPage({ lang }: { lang: Lang }) {
   const c = COPY[lang]
   const other = c.header.otherLanguage
@@ -74,7 +81,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
           </a>
           <nav className="sv-nav" aria-label={c.header.navLabel}>
             <a href="#how">{c.header.nav.how}</a>
-            <a href="#deploy">{c.header.nav.runs}</a>
+            <a href="#runs">{c.header.nav.runs}</a>
             <a href="#private">{c.header.nav.private}</a>
             <a href="#limits">{c.header.nav.limits}</a>
             <a href="#get">{c.header.nav.get}</a>
@@ -112,10 +119,8 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <p className="sv-proof">{c.hero.proof}</p>
             </div>
             <div className="sv-hero__sample">
-              <Session tone="hero" steps={HERO_STEPS} label={c.hero.sampleLabel} />
-              <p className="sv-note sv-note--left">
-                <Inline text={c.hero.sampleNote} />
-              </p>
+              <Session tone="hero" steps={HERO_STEPS} label={c.hero.sampleLabel} notes={[c.session.keeps]} />
+              <p className="sv-note">{c.hero.sampleNote}</p>
             </div>
           </div>
         </section>
@@ -161,74 +166,45 @@ export function LandingPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section id="deploy" className="sv-sec sv-sec--rule">
+        <section id="runs" className="sv-sec sv-sec--rule">
           <div className="sv-wrap">
-            <div className="sv-head">
-              <h2>{c.deploy.title}</h2>
-              <p className="sv-lede">
-                <Inline text={c.deploy.lede} />
-              </p>
+            <div className="sv-head sv-head--split">
+              <h2>{c.runs.title}</h2>
+              <p className="sv-lede">{c.runs.lede}</p>
             </div>
-            <div className="sv-deploy">
-              <div className="sv-deploy__file">
-                <FileBlock lines={FILE_LINES} label={c.deploy.fileLabel} />
-                <Session steps={FILE_STEPS} label={c.deploy.runLabel} />
-                <p className="sv-note sv-note--left">{c.deploy.fileNote}</p>
-              </div>
-              <div className="sv-deploy__kinds">
-                <h3>{c.deploy.kindsTitle}</h3>
-                <dl className="sv-kinds">
-                  {c.deploy.kinds.map((kind) => (
-                    <div key={kind.title}>
-                      <dt>{kind.title}</dt>
-                      <dd>
-                        <Inline text={kind.body} />
-                      </dd>
+            <ul className="sv-entries">
+              {c.runs.entries.map((entry, index) => {
+                const boxes = ENTRY_BOXES[index]
+                return (
+                  <li key={entry.title} className={boxes.length ? "sv-entry" : "sv-entry sv-entry--plain"}>
+                    <div className="sv-entry__text">
+                      <h3>{entry.title}</h3>
+                      <p>
+                        <Inline text={entry.body} />
+                      </p>
+                      {entry.more ? (
+                        <a className="sv-more" href={entry.more.href}>
+                          {entry.more.label}
+                        </a>
+                      ) : null}
                     </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-            <div className="sv-two">
-              <div>
-                <h3>{c.deploy.linuxTitle}</h3>
-                <Session steps={LINUX_STEPS} label={c.deploy.linuxLabel} />
-                <p className="sv-note sv-note--left">{c.deploy.linuxNote}</p>
-              </div>
-              <div>
-                <h3>{c.deploy.composeTitle}</h3>
-                <Session steps={COMPOSE_STEPS} label={c.deploy.composeLabel} />
-                <p className="sv-note sv-note--left">{c.deploy.composeNote}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="services" className="sv-sec sv-sec--rule">
-          <div className="sv-wrap">
-            <div className="sv-head">
-              <h2>{c.services.title}</h2>
-              <p className="sv-lede">{c.services.lede}</p>
-            </div>
-            <div className="sv-rows">
-              {c.services.rows.map((row) => (
-                <div key={row.title} className="sv-row">
-                  <div>
-                    <h3>{row.title}</h3>
-                    <p>
-                      <Inline text={row.body} />
-                    </p>
-                  </div>
-                  <Session steps={row.steps} label={row.label} />
-                </div>
-              ))}
-            </div>
+                    {boxes.length ? (
+                      <div className="sv-entry__boxes">
+                        {boxes.map((spec, at) => (
+                          <Box key={at} spec={spec} label={entry.labels[at]} c={c} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </section>
 
         <section id="private" className="sv-sec sv-sec--rule">
-          <div className="sv-wrap">
-            <div className="sv-head">
+          <div className="sv-wrap sv-private">
+            <div className="sv-head sv-private__head">
               <h2>{c.private.title}</h2>
               <p className="sv-lede">{c.private.lede}</p>
             </div>
@@ -240,7 +216,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-                <p className="sv-note sv-note--left">
+                <p className="sv-note">
                   <Inline text={c.private.sealedNote} />
                 </p>
               </div>
@@ -253,16 +229,14 @@ export function LandingPage({ lang }: { lang: Lang }) {
                 </ul>
               </div>
             </div>
-            <div className="sv-program">
-              <div>
-                <h3>{c.private.keyTitle}</h3>
-                <p>
-                  <Inline text={c.private.note} />
-                </p>
-              </div>
+            <div className="sv-private__key">
+              <h3>{c.private.keyTitle}</h3>
+              <p>
+                <Inline text={c.private.note} />
+              </p>
               <div className="sv-stack">
-                <Session steps={KEY_STEPS} label={c.private.keyLabel} />
-                <FileBlock lines={READERS_LINES} label={c.private.readersLabel} />
+                <Box spec={PRIVATE_BOXES[0]} label={c.private.keyLabel} c={c} />
+                <Box spec={PRIVATE_BOXES[1]} label={c.private.readersLabel} c={c} />
               </div>
             </div>
           </div>
@@ -270,7 +244,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
 
         <section id="limits" className="sv-sec sv-sec--sunk">
           <div className="sv-wrap">
-            <div className="sv-head">
+            <div className="sv-head sv-head--split">
               <h2>{c.limits.title}</h2>
               <p className="sv-lede">{c.limits.lede}</p>
             </div>
@@ -288,40 +262,27 @@ export function LandingPage({ lang }: { lang: Lang }) {
         </section>
 
         <section id="get" className="sv-sec sv-sec--rule">
-          <div className="sv-wrap">
-            <div className="sv-head">
+          <div className="sv-wrap sv-get">
+            <div className="sv-head sv-get__head">
               <h2>{c.get.title}</h2>
               <p className="sv-lede">{c.get.lede}</p>
             </div>
-            <div className="sv-install">
+            <div className="sv-get__boxes">
               <Session steps={BUILD_COMMANDS.map((command) => ({ command }))} label={c.get.label} />
-              <p className="sv-note sv-note--left sv-install__next">{c.get.next}</p>
+              <p className="sv-next">{c.get.next}</p>
               <Session steps={RUN_COMMANDS.map((command) => ({ command }))} label={c.get.nextLabel} />
-              <p className="sv-note sv-note--left">
+            </div>
+            <div className="sv-get__notes">
+              <p className="sv-note">
                 <Inline text={c.get.note} />
               </p>
-              <p className="sv-note sv-note--left">
+              <p className="sv-note">
+                <Inline text={c.get.licence} />
+              </p>
+              <p className="sv-note">
                 {c.get.agentLead} <a href={SKILL_URL}>{c.get.agentLink}</a>.
               </p>
             </div>
-          </div>
-        </section>
-
-        <section id="faq" className="sv-sec sv-sec--rule">
-          <div className="sv-wrap">
-            <div className="sv-head">
-              <h2>{c.faq.title}</h2>
-            </div>
-            <dl className="sv-faq">
-              {c.faq.items.map((item) => (
-                <div key={item.q}>
-                  <dt>{item.q}</dt>
-                  <dd>
-                    <Inline text={item.a} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 
@@ -332,7 +293,6 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <span className="sv-italic">{c.band.accent}</span>
               {c.band.after}
             </h2>
-            <p>{c.band.body}</p>
             <div className="sv-hero__ctas">
               <a href={REPO_URL} className="sv-btn sv-btn--cream sv-btn--arrow">
                 {c.hero.github}
