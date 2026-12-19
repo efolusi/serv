@@ -45,11 +45,13 @@ describe("the metadata of a landing page", () => {
 })
 
 describe("robots.txt and the sitemap", () => {
-  it("allow the production host, list both pages with their alternates, and keep /healthz out", async () => {
+  it("allow the production host, list both pages with their alternates, and keep /healthz and the built-in error page out", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
     vi.resetModules()
     const robots = (await import("../app/robots")).default()
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz"] })
+    // /_global-error is the page Next builds for a crash of the root layout: it answers 200, has no
+    // noindex and no lang, and is nothing a search result should show.
+    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
     expect(robots.sitemap).toBe("https://serv.efolusi.com/sitemap.xml")
     const sitemap = (await import("../app/sitemap")).default()
     expect(sitemap.map((entry) => entry.url)).toEqual(["https://serv.efolusi.com/", "https://serv.efolusi.com/id"])

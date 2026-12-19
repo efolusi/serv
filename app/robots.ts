@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } }
   }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/healthz"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] },
     sitemap: `https://${PRODUCTION_HOST}/sitemap.xml`,
     host: `https://${PRODUCTION_HOST}`,
   }
