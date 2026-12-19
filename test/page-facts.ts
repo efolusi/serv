@@ -7,8 +7,10 @@
  *   - the sentences of the page and the sentences here are the same set, so a sentence that is changed,
  *     added or dropped on the page fails until its fact is looked at again;
  *   - with SERV_CLI_DIR, every phrase is found in its file, so a fact that the source does not carry fails;
- *   - a sentence that names a price, a token, a hosted service or a rent is marked `denies`, and says
- *     "no", "not" or "only": nothing on the page reads as an offer.
+ *   - every number, scheme and command a sentence names, in either language, is in one of its phrases
+ *     (or in `by`), so a sentence and its entry here cannot be changed together to a new number;
+ *   - a sentence that names a price, a token, a hosted service or a rent is one of the denials pinned
+ *     word for word in the test: nothing on the page reads as an offer.
  * A fact that no phrase can carry (an absence, or a fact of the brand) says how it was checked in `by`;
  * `none` lists patterns that no path of the source tree may match, for an absence the tree can show.
  *
@@ -24,8 +26,6 @@ export type Fact = {
   by?: string
   /** Patterns (as text) that no path of the source tree may match. */
   none?: readonly string[]
-  /** The sentence denies or limits what a word of an offer would promise. */
-  denies?: true
 }
 
 export const FACTS: readonly Fact[] = [
@@ -77,6 +77,7 @@ export const FACTS: readonly Fact[] = [
     ],
     src: [
       ["README.md", "serv keeps one ordered log of writes per app on the chain, the app's code included."],
+      ["README.md", "EVM chains first"],
       ["docs/compatibility.md", "| Static site | works | Files as blobs in the log, served by any node |"],
       ["docs/compatibility.md", "**A request that changes something is written to the log with its body and these headers"],
       ["README.md", "A write is an entry of the log"],
@@ -88,14 +89,14 @@ export const FACTS: readonly Fact[] = [
     key: "checked-on-a-local-chain-only",
     say: [
       ["Early software, checked on a local chain only, against commit b20a23e (v0.21.0).", "Perangkat lunak tahap awal, baru diperiksa di blockchain lokal, terhadap commit b20a23e (v0.21.0)."],
-      ["Early: checked on a local chain only, no release yet.", "Masih awal: baru diperiksa di blockchain lokal."],
+      ["Early: checked on a local chain only, no release yet.", "Baru diperiksa di blockchain lokal, belum ada rilis."],
     ],
     src: [
       ["docs/compatibility.md", "State: v0.21.0, checked on a local chain only."],
       ["cmd/serv/main.go", "const version = \"0.21.0\""],
       ["README.md", "early"],
     ],
-    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step",
+    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step; \"no release yet\" is the absence of no-release-no-service-no-token",
   },
   {
     key: "no-release-no-service-no-token",
@@ -110,7 +111,6 @@ export const FACTS: readonly Fact[] = [
     src: [],
     by: "absence: no git tag in the repository at b20a23e (`git tag -l` empty, 2026-12-19) and no file of a dashboard, a price, a token or an installer in its tree",
     none: ["dashboard","pricing|billing|checkout|invoice","^contracts/[^/]*Token\\.sol$","(^|/)install(er)?\\.(sh|ps1)$|goreleaser"],
-    denies: true,
   },
   {
     key: "limits-at-the-checked-commit",
@@ -174,7 +174,7 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Reads come from memory", "Pembacaan dari memori"],
       ["A read is answered from the memory of a node.", "Pembacaan dijawab dari memori sebuah node."],
-      ["Only writes cost gas and wait for a block.", "Hanya penulisan yang memakan gas dan menunggu satu blok."],
+      ["Only writes cost gas and wait for a block.", "Hanya penulisan yang memakan gas dan menunggu sebuah blok."],
     ],
     src: [
       ["docs/design.md", "**Reads are free and fast** (from a node's memory). Only writes cost gas and wait for a block."],
@@ -208,12 +208,13 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "| Files of a program | works |"],
       ["docs/compatibility.md", "| SQL: SQLite | works |"],
     ],
+    by: "four kinds: the four rows of the kinds of app above (Go to WebAssembly, a Go program, a container image, a compose file)",
   },
   {
     key: "go-wasm-app",
     say: [
       ["Go compiled to WebAssembly", "Go yang dikompilasi ke WebAssembly"],
-      ["`serv up` reads a file that names the app, its code and its static site.", "`serv up` membaca satu berkas yang menyebut aplikasi, kodenya, dan situs statisnya."],
+      ["`serv up` reads a file that names the app, its code and its static site.", "`serv up` membaca berkas yang menyebut aplikasi, kodenya, dan situs statisnya."],
       ["The app uses the serv SDK: a `GET` is a question that the node answers from its state, and every other method is written to the chain first.", "Aplikasi memakai SDK serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu."],
       ["Run `serv up` again after a change: only files and code that changed are written.", "Jalankan `serv up` lagi setelah ada perubahan: hanya berkas dan kode yang berubah yang ditulis."],
     ],
@@ -237,6 +238,7 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "| Rust, C, C++, Zig | not yet |"],
       ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
       ["docs/design.md", "serv's own RISC-V machine answers Linux system calls itself"],
+      ["docs/design.md", "statically linked ELF file for 64-bit RISC-V"],
     ],
   },
   {
@@ -247,7 +249,7 @@ export const FACTS: readonly Fact[] = [
       ["Python 3.13 and Node.js 22 were tried, unchanged; packages from pip or npm, and frameworks, were not.", "Python 3.13 dan Node.js 22 dicoba tanpa diubah; paket pip atau npm, dan kerangka kerja, belum dicoba."],
       ["`postgres` is the official image, run as it is; `redis` is the one serv has itself.", "`postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki serv sendiri."],
       ["Docker builds the images for `linux/riscv64`, and is not needed after that.", "Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya."],
-      ["Many compose files run, not all: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen.", "Banyak berkas compose berjalan, tetapi tidak semua: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara dua permintaan tidak berjalan."],
+      ["A compose file runs in part: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen.", "Berkas compose hanya berjalan sebagian: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara permintaan tidak berjalan."],
       ["The example takes about a minute and a half to start.", "Contohnya perlu sekitar satu setengah menit untuk mulai."],
     ],
     src: [
@@ -315,7 +317,7 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Private unless the owner says public", "Privat, kecuali pemilik menyatakan publik"],
       ["What an app writes to the chain is sealed.", "Apa yang ditulis aplikasi ke blockchain disegel."],
-      ["Only the owner and the readers the owner names can open it, and every node that runs the app is one of them.", "Hanya pemilik dan pembaca yang disebut pemilik yang bisa membukanya, dan setiap node yang menjalankan aplikasi itu adalah salah satunya."],
+      ["Only the owner and the readers the owner names can open it, and every node that runs the app is among them.", "Hanya pemilik dan pembaca yang disebut pemilik yang bisa membukanya, dan setiap node yang menjalankan aplikasi itu termasuk di dalamnya."],
       ["The code of the app and its files", "Kode aplikasi dan berkasnya"],
       ["Its variables", "Variabelnya"],
       ["Every request that changes something, with its cookies", "Setiap permintaan yang mengubah sesuatu, beserta cookie-nya"],
@@ -374,7 +376,7 @@ export const FACTS: readonly Fact[] = [
       ["Someone must run the nodes: until then, that is you.", "Seseorang harus menjalankan node: untuk sekarang, orang itu adalah Anda sendiri."],
     ],
     src: [
-      ["docs/design.md", "no public test network, no more than two nodes, no load"],
+      ["docs/design.md", "local EVM chain only: no public test network, no more than two nodes, no load"],
       ["docs/compatibility.md", "| A public test network | not yet | |"],
       ["docs/design.md", "Until the operator network exists, that is you"],
       ["docs/design.md", "**Someone must run nodes.**"],
@@ -386,7 +388,7 @@ export const FACTS: readonly Fact[] = [
       ["Signatures are not post-quantum", "Tanda tangan belum pascakuantum"],
       ["Accounts sign with the chain's own scheme, secp256k1, which a quantum computer can break.", "Akun menandatangani dengan skema bawaan blockchain, secp256k1, yang bisa dibobol komputer kuantum."],
       ["The keys that seal private apps are hybrid post-quantum.", "Kunci yang menyegel aplikasi privat sudah hibrida pascakuantum."],
-      ["Signatures can change only after the chains support a new scheme.", "Tanda tangan baru bisa berganti setelah blockchain mendukung skema baru."],
+      ["Signatures can change only after the chains support a new scheme.", "Skema tanda tangan hanya bisa diganti setelah blockchain mendukung skema baru."],
     ],
     src: [
       ["docs/design.md", "**Signatures are the chain's own (secp256k1), not post-quantum.** That waits on the chains."],
@@ -412,10 +414,11 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Slow computing, writes that cost gas", "Komputasi lambat, penulisan memakan gas"],
       ["A program runs in serv's own RISC-V machine at about 10 million steps a second, far slower than a real processor.", "Program berjalan di mesin RISC-V milik serv dengan sekitar 10 juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan."],
-      ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu satu blok, jadi jalur tulis yang sibuk tidak cocok."],
+      ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok."],
     ],
     src: [
       ["README.md", "About 10 million steps a second: far slower than a real processor."],
+      ["docs/design.md", "serv's own RISC-V machine"],
       ["docs/design.md", "**Every write is a transaction.** Gas and one block of waiting"],
       ["docs/design.md", "A busy write path does not fit."],
     ],
@@ -467,7 +470,6 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "Rent: an app is paid for by the hour, in advance, in a token of the chain (a stablecoin)"],
       ["docs/compatibility.md", "Checked on a local chain with a test token only, never with a real stablecoin"],
     ],
-    denies: true,
   },
   {
     key: "build-needs",
@@ -489,18 +491,20 @@ export const FACTS: readonly Fact[] = [
       ["README.md", "AGPL-3.0. See [LICENSE](LICENSE)."],
       ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
       ["LICENSE", "Version 3, 19 November 2007"],
+      ["go.mod", "module github.com/sgnd/serv"],
     ],
+    by: "the repository is github.com/sgnd/serv on GitHub, the module path of go.mod",
   },
   {
     key: "guestbook-page-and-chain",
     say: [
       ["Its page opens at `http://127.0.0.1:7378`.", "Halamannya terbuka di `http://127.0.0.1:7378`."],
-      ["To use a chain, start a local one with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.", "Untuk memakai blockchain, jalankan blockchain lokal dengan `anvil` dari Foundry dan sebut di bawah `chain:` pada `serv.yaml`; kunci privat akun yang membayar penulisan dibaca dari `SERV_KEY`."],
+      ["To use a chain, start a local chain with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.", "Untuk memakai blockchain, jalankan blockchain lokal dengan `anvil` dari Foundry dan sebut di bawah `chain:` pada `serv.yaml`; kunci privat akun yang membayar penulisan dibaca dari `SERV_KEY`."],
     ],
     src: [
       ["README.md", "Open http://127.0.0.1:7378."],
-      ["README.md", "Start a local chain (`anvil`, from Foundry)"],
-      ["README.md", "| `chain` | `rpc` and `contract` of an EVM chain."],
+      ["README.md", "Start a local chain (`anvil`, from Foundry) and add it to `serv.yaml`:"],
+      ["README.md", "chain:\n  rpc: http://127.0.0.1:8545"],
       ["README.md", "The private key of the account that pays for writes is read from `SERV_KEY`"],
     ],
   },
@@ -513,7 +517,7 @@ export const FACTS: readonly Fact[] = [
     src: [
       ["README.md", "`serv dev` listens there at 127.0.0.1:7377"],
     ],
-    by: "`serv up` and `serv dev` serve until they are stopped: seen in a run on the in-memory chain, 2026-12-19",
+    by: "`serv up` and `serv dev` serve until they are stopped, so the rest needs a second terminal: seen in a run on the in-memory chain, 2026-12-19",
   },
   {
     key: "box-not-run",

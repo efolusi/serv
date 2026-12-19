@@ -186,8 +186,8 @@ describe("no sentence promises more than serv does", () => {
     for (const lang of LANGS) expect(COPY[lang].runs.entries[2].more?.href, lang).toBe(COMPATIBILITY_URL)
     expect(COPY.en.runs.entries[2].body).toContain("an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside")
     expect(COPY.id.runs.entries[2].body).toContain("image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar")
-    expect(COPY.en.runs.entries[2].body).toContain("Many compose files run, not all")
-    expect(COPY.id.runs.entries[2].body).toContain("Banyak berkas compose berjalan, tetapi tidak semua")
+    expect(COPY.en.runs.entries[2].body).toContain("A compose file runs in part")
+    expect(COPY.id.runs.entries[2].body).toContain("Berkas compose hanya berjalan sebagian")
   })
 
   it("never says that a compose file runs unchanged, or that any program does", () => {
@@ -216,8 +216,8 @@ describe("no sentence promises more than serv does", () => {
   })
 
   it("keeps the plain sentence about the node that runs a private app, beside the claim", () => {
-    expect(COPY.en.private.lede).toContain("every node that runs the app is one of them")
-    expect(COPY.id.private.lede).toContain("setiap node yang menjalankan aplikasi itu adalah salah satunya")
+    expect(COPY.en.private.lede).toContain("every node that runs the app is among them")
+    expect(COPY.id.private.lede).toContain("setiap node yang menjalankan aplikasi itu termasuk di dalamnya")
   })
 })
 

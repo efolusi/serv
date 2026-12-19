@@ -300,9 +300,6 @@ export function LandingPage({ lang }: { lang: Lang }) {
                   <ArrowIcon />
                 </span>
               </a>
-              <a href="#get" className="sv-textlink">
-                {c.band.build}
-              </a>
             </div>
           </div>
         </section>

@@ -210,7 +210,7 @@ export type Copy = {
   session: { keeps: string; unrun: string }
   errors: { title: string; body: string; retry: string; reload: string }
   notFound: { title: string; body: string; home: string }
-  band: { before: string; accent: string; after: string; build: string }
+  band: { before: string; accent: string; after: string }
   footer: {
     tag: string
     product: { title: string; links: readonly Link[] }
@@ -294,7 +294,7 @@ const en: Copy = {
       },
       {
         title: "Container images and compose files",
-        body: "From an ordinary Dockerfile, or a `docker-compose.yml` whose services become one app. Python 3.13 and Node.js 22 were tried, unchanged; packages from pip or npm, and frameworks, were not. `postgres` is the official image, run as it is; `redis` is the one serv has itself. Docker builds the images for `linux/riscv64`, and is not needed after that. Many compose files run, not all: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen. The example takes about a minute and a half to start.",
+        body: "From an ordinary Dockerfile, or a `docker-compose.yml` whose services become one app. Python 3.13 and Node.js 22 were tried, unchanged; packages from pip or npm, and frameworks, were not. `postgres` is the official image, run as it is; `redis` is the one serv has itself. Docker builds the images for `linux/riscv64`, and is not needed after that. A compose file runs in part: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen. The example takes about a minute and a half to start.",
         labels: ["Commands: bring up the compose example"],
         more: { label: "What works, key by key (docs)", href: COMPATIBILITY_URL },
       },
@@ -312,7 +312,7 @@ const en: Copy = {
   },
   private: {
     title: "Private unless the owner says public",
-    lede: "What an app writes to the chain is sealed. Only the owner and the readers the owner names can open it, and every node that runs the app is one of them.",
+    lede: "What an app writes to the chain is sealed. Only the owner and the readers the owner names can open it, and every node that runs the app is among them.",
     sealedTitle: "Sealed on the chain",
     sealed: ["The code of the app and its files", "Its variables", "Every request that changes something, with its cookies"],
     sealedNote: "Entries are sealed with XChaCha20-Poly1305. Each reader gets the key sealed with ML-KEM-768 and X25519 together.",
@@ -368,7 +368,7 @@ const en: Copy = {
     label: "Commands: clone, build, print the version",
     next: "Then run the guestbook:",
     nextLabel: "Commands: run the guestbook example",
-    note: "Its page opens at `http://127.0.0.1:7378`. To use a chain, start a local one with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.",
+    note: "Its page opens at `http://127.0.0.1:7378`. To use a chain, start a local chain with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.",
     licence: "The source is on GitHub, and the `LICENSE` file in the repository is the GNU Affero General Public License, version 3.",
     agentLead: "For AI agents:",
     agentLink: "the serv skill in the repository",
@@ -391,8 +391,7 @@ const en: Copy = {
   band: {
     before: "Read the ",
     accent: "source",
-    after: ", or build it now.",
-    build: "Build from source",
+    after: ".",
   },
   footer: {
     tag: "Open-source software that runs apps from a chain, made by Efolusi.",
@@ -437,7 +436,7 @@ const id: Copy = {
   meta: {
     title: "serv · Jalankan aplikasi dari blockchain tanpa peladen",
     description:
-      "Perangkat lunak sumber terbuka yang menjalankan aplikasi dan basis datanya dari log berurutan di blockchain EVM. Masih awal: baru diperiksa di blockchain lokal.",
+      "Perangkat lunak sumber terbuka yang menjalankan aplikasi dan basis datanya dari log berurutan di blockchain EVM. Baru diperiksa di blockchain lokal, belum ada rilis.",
     card: "Jalankan aplikasi dari blockchain tanpa peladen",
   },
   header: {
@@ -481,7 +480,7 @@ const id: Copy = {
         title: "Node mana pun bisa menggantikan yang lain",
         body: "Node tidak menyimpan apa pun yang tidak bisa dikembalikan blockchain. Diperiksa di blockchain lokal: node kedua dengan akun lain membaca blockchain dan mencapai akar keadaan (state root) yang sama.",
       },
-      { title: "Pembacaan dari memori", body: "Pembacaan dijawab dari memori sebuah node. Hanya penulisan yang memakan gas dan menunggu satu blok." },
+      { title: "Pembacaan dari memori", body: "Pembacaan dijawab dari memori sebuah node. Hanya penulisan yang memakan gas dan menunggu sebuah blok." },
       {
         title: "Riwayat diperiksa",
         body: "Node memeriksa setiap entri terhadap hash kepala yang tersimpan di kontrak, jadi log tidak bisa ditulis ulang tanpa terlihat. Permintaan yang gagal tidak mengubah apa pun, di setiap node.",
@@ -494,7 +493,7 @@ const id: Copy = {
     entries: [
       {
         title: "Go yang dikompilasi ke WebAssembly",
-        body: "`serv up` membaca satu berkas yang menyebut aplikasi, kodenya, dan situs statisnya. Aplikasi memakai SDK serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu. Jalankan `serv up` lagi setelah ada perubahan: hanya berkas dan kode yang berubah yang ditulis.",
+        body: "`serv up` membaca berkas yang menyebut aplikasi, kodenya, dan situs statisnya. Aplikasi memakai SDK serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu. Jalankan `serv up` lagi setelah ada perubahan: hanya berkas dan kode yang berubah yang ditulis.",
         labels: ["Berkas serv.yaml contoh guestbook", "Perintah: jalankan aplikasinya"],
       },
       {
@@ -504,7 +503,7 @@ const id: Copy = {
       },
       {
         title: "Image kontainer dan berkas compose",
-        body: "Dari Dockerfile biasa, atau `docker-compose.yml` yang layanannya menjadi satu aplikasi. Python 3.13 dan Node.js 22 dicoba tanpa diubah; paket pip atau npm, dan kerangka kerja, belum dicoba. `postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki serv sendiri. Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya. Banyak berkas compose berjalan, tetapi tidak semua: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara dua permintaan tidak berjalan. Contohnya perlu sekitar satu setengah menit untuk mulai.",
+        body: "Dari Dockerfile biasa, atau `docker-compose.yml` yang layanannya menjadi satu aplikasi. Python 3.13 dan Node.js 22 dicoba tanpa diubah; paket pip atau npm, dan kerangka kerja, belum dicoba. `postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki serv sendiri. Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya. Berkas compose hanya berjalan sebagian: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara permintaan tidak berjalan. Contohnya perlu sekitar satu setengah menit untuk mulai.",
         labels: ["Perintah: jalankan contoh compose"],
         more: { label: "Yang berjalan, kunci demi kunci (dokumen)", href: COMPATIBILITY_URL },
       },
@@ -522,7 +521,7 @@ const id: Copy = {
   },
   private: {
     title: "Privat, kecuali pemilik menyatakan publik",
-    lede: "Apa yang ditulis aplikasi ke blockchain disegel. Hanya pemilik dan pembaca yang disebut pemilik yang bisa membukanya, dan setiap node yang menjalankan aplikasi itu adalah salah satunya.",
+    lede: "Apa yang ditulis aplikasi ke blockchain disegel. Hanya pemilik dan pembaca yang disebut pemilik yang bisa membukanya, dan setiap node yang menjalankan aplikasi itu termasuk di dalamnya.",
     sealedTitle: "Disegel di blockchain",
     sealed: ["Kode aplikasi dan berkasnya", "Variabelnya", "Setiap permintaan yang mengubah sesuatu, beserta cookie-nya"],
     sealedNote: "Entri disegel dengan XChaCha20-Poly1305. Setiap pembaca menerima kuncinya yang disegel dengan ML-KEM-768 dan X25519 bersama-sama.",
@@ -548,7 +547,7 @@ const id: Copy = {
       },
       {
         title: "Tanda tangan belum pascakuantum",
-        body: "Akun menandatangani dengan skema bawaan blockchain, secp256k1, yang bisa dibobol komputer kuantum. Kunci yang menyegel aplikasi privat sudah hibrida pascakuantum. Tanda tangan baru bisa berganti setelah blockchain mendukung skema baru.",
+        body: "Akun menandatangani dengan skema bawaan blockchain, secp256k1, yang bisa dibobol komputer kuantum. Kunci yang menyegel aplikasi privat sudah hibrida pascakuantum. Skema tanda tangan hanya bisa diganti setelah blockchain mendukung skema baru.",
       },
       {
         title: "Batas aplikasi privat",
@@ -556,7 +555,7 @@ const id: Copy = {
       },
       {
         title: "Komputasi lambat, penulisan memakan gas",
-        body: `Program berjalan di mesin RISC-V milik serv dengan sekitar ${STEPS_PER_SECOND} juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan. Setiap penulisan adalah transaksi yang memakan gas dan menunggu satu blok, jadi jalur tulis yang sibuk tidak cocok.`,
+        body: `Program berjalan di mesin RISC-V milik serv dengan sekitar ${STEPS_PER_SECOND} juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan. Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok.`,
       },
       {
         title: "Sengketa",
@@ -601,8 +600,7 @@ const id: Copy = {
   band: {
     before: "Baca ",
     accent: "kode sumbernya",
-    after: ", atau bangun sekarang.",
-    build: "Bangun dari kode sumber",
+    after: ".",
   },
   footer: {
     tag: "Perangkat lunak sumber terbuka untuk menjalankan aplikasi dari blockchain, dibuat oleh Efolusi.",

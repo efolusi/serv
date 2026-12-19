@@ -101,6 +101,13 @@ describe("the heads of the sections", () => {
   })
 })
 
+describe("the limits", () => {
+  it("carry no number, since they are not a sequence", () => {
+    // Numbers on the entries of the log mean order; on the limits they would only decorate.
+    expect(css).not.toMatch(/counter\(limit|counter-(reset|increment):\s*limit/)
+  })
+})
+
 describe("the controls", () => {
   it("draw their edge with --sv-edge, which is 3:1 against the page, the card and the sunken surface in both themes", () => {
     for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-nav a", ".sv-lang"]) {

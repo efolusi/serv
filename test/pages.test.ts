@@ -6,6 +6,7 @@ import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
+import { REPO_URL } from "../lib/addresses"
 import { COPY, ENTRY_BOXES, LANGS, PRIVATE_BOXES, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
@@ -35,6 +36,12 @@ describe("the landing page", () => {
     for (const id of ["how", "runs", "private", "limits", "get"]) {
       expect(markup, `${lang}: ${id}`).toMatch(new RegExp(`<section id="${id}"[^>]*><div class="sv-wrap[^"]*"><div class="sv-head[^"]*"><h2>`))
     }
+  })
+
+  it.each(LANGS)("ends with a band whose one link is the source, since the build section above it holds the commands (%s)", (lang) => {
+    const band = new RegExp('<section class="sv-sec sv-band">([\\s\\S]*?)</section>').exec(html(lang))?.[1] ?? ""
+    expect(band).not.toBe("")
+    expect(attrs(band, "href")).toEqual([REPO_URL])
   })
 
   it.each(LANGS)("has header items that jump to the sections of the page (%s)", (lang) => {

@@ -100,23 +100,6 @@ a.sv-btn--cream, a.sv-btn--cream:hover {
 a.sv-btn--cream:hover { background: #ffffff; }
 a.sv-btn--cream .sv-btn__arrow { background: var(--brand-900); color: var(--brand-50); }
 
-/* Secondary CTA as a quiet text link. */
-.sv-textlink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 52px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 24px;
-}
-a.sv-textlink, a.sv-textlink:hover { color: var(--text-primary); }
-a.sv-textlink:hover { background: var(--surface-sunken); }
-.sv-band a.sv-textlink, .sv-band a.sv-textlink:hover { color: var(--brand-50); }
-.sv-band a.sv-textlink:hover { background: rgba(248, 244, 230, 0.1); }
-
 .sv-iconbtn {
   position: relative;
   display: inline-flex;
@@ -355,22 +338,12 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 .sv-private__key p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
 .sv-stack { display: grid; gap: 12px; margin-top: 20px; }
 
-/* ── Limits: numbered, like the entries of the log ───────── */
-.sv-limits { counter-reset: limit; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin: 40px 0 0; }
-.sv-limits > div { counter-increment: limit; padding: 24px 0; border-top: 1px solid var(--border-strong); }
+/* ── Limits: two columns, not a sequence ───────────────── */
+.sv-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin: 40px 0 0; }
+.sv-limits > div { padding: 24px 0; border-top: 1px solid var(--border-strong); }
 .sv-limits > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .sv-limits > div:last-child:nth-child(odd) dd { max-width: 62ch; }
 .sv-limits dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
-.sv-limits dt::before {
-  content: counter(limit, decimal-leading-zero);
-  display: block;
-  margin-bottom: 4px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 19.5px;
-  color: var(--text-muted);
-}
 .sv-limits dd { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
 
 /* ── Build: the head beside the commands ──────────────────── */
@@ -492,7 +465,6 @@ a.sv-lang:hover { background: var(--surface-sunken); border-color: var(--text-se
   .sv-hero h1 { font-size: clamp(28px, 8.4vw, 34px); }
   .sv-hero__sub { margin-top: 14px; font-size: 16px; line-height: 1.55; }
   .sv-hero__ctas { flex-direction: column; align-items: stretch; margin-top: 20px; }
-  .sv-hero__ctas .sv-btn, .sv-hero__ctas .sv-textlink { justify-content: center; }
   /* A button is as wide as its column and the label wraps inside it: a longer label
      (the Indonesian one) must not push the arrow circle out of the column, where
      `.sv` clips it. The height is a minimum for the same reason. */
@@ -502,6 +474,7 @@ a.sv-lang:hover { background: var(--surface-sunken); border-color: var(--text-se
     padding-block: 8px;
     white-space: normal;
     text-align: center;
+    justify-content: center;
   }
   .sv-hero__ctas .sv-btn--arrow { padding-left: 52px; } /* keep the label optically centred */
   .sv-proof { margin-top: 16px; }

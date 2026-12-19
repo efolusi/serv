@@ -10,6 +10,8 @@ import {
   HERO_STEPS,
   LINUX_STEPS,
   READERS_LINES,
+  SIZE_COUNT,
+  STEPS_PER_SECOND,
 } from "../lib/landing/copy"
 import { cliDir, haveCli, source } from "./cli-checkout"
 import { servCommandsIn } from "./support"
@@ -75,6 +77,13 @@ run("the commands and flags on the page exist in serv", () => {
     expect(BUILD_COMMANDS[0]).toBe("git clone https://github.com/sgnd/serv.git")
     expect(BUILD_COMMANDS[1]).toBe("cd serv && go build -o serv ./cmd/serv")
     expect(existsSync(join(cliDir, "cmd/serv/main.go"))).toBe(true)
+  })
+
+  it("state the two numbers of its sentences as the docs and the README do", () => {
+    // The sentences that carry these numbers are also tied to their phrases by test/page-facts.test.ts;
+    // this reads the constants themselves, so a change of the number alone fails here.
+    expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`(filled up to about ${SIZE_COUNT} sizes)`)
+    expect(source("README.md").replace(/\s+/g, " ")).toContain(`About ${STEPS_PER_SECOND} million steps a second: far slower than a real processor.`)
   })
 
   it("name examples that are in the repository, and no tag or release", () => {

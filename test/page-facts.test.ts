@@ -10,7 +10,7 @@ import { leaves } from "./support"
 
 /** Text of the page that makes no claim: names of controls, labels, links, errors, the footer's lists. */
 const CHROME =
-  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|rights|madeIn)|hero\.(before|accent|after|build|github|sampleLabel)|band\.(before|accent|after|build)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|label|nextLabel|next|agentLead|agentLink)|faq\.title|faq\.items\.\d+\.more|limits\.title)/
+  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|rights|madeIn)|hero\.(before|accent|after|build|github|sampleLabel)|band\.(before|accent|after)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|label|nextLabel|next|agentLead|agentLink)|limits\.title)/
 
 const sentences = (value: string) => value.split(/(?<=[.!?])\s+/)
 
@@ -26,7 +26,36 @@ function pageSentences(lang: Lang): string[] {
   return out.sort()
 }
 
-const factSentences = (lang: Lang) => FACTS.flatMap((fact) => fact.say.map((pair) => pair[lang === "en" ? 0 : 1])).sort()
+/** The text between backticks: a command, a flag, a file, an address. */
+const codeSpans = (text: string) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1])
+/** Every word, with the dots, hyphens and slashes inside it: `ML-KEM-768`, `1.27`, `v0.21.0`, `linux/riscv64`. */
+const wordsOf = (text: string) => text.match(/[\p{L}\p{N}](?:[\p{L}\p{N}.\-/]*[\p{L}\p{N}])?/gu) ?? []
+/** The words outside code that name something exactly: a digit or a capital inside them (secp256k1, EVM, SQLite, RISC-V). */
+const namesOf = (text: string) => wordsOf(text.replace(/`[^`]*`/g, " ")).filter((word) => /\d/.test(word) || /.\p{Lu}/u.test(word))
+/** Number words of each language, read as the same value. */
+const NUMBER_WORDS: Record<Lang, Record<string, string>> = {
+  en: {
+    one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10",
+    eleven: "11", twelve: "12", twenty: "20", hundred: "e2", thousand: "e3", million: "e6", billion: "e9",
+    first: "1st", second: "2nd", third: "3rd", half: "1/2",
+  },
+  id: {
+    satu: "1", dua: "2", tiga: "3", empat: "4", lima: "5", enam: "6", tujuh: "7", delapan: "8", sembilan: "9", sepuluh: "10",
+    sebelas: "11", ratus: "e2", seratus: "e2", ribu: "e3", seribu: "e3", juta: "e6", miliar: "e9",
+    pertama: "1st", kedua: "2nd", ketiga: "3rd", setengah: "1/2",
+  },
+}
+/** The numbers a text states outside code: digits as written, and number words as their value. */
+function numbersOf(text: string, lang: Lang): string[] {
+  const words = wordsOf(text.replace(/`[^`]*`/g, " "))
+  return words.flatMap((word) => {
+    if (/^\d+(?:[.,]\d+)*$/.test(word)) return [word]
+    const value = NUMBER_WORDS[lang][word.toLowerCase()]
+    return value ? [value] : []
+  })
+}
+
+const factSentences =(lang: Lang) => FACTS.flatMap((fact) => fact.say.map((pair) => pair[lang === "en" ? 0 : 1])).sort()
 
 describe("the claims of the page", () => {
   it("have a key each, and a place in the source or a way they were checked", () => {
@@ -54,6 +83,24 @@ describe("the claims of the page", () => {
     }
   })
 
+  it.each(LANGS)("name no number, scheme, version or command that the source phrases of their fact do not (%s)", (lang) => {
+    // A sentence and its entry here can be changed together; this ties what a sentence names to the
+    // phrases of the source, which test the source itself. The Indonesian sentence is held to the same
+    // English phrases: names, code and digits are the same in both languages, and number words are read as digits.
+    const missing: string[] = []
+    for (const fact of FACTS) {
+      const backing = [...fact.src.map((src) => src[1]), fact.by ?? ""].join("\n")
+      const known = { words: new Set(wordsOf(backing)), numbers: new Set(numbersOf(backing, "en")) }
+      for (const pair of fact.say) {
+        const sentence = pair[lang === "en" ? 0 : 1]
+        for (const code of codeSpans(sentence)) if (!backing.includes(code)) missing.push(`${fact.key}: \`${code}\` in "${sentence}"`)
+        for (const word of namesOf(sentence)) if (!known.words.has(word)) missing.push(`${fact.key}: ${word} in "${sentence}"`)
+        for (const number of numbersOf(sentence, lang)) if (!known.numbers.has(number)) missing.push(`${fact.key}: ${number} in "${sentence}"`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
   it("are the same count in both languages, pair by pair", () => {
     for (const fact of FACTS) for (const pair of fact.say) expect(pair[0] !== "" && pair[1] !== "", fact.key).toBe(true)
     expect(pageSentences("en").length).toBe(pageSentences("id").length)
@@ -65,28 +112,32 @@ const OFFER = {
   en: /\b(price|prices|pricing|token|tokens|hosted|managed|dashboard|invest\w*|earn\w*|yield|profit\w*|mainnet|buy|subscription|sign ?up|free trial|airdrop|apy|stablecoin|rent|rented)\b/i,
   id: /\b(harga|token|terkelola|dasbor|investasi|imbal|keuntungan|mainnet|beli|berlangganan|mendaftar|stablecoin|disewa|sewa)\b/i,
 } as const
-const NEGATION = {
-  en: /\b(no|not|never|without|only)\b/i,
-  id: /\b(belum|tidak|tanpa|hanya|bukan)\b/i,
-} as const
+/**
+ * The only sentences of the page that may name an offer, word for word. Each denies it or limits it; a
+ * negation word somewhere in a sentence is not enough, since "Buy the token, no fees." has one too.
+ * The pairs are in the same order in both languages.
+ */
+const DENIALS: Record<Lang, readonly string[]> = {
+  en: [
+    "There is no release, no hosted service and no token.",
+    "No release, no price, no token, no dashboard",
+    "There is no price, no token to buy and no hosted service.",
+    "There is no dashboard.",
+    "An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.",
+  ],
+  id: [
+    "Belum ada rilis, layanan terkelola, maupun token.",
+    "Belum ada rilis, harga, token, atau dasbor",
+    "Belum ada harga, token untuk dibeli, atau layanan terkelola.",
+    "Dasbor belum ada.",
+    "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji.",
+  ],
+}
 
 describe("no sentence offers what serv does not sell", () => {
-  it.each(LANGS)("a sentence that names a price, a token, a hosted service, an investment or a rent denies or limits it (%s)", (lang) => {
-    for (const fact of FACTS) {
-      for (const pair of fact.say) {
-        const sentence = pair[lang === "en" ? 0 : 1]
-        const names = OFFER[lang].test(sentence)
-        if (names) {
-          expect(fact.denies, `${lang}: "${sentence}" names an offer without being marked as a denial`).toBe(true)
-          expect(NEGATION[lang].test(sentence), `${lang}: "${sentence}" names an offer and denies or limits nothing`).toBe(true)
-        }
-      }
-    }
-  })
-
-  it.each(LANGS)("no label, button, link text or error names an offer either: only the denials do (%s)", (lang) => {
-    // The sentences above cover the prose; this covers every other string of the copy, such as the label of a button.
-    const denials = new Set(FACTS.filter((fact) => fact.denies).flatMap((fact) => fact.say.map((pair) => pair[lang === "en" ? 0 : 1])))
+  it.each(LANGS)("every string that names a price, a token, a hosted service, an investment or a rent is one of the pinned denials (%s)", (lang) => {
+    // This covers the prose and every other string of the copy, such as the label of a button.
+    const denials = new Set(DENIALS[lang])
     for (const [path, value] of leaves(COPY[lang])) {
       for (const sentence of sentences(value)) {
         if (OFFER[lang].test(sentence)) expect(denials.has(sentence), `${lang} ${path}: "${sentence}"`).toBe(true)
@@ -100,22 +151,20 @@ describe("no sentence offers what serv does not sell", () => {
     expect(text).not.toMatch(/\b(pay now|get started|join|waitlist|early access|bayar sekarang|gabung|daftar tunggu|akses awal)\b/i)
   })
 
-  it("every fact marked as a denial has a sentence that names an offer, so the mark is not a way round the rule", () => {
-    for (const fact of FACTS.filter((entry) => entry.denies)) {
-      for (const lang of LANGS) {
-        expect(fact.say.some((pair) => OFFER[lang].test(pair[lang === "en" ? 0 : 1])), `${fact.key} (${lang})`).toBe(true)
-      }
+  it.each(LANGS)("every pinned denial is a sentence of the page and names an offer, so the list holds nothing else (%s)", (lang) => {
+    const page = new Set(pageSentences(lang))
+    for (const denial of DENIALS[lang]) {
+      expect(page.has(denial), `${lang}: "${denial}" is not on the page`).toBe(true)
+      expect(OFFER[lang].test(denial), `${lang}: "${denial}" names no offer`).toBe(true)
     }
   })
 
-  it("the denials that the page makes are all there, in both languages", () => {
-    const say = (lang: Lang) => pageSentences(lang).join(" ")
-    expect(say("en")).toContain("There is no release, no hosted service and no token.")
-    expect(say("en")).toContain("There is no price, no token to buy and no hosted service.")
-    expect(say("en")).toContain("There is no dashboard.")
-    expect(say("id")).toContain("Belum ada rilis, layanan terkelola, maupun token.")
-    expect(say("id")).toContain("Belum ada harga, token untuk dibeli, atau layanan terkelola.")
-    expect(say("id")).toContain("Dasbor belum ada.")
+  it("pins the same denials in both languages, pair by pair", () => {
+    expect(DENIALS.en.length).toBe(DENIALS.id.length)
+    for (const [index, denial] of DENIALS.en.entries()) {
+      const fact = FACTS.find((entry) => entry.say.some((pair) => pair[0] === denial))
+      expect(fact?.say.find((pair) => pair[0] === denial)?.[1], denial).toBe(DENIALS.id[index])
+    }
   })
 })
 
