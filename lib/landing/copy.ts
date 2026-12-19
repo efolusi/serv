@@ -68,8 +68,9 @@ export const RUN_COMMANDS = ["cd examples/guestbook", "../../serv up"] as const
 /**
  * A real run of the guestbook example on a chain held in memory (no real chain, no key): `serv up` in
  * examples/guestbook, then two requests to the app. The words are serv's own and the app's, so they are
- * the same in both languages. The hash of the code is shortened at the ellipsis. The code is 2935307
- * bytes with Go 1.27.4 on macOS (another Go gives other numbers; the words are the same).
+ * the same in both languages. The hash of the code is shortened at the ellipsis. The byte count and the
+ * hash are those of one build: each build gives its own, also with the same Go (Go 1.27.4 on macOS gave
+ * 2935307, 2935446 and 2935447 bytes in three builds). The words are the same.
  */
 export const HERO_STEPS: readonly Step[] = [
   step(
