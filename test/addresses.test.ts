@@ -9,8 +9,9 @@ import { COPY, LANGS } from "../lib/landing/copy"
 import { leaves } from "./support"
 
 // Every link of the page goes to a host that exists. A host is on this list only after it was asked
-// for and answered on 2026-12-19: github.com and efolusi.com answered 200 (efolusi.com/en/terms and
-// /en/privacy too); serv.efolusi.com is this site and has no record until its first deploy. A new host
+// for and answered on 2026-12-19: every github.com address of lib/addresses.ts answered 200, and so did
+// efolusi.com/en/terms, /id/terms, /en/privacy and /id/privacy (efolusi.com itself answered 307 to its
+// language page); serv.efolusi.com is this site and has no record until its first deploy. A new host
 // is a decision: add it here with the check.
 const HOSTS = new Set([
   "serv.efolusi.com", // this site
