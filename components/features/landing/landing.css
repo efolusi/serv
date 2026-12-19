@@ -1,0 +1,497 @@
+/* serv public landing, Efolusi flagship conformance.
+   Scoped to `.sv`. Canonical values: container 1200/24, header 64, CTAs 52, icon 36,
+   section padding clamp(64px,9vh,96px), Meridian tokens only.
+   Dials: ENERGY 1 (calm: the software is early and an overstated claim is the worst thing the page
+   could make), RHYTHM 3 (a hero beside a real run, a flow, a file beside a list, rows, two columns, a
+   tinted list, a narrow install, a band), MOTION 1 (hover and press states, and one entrance of the
+   hero on load, none when the person asks for less motion).
+   The content security policy of the site allows no inline style: nothing here is set by a style
+   attribute, and nothing is loaded from another address. */
+
+.sv {
+  --sv-nav-h: 64px;
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+.sv *,
+.sv *::before,
+.sv *::after { box-sizing: border-box; }
+:where(.sv) a { text-decoration: none; }
+
+:where(.sv) :where(h1, h2, h3) {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: var(--tracking-display, -0.02em);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+:where(.sv) p { margin: 0; text-wrap: pretty; }
+
+.sv-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.sv-main { outline: none; }
+
+/* ── Focus ─────────────────────────────────────────────── */
+.sv :where(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
+}
+
+/* ── Buttons (explicit height, border inside) ──────────── */
+.sv-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.sv-btn:active { transform: scale(0.985); }
+.sv-btn--arrow { padding: 0 8px 0 24px; }
+.sv-btn__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--brand-500);
+  color: #fff;
+}
+.sv-btn__arrow svg { width: 16px; height: 16px; display: block; }
+
+a.sv-btn--primary, a.sv-btn--primary:hover, .sv-btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+a.sv-btn--primary:hover, .sv-btn--primary:hover { background: var(--accent-hover); }
+
+a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+a.sv-btn--outline:hover, .sv-btn--outline:hover { background: var(--surface-sunken); }
+
+/* Cream pill on the brown band: stays cream in both themes. */
+a.sv-btn--cream, a.sv-btn--cream:hover {
+  background: var(--brand-50);
+  color: var(--brand-950);
+}
+a.sv-btn--cream:hover { background: #ffffff; }
+a.sv-btn--cream .sv-btn__arrow { background: var(--brand-900); color: var(--brand-50); }
+
+/* Secondary CTA as a quiet text link. */
+.sv-textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+a.sv-textlink, a.sv-textlink:hover { color: var(--text-primary); }
+a.sv-textlink:hover { background: var(--surface-sunken); }
+.sv-band a.sv-textlink, .sv-band a.sv-textlink:hover { color: var(--brand-50); }
+.sv-band a.sv-textlink:hover { background: rgba(248, 244, 230, 0.1); }
+
+.sv-iconbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.sv-iconbtn:hover { background: var(--surface-sunken); color: var(--text-primary); }
+.sv-iconbtn svg { width: 16px; height: 16px; }
+/* A 44 px hit area around the 36 px control. */
+.sv-iconbtn::after { content: ""; position: absolute; inset: -4px; }
+
+/* ── Header ────────────────────────────────────────────── */
+.sv-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--sv-nav-h);
+  background: color-mix(in srgb, var(--surface-page) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* Hairline drawn inside the 64px box. */
+  box-shadow: inset 0 -1px 0 var(--border-default);
+}
+.sv-header__row { display: flex; align-items: center; gap: 24px; height: 100%; }
+.sv-brand { display: inline-flex; align-items: center; gap: 10px; }
+.sv-header .sv-brand { height: 44px; border-radius: 12px; }
+a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
+.sv-footer__brand .sv-brand { gap: 8px; }
+.sv-brand__word {
+  font-family: "Bricolage Grotesque", "Figtree", sans-serif;
+  font-size: 20px;
+  font-weight: var(--weight-display, 680);
+  letter-spacing: -0.02em;
+  line-height: 30px;
+}
+.sv-nav { display: flex; align-items: center; gap: 8px; }
+.sv-nav a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.sv-nav a, .sv-nav a:hover { color: var(--text-secondary); }
+.sv-nav a:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+.sv-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ── Sections ──────────────────────────────────────────── */
+.sv-sec { padding-block: clamp(64px, 9vh, 96px); scroll-margin-top: var(--sv-nav-h); }
+.sv-sec--rule { border-top: 1px solid var(--border-default); }
+.sv-sec--sunk { border-top: 1px solid var(--border-default); background: var(--surface-subtle); }
+.sv-head { max-width: 720px; margin: 0 auto; text-align: center; }
+.sv-head h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: var(--weight-display, 680); line-height: 1.25; }
+.sv-lede { max-width: 600px; margin: 14px auto 0; font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+.sv-italic { font-family: "Figtree", sans-serif; font-style: italic; font-weight: 600; color: var(--brand-600); }
+[data-theme="dark"] .sv-italic { color: var(--brand-400); }
+
+/* ── Hero ──────────────────────────────────────────────── */
+/* The hero is alone on the first screen: the text on the left, the real run on the right. */
+.sv-hero { padding-top: clamp(40px, 6vh, 72px); padding-bottom: clamp(56px, 8vh, 88px); }
+.sv-hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 32px clamp(32px, 4vw, 64px); }
+.sv-hero__grid > * { min-width: 0; }
+.sv-hero h1 { max-width: 640px; font-size: clamp(32px, 3.5vw, 48px); font-weight: 700; line-height: 1.14; }
+/* "a chain" is one phrase: it never splits across two lines. */
+.sv-hero h1 .sv-italic { font-size: 0.96em; white-space: nowrap; }
+.sv-hero__sub { max-width: 560px; margin: 20px 0 0; font-size: 17px; line-height: 1.65; color: var(--text-secondary); }
+.sv-hero__ctas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 30px; }
+.sv-hero__text .sv-hero__ctas { justify-content: flex-start; }
+.sv-proof { max-width: 560px; margin: 24px 0 0; font-size: 13px; line-height: 19.5px; color: var(--text-muted); }
+.sv-hero__sample { text-align: left; }
+@media (min-width: 1021px) {
+  /* The hero is alone on the first screen: it fills what the header leaves, its content centred, so
+     no heading of the next section peeks in. A very tall window does not stretch it past 860 px. */
+  .sv-hero { display: flex; align-items: center; min-height: min(calc(100svh - var(--sv-nav-h)), 860px); }
+  .sv-hero > .sv-wrap { width: 100%; }
+}
+.sv-code--hero { font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The one entrance of the page: the hero comes in once on load. It loops nowhere. */
+  .sv-hero__text, .sv-hero__sample { animation: sv-enter 520ms var(--ease-out) both; }
+  .sv-hero__sample { animation-delay: 90ms; }
+  @keyframes sv-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+.sv-note { max-width: 640px; margin: 32px auto 0; text-align: center; font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+.sv-note--left { margin: 12px 0 0; max-width: none; text-align: left; font-size: 13px; line-height: 19.5px; }
+.sv-note a, .sv-note a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── Command lines ─────────────────────────────────────── */
+/* Real lines a person types. A line breaks only at a space (each word is a .sv-word that
+   cannot break, so a flag is never cut at its hyphen). A word wider than the box scrolls
+   inside the box and never widens the page. */
+.sv-cmd { min-width: 0; }
+.sv-word { white-space: nowrap; }
+.sv-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+}
+.sv-code code { font: inherit; }
+/* One command per line. The prompt is "$ " (2ch in the mono face): a wrapped line starts
+   under the command, not under the prompt. */
+.sv-line { display: block; padding-left: 2ch; text-indent: -2ch; }
+.sv-out { display: block; color: var(--text-secondary); }
+/* A file is not output: its lines are as strong as a command. A wrapped line of a file hangs two
+   characters in from its own indentation, so it reads as the rest of that line. The class names the
+   indentation of the line (a style attribute is not allowed by the policy). */
+.sv-code--file .sv-out { color: var(--text-primary); }
+/* What a command printed (a JSON answer, a long number) may break anywhere when the box is narrow;
+   a command and a file break only at spaces. */
+.sv-code:not(.sv-code--file) .sv-out .sv-word { white-space: normal; overflow-wrap: anywhere; }
+.sv-ind-0 { padding-left: 2ch; text-indent: -2ch; }
+.sv-ind-2 { padding-left: 4ch; text-indent: -4ch; }
+.sv-ind-4 { padding-left: 6ch; text-indent: -6ch; }
+.sv-ind-6 { padding-left: 8ch; text-indent: -8ch; }
+/* The prompt is not part of the command: selecting and copying a command leaves it out. */
+.sv-prompt { color: var(--text-muted); user-select: none; -webkit-user-select: none; }
+.sv-ic {
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+/* ── What it checks: rows of text and command ──────────── */
+.sv-rows { max-width: 1040px; margin: 48px auto 0; border-top: 1px solid var(--border-default); }
+.sv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.sv-row > * { min-width: 0; }
+.sv-row h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.sv-row p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── How it works: the log, the arrow, two nodes ───────── */
+/* The identity motif of the page is the numbered entry of the log: a mono number, then the entry. */
+.sv-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px clamp(20px, 3vw, 40px);
+  max-width: 1040px;
+  margin: 48px auto 0;
+}
+.sv-flow > * { min-width: 0; }
+.sv-flow h3, .sv-deploy h3, .sv-two h3, .sv-seal h3, .sv-program h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.sv-log { padding: 24px; border: 1px solid var(--border-default); border-radius: 16px; background: var(--surface-card); }
+.sv-log__list { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: entry; }
+.sv-log__list li {
+  counter-increment: entry;
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-default);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.sv-log__list li::before {
+  content: counter(entry, decimal-leading-zero);
+  flex: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.sv-flow__link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-secondary); font-size: 13px; line-height: 19.5px; text-align: center; }
+.sv-flow__link svg { display: block; }
+.sv-nodes { display: grid; gap: 16px; align-content: stretch; }
+.sv-node { display: flex; flex-direction: column; justify-content: center; padding: 20px 24px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-page); }
+.sv-node h3 { font-size: 18px; }
+.sv-node p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+.sv-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; max-width: 1040px; margin: 48px auto 0; }
+.sv-facts > div { padding: 20px 0; border-top: 2px solid var(--text-primary); }
+.sv-facts dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+.sv-facts dd { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── Deploy: a file beside a list, then a two-up ────────── */
+.sv-deploy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px clamp(32px, 5vw, 64px); max-width: 1040px; margin: 48px auto 0; }
+.sv-deploy > * { min-width: 0; }
+.sv-deploy__file { display: grid; gap: 12px; }
+.sv-kinds { margin: 16px 0 0; border-top: 1px solid var(--border-default); }
+.sv-kinds > div { padding: 16px 0; border-bottom: 1px solid var(--border-default); }
+.sv-kinds dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+.sv-kinds dd { margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.sv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(32px, 5vw, 64px); max-width: 1040px; margin: 48px auto 0; padding-top: 32px; border-top: 1px solid var(--border-default); }
+.sv-two > * { min-width: 0; }
+.sv-two h3 { margin-bottom: 14px; }
+
+/* ── Private: sealed beside visible ─────────────────────── */
+.sv-seal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(32px, 5vw, 64px); max-width: 1040px; margin: 48px auto 0; }
+.sv-seal__col { padding-top: 20px; border-top: 2px solid var(--text-primary); }
+.sv-seal__col--open { border-top-style: dashed; }
+.sv-list { margin: 14px 0 0; padding: 0; list-style: none; }
+.sv-list li { padding: 10px 0; border-bottom: 1px solid var(--border-default); font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
+.sv-seal__col .sv-note--left { margin-top: 14px; }
+.sv-stack { display: grid; gap: 12px; }
+.sv-program p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+.sv-program {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 48px;
+  max-width: 1040px;
+  margin: 48px auto 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-default);
+}
+.sv-program > * { min-width: 0; }
+
+/* ── Limits ────────────────────────────────────────────── */
+.sv-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; max-width: 1040px; margin: 48px auto 0; }
+.sv-limits > div { padding: 24px 0; border-top: 1px solid var(--border-strong); }
+.sv-limits dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+.sv-limits dd { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── Build ─────────────────────────────────────────────── */
+.sv-install { max-width: 720px; margin: 40px auto 0; }
+.sv-install .sv-note { margin-top: 16px; }
+.sv-install .sv-cmd + .sv-note, .sv-install .sv-note + .sv-cmd { margin-top: 12px; }
+.sv-install__next { margin-top: 28px; font-size: 15px; color: var(--text-secondary); }
+
+/* ── FAQ ───────────────────────────────────────────────── */
+.sv-faq { max-width: 760px; margin: 48px auto 0; border-top: 1px solid var(--border-default); }
+.sv-faq > div { padding: 24px 0; border-bottom: 1px solid var(--border-default); }
+.sv-faq dt { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-primary); }
+.sv-faq dd { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+
+/* ── Closer band ───────────────────────────────────────── */
+.sv-band { background: var(--surface-brand); color: var(--brand-50); text-align: center; }
+.sv-band h2 { max-width: 620px; margin: 0 auto; font-size: clamp(30px, 4vw, 46px); font-weight: var(--weight-display, 680); line-height: 1.25; color: var(--brand-50); }
+.sv-band h2 .sv-italic { color: var(--brand-300); }
+.sv-band p { max-width: 480px; margin: 16px auto 0; font-size: 16px; line-height: 1.65; color: var(--text-on-brand-muted); }
+
+/* ── Footer ────────────────────────────────────────────── */
+.sv-footer { padding: 56px 0 32px; border-top: 1px solid var(--border-default); background: var(--surface-subtle); }
+.sv-footer__top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 24px clamp(40px, 6vw, 88px); }
+.sv-footer__tag { max-width: 320px; margin-top: 12px; font-size: 14px; line-height: 21px; color: var(--text-secondary); }
+.sv-footer h3 {
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sv-footer ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.sv-flink {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 21px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+a.sv-flink, .sv-flink { color: var(--text-secondary); }
+a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
+.sv-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-default);
+  font-size: 13px;
+  line-height: 19.5px;
+  color: var(--text-muted);
+}
+
+/* ── Language link ─────────────────────────────────────── */
+.sv-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+a.sv-lang, a.sv-lang:hover { color: var(--text-secondary); }
+a.sv-lang:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+.sv-lang::after { content: ""; position: absolute; inset: -4px; }
+
+/* ── Error and 404 ─────────────────────────────────────── */
+.sv-notice { max-width: 560px; margin: 0 auto; padding: 96px 24px; text-align: center; }
+.sv-notice h1, .sv-notice h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: var(--weight-display, 680); line-height: 1.25; }
+.sv-notice p { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--text-secondary); }
+.sv-notice + .sv-notice { padding-top: 0; }
+.sv-notice .sv-hero__ctas { margin-top: 28px; }
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 1020px) {
+  .sv-row, .sv-program { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sv-limits, .sv-hero__grid, .sv-deploy, .sv-two, .sv-seal { grid-template-columns: minmax(0, 1fr); }
+  .sv-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The log, the arrow and the nodes stack: the arrow turns to point down. */
+  .sv-flow { grid-template-columns: minmax(0, 1fr); }
+  .sv-flow__link { flex-direction: row; justify-content: flex-start; }
+  .sv-flow__link svg { transform: rotate(90deg); }
+}
+@media (max-width: 900px) {
+  /* The links stay on the page: they move to a row of their own under the brand and the
+     switches, and the header scrolls away with the page instead of keeping two rows on screen. */
+  .sv-header { position: static; height: auto; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .sv-header__row { flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
+  .sv-nav { order: 3; flex-wrap: wrap; width: 100%; gap: 8px; padding-bottom: 4px; }
+  .sv-nav a { height: 44px; }
+  .sv-footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sv-footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .sv-hero__ctas { flex-direction: column; align-items: stretch; }
+  .sv-hero__ctas .sv-btn, .sv-hero__ctas .sv-textlink { justify-content: center; }
+  /* A button is as wide as its column and the label wraps inside it: a longer label
+     (the Indonesian one) must not push the arrow circle out of the column, where
+     `.sv` clips it. The height is a minimum for the same reason. */
+  .sv-hero__ctas .sv-btn {
+    height: auto;
+    min-height: 52px;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+  .sv-hero__ctas .sv-btn--arrow { padding-left: 52px; } /* keep the label optically centred */
+  .sv-facts { grid-template-columns: minmax(0, 1fr); }
+  .sv-log, .sv-node { padding: 18px 16px; }
+  .sv-footer__top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sv-footer ul { gap: 0; margin-top: 4px; }
+  /* Tap targets of 44 px on phones without changing the canonical 36/40 visual heights. */
+  .sv-flink { min-height: 44px; min-width: 44px; }
+  .sv-code { padding: 14px 16px; font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-btn, .sv-lang, .sv-iconbtn, .sv-nav a { transition: none; }
+  .sv-btn:active { transform: none; }
+}

@@ -1,0 +1,9 @@
+/* The boundary of the root layout (app/global-error.tsx): the site's own styles may not have loaded,
+   so these few rules stand alone. Scoped to the body class of that file. */
+.sv-ge { margin: 0; font-family: system-ui, sans-serif; background: #FAF9F6; color: #2C1709; }
+@media (prefers-color-scheme: dark) { .sv-ge { background: #191512; color: #F8F4E6; } }
+.sv-ge main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 12px; padding: 24px; text-align: center; }
+.sv-ge h1 { font-size: 22px; margin: 0; }
+.sv-ge p { margin: 0; max-width: 28rem; line-height: 1.6; }
+.sv-ge button { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+.sv-ge button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
