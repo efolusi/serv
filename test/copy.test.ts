@@ -210,8 +210,8 @@ describe("no sentence promises more than serv does", () => {
     expect(titles("en")).toEqual(expect.arrayContaining(["Checked on a local chain", "Signatures are not post-quantum", "Limits of private apps"]))
     expect(titles("id")).toEqual(expect.arrayContaining(["Diperiksa di blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat"]))
     // The rent is a limit of what exists, a test only, with no "can be rented".
-    expect(COPY.en.limits.items.find((item) => item.title === "Paying for an app")?.body).toBe("Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.")
-    expect(COPY.id.limits.items.find((item) => item.title === "Membayar sebuah aplikasi")?.body).toBe("Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan.")
+    expect(COPY.en.limits.items.find((item) => item.title === "Paying for an app")?.body).toBe("Rent is paid by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.")
+    expect(COPY.id.limits.items.find((item) => item.title === "Membayar sebuah aplikasi")?.body).toBe("Sewa dibayar per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan.")
     for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/can be rented|bisa disewa/i)
   })
 

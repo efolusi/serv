@@ -431,9 +431,10 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 
 /* ── Pricing: the money facts, one list under the head ── */
 /* Pricing follows its sibling sections (What runs today, Private, Limits, Download): the head stands beside its
-   picture, and what the section holds runs under both across the whole width, here in two columns as Private's
-   lists and the limits are; one column on a tablet and a phone. */
-.sv-pricing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); margin: 40px 0 0; }
+   picture, and what the section holds runs under both across the whole width. Its three lines stand in one row of
+   three, so no column ends before its neighbour and the dividers are at one height; one column on a tablet and a
+   phone, where every sibling list stacks too. */
+.sv-pricing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); margin: 40px 0 0; }
 .sv-pricing a, .sv-pricing a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Limits: two columns, not a sequence ───────────────── */

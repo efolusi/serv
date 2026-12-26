@@ -540,7 +540,7 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["The format of the log has changed between versions and may change again.", "Format log sudah berubah antarversi dan bisa berubah lagi."],
       ["Paying for an app", "Membayar sebuah aplikasi"],
-      ["Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.", "Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan."],
+      ["Rent is paid by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.", "Sewa dibayar per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan."],
     ],
     src: [
       ["docs/compatibility.md", "steps and hashes changed with v0.20.0 and again with v0.20.1"],

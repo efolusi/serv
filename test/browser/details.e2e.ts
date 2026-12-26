@@ -94,8 +94,7 @@ describe("the list of limits and parts coming soon, and the list of Pricing", ()
             // Every item of the copy is drawn, each as wide as the others.
             expect(widths.length, at).toBe(COPY[lang].limits.items.length)
             for (const w of widths) expect(Math.abs(w - widths[0]), `${at}: ${widths.join(", ")}`).toBeLessThanOrEqual(1)
-            // Pricing's list is drawn the same way, and its three lines leave the last one alone in its row: it is as
-            // wide as the others, never across the row.
+            // Pricing's list is drawn the same way: each of its lines as wide as the others.
             const pricing = await tab.ev<number[]>("[...document.querySelectorAll('.sv-pricing > li')].map((el) => el.getBoundingClientRect().width)")
             expect(pricing.length, at).toBe(COPY[lang].pricing.items.length + 1)
             for (const w of pricing) expect(Math.abs(w - pricing[0]), `${at} pricing: ${pricing.join(", ")}`).toBeLessThanOrEqual(1)
@@ -354,5 +353,34 @@ describe("the tool call in the Indonesian thread", () => {
       await tab.close()
     }
   })
+})
+
+// A list set in a grid never leaves a column that ends before its neighbour: its last row is whole, or, with three
+// items or fewer, it has as many columns as items; and the items of a row end at one height, so their dividers line
+// up. Read on every such list of the page: Pricing, the limits, the three facts of How it works, its two nodes.
+describe("the lists set in a grid", () => {
+  for (const width of [1080, 1440])
+    it(`end each row whole, its dividers at one height, at ${width} px`, async () => {
+      for (const path of LANGS.map((lang) => PATHS[lang])) {
+        const tab = await chrome.open(SITE + path, { width, theme: "light" })
+        try {
+          const grids = await tab.ev<{ sel: string; columns: number; bottoms: number[] }[]>(`(() => ['.sv-pricing', '.sv-limits', '.sv-facts', '.sv-nodes'].map((sel) => {
+            const grid = document.querySelector(sel);
+            return { sel, columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length, bottoms: [...grid.children].map((item) => item.getBoundingClientRect().bottom) };
+          }))()`)
+          for (const { sel, columns, bottoms } of grids) {
+            const at = `${path} ${width} ${sel}: ${bottoms.length} items in ${columns} columns`
+            const items = bottoms.length
+            expect(items % columns === 0 || (items <= 3 && columns === items), at).toBe(true)
+            for (let row = 0; row < items; row += columns) {
+              const ends = bottoms.slice(row, row + columns)
+              expect(Math.max(...ends) - Math.min(...ends), `${at}, row ${row / columns + 1} ends at ${ends.map((b) => b.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(1)
+            }
+          }
+        } finally {
+          await tab.close()
+        }
+      }
+    })
 })
 
