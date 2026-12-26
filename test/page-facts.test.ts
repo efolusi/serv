@@ -121,12 +121,12 @@ const DENIALS: Record<Lang, readonly string[]> = {
   en: [
     "There is no token to buy and no hosted service.",
     "There is no dashboard.",
-    "An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.",
+    "Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.",
   ],
   id: [
     "Tidak ada token untuk dibeli dan tidak ada layanan terkelola.",
     "Tidak ada dasbor.",
-    "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji.",
+    "Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan.",
   ],
 }
 

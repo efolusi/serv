@@ -539,13 +539,15 @@ export const FACTS: readonly Fact[] = [
     key: "limit-log-format-and-rent",
     say: [
       ["The format of the log has changed between versions and may change again.", "Format log sudah berubah antarversi dan bisa berubah lagi."],
-      ["An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.", "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji."],
+      ["Paying for an app", "Membayar sebuah aplikasi"],
+      ["Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.", "Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan."],
     ],
     src: [
       ["docs/compatibility.md", "steps and hashes changed with v0.20.0 and again with v0.20.1"],
       ["docs/compatibility.md", "A log is read by nodes of one version: steps and hashes changed"],
       ["docs/compatibility.md", "Rent: an app is paid for by the hour, in advance, in a token of the chain (a stablecoin)"],
       ["docs/compatibility.md", "Checked on a local chain with a test token only, never with a real stablecoin"],
+      ["README.md", "An app is rented by the hour and paid for in advance, as a server is."],
     ],
   },
   {

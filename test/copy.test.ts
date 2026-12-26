@@ -209,6 +209,10 @@ describe("no sentence promises more than serv does", () => {
     const titles = (lang: "en" | "id") => COPY[lang].limits.items.map((item) => item.title)
     expect(titles("en")).toEqual(expect.arrayContaining(["Checked on a local chain", "Signatures are not post-quantum", "Limits of private apps"]))
     expect(titles("id")).toEqual(expect.arrayContaining(["Diperiksa di blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat"]))
+    // The rent is a limit of what exists, a test only, with no "can be rented".
+    expect(COPY.en.limits.items.find((item) => item.title === "Paying for an app")?.body).toBe("Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.")
+    expect(COPY.id.limits.items.find((item) => item.title === "Membayar sebuah aplikasi")?.body).toBe("Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan.")
+    for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/can be rented|bisa disewa/i)
   })
 
   it("says under Pricing that Serv is free under the AGPL, that a commercial licence exists, and that there is no token and no dashboard", () => {
@@ -220,8 +224,10 @@ describe("no sentence promises more than serv does", () => {
     expect(COPY.id.pricing.licence).toBe("Jika AGPL tidak cocok, tersedia lisensi komersial.")
     // The source sells a commercial licence (COMMERCIAL_LICENSE.md), so the page never says there is no price.
     for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/no price|tidak ada harga|tanpa harga/i)
-    expect(COPY.en.pricing.items).toEqual(expect.arrayContaining(["There is no token to buy and no hosted service.", "There is no dashboard."]))
-    expect(COPY.id.pricing.items).toEqual(expect.arrayContaining(["Tidak ada token untuk dibeli dan tidak ada layanan terkelola.", "Tidak ada dasbor."]))
+    expect(COPY.en.pricing.items).toEqual(["There is no token to buy and no hosted service.", "There is no dashboard."])
+    expect(COPY.id.pricing.items).toEqual(["Tidak ada token untuk dibeli dan tidak ada layanan terkelola.", "Tidak ada dasbor."])
+    // The rent of the repository is a test, not an offer: it stands under Limits, never under Pricing.
+    for (const lang of LANGS) expect(COPY[lang].pricing.items.join(" "), lang).not.toMatch(/rent|sewa|stablecoin/i)
   })
 
   it("opens the Download section with getting Serv: built from source, and releases under Coming soon", () => {

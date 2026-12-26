@@ -434,6 +434,7 @@ const en: Copy = {
         title: "Disputes",
         body: "A court contract takes a stake for each claim and can prove a wrong result of bare machine code wrong on the chain.",
       },
+      { title: "Paying for an app", body: "Rent by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money." },
       { title: "A tagged release and an installer", body: "The format of the log has changed between versions and may change again.", soon: true },
       { title: "A public test network", soon: true },
       { title: "A network of nodes with stakes", soon: true },
@@ -454,7 +455,6 @@ const en: Copy = {
     items: [
       "There is no token to buy and no hosted service.",
       "There is no dashboard.",
-      "An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.",
     ],
   },
   get: {
@@ -697,6 +697,7 @@ const id: Copy = {
         title: "Sengketa",
         body: "Kontrak pengadilan mengambil stake untuk setiap klaim dan bisa membuktikan di blockchain bahwa hasil kode mesin mentah salah.",
       },
+      { title: "Membayar sebuah aplikasi", body: "Sewa per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan." },
       { title: "Rilis bertag dan pemasang", body: "Format log sudah berubah antarversi dan bisa berubah lagi.", soon: true },
       { title: "Jaringan uji publik", soon: true },
       { title: "Jaringan node dengan stake", soon: true },
@@ -717,7 +718,6 @@ const id: Copy = {
     items: [
       "Tidak ada token untuk dibeli dan tidak ada layanan terkelola.",
       "Tidak ada dasbor.",
-      "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji.",
     ],
   },
   get: {
