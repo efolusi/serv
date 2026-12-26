@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { LANGS, PATHS } from "../../lib/landing/copy"
+import { COPY, LANGS, PATHS } from "../../lib/landing/copy"
 import { Chrome } from "./chrome"
 
 // Measured details of the design system, on the real page in both themes:
@@ -82,7 +82,7 @@ describe("the gap between running text and the control after it", () => {
       })
 })
 
-describe("the list of limits and parts coming soon", () => {
+describe("the list of limits and parts coming soon, and the list of Pricing", () => {
   for (const width of WIDTHS)
     for (const theme of THEMES)
       it(`draws every item as wide as the others, a last one alone in its row too, at ${width} px, ${theme}`, async () => {
@@ -91,9 +91,14 @@ describe("the list of limits and parts coming soon", () => {
           try {
             const widths = await tab.ev<number[]>("[...document.querySelectorAll('.sv-limit')].map((el) => el.getBoundingClientRect().width)")
             const at = `${PATHS[lang]} ${width} ${theme}`
-            // Fifteen: the last row of two columns holds one item alone.
-            expect(widths.length, at).toBe(15)
+            // Every item of the copy is drawn, each as wide as the others.
+            expect(widths.length, at).toBe(COPY[lang].limits.items.length)
             for (const w of widths) expect(Math.abs(w - widths[0]), `${at}: ${widths.join(", ")}`).toBeLessThanOrEqual(1)
+            // Pricing's list is drawn the same way, and its three lines leave the last one alone in its row: it is as
+            // wide as the others, never across the row.
+            const pricing = await tab.ev<number[]>("[...document.querySelectorAll('.sv-pricing > li')].map((el) => el.getBoundingClientRect().width)")
+            expect(pricing.length, at).toBe(COPY[lang].pricing.items.length + 1)
+            for (const w of pricing) expect(Math.abs(w - pricing[0]), `${at} pricing: ${pricing.join(", ")}`).toBeLessThanOrEqual(1)
             // Two columns side by side, one when the page stacks.
             const columns = await tab.ev<number>("getComputedStyle(document.querySelector('.sv-limits')).gridTemplateColumns.split(' ').length")
             expect(columns, at).toBe(width > 1020 ? 2 : 1)
