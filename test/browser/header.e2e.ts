@@ -130,7 +130,11 @@ describe("the header at 1440 px", () => {
           const gaps = tools.slice(1).map((tool, index) => tool.box.left - tools[index].box.right)
           for (const gap of gaps) expect(near(gap, gaps[0]) && near(gap, 8), `${at}: gaps ${gaps.join(", ")}`).toBe(true)
 
-          // The tooltips: hidden at rest, shown on keyboard focus and on hover.
+          // The tooltips: hidden at rest, shown on keyboard focus and on hover. Hover styles apply only where the device
+          // has a pointer that hovers (`@media (hover: hover)`): the launcher sets one (chrome.ts), and this says so.
+          const device = await tab.ev<{ hover: boolean; pointer: boolean }>("({ hover: matchMedia('(hover: hover)').matches, pointer: matchMedia('(pointer: fine)').matches })")
+          console.info(`${at}: (hover: hover) ${device.hover}, (pointer: fine) ${device.pointer}`)
+          expect(device, `${at}: the browser reports no pointer that hovers`).toEqual({ hover: true, pointer: true })
           for (const selector of [".sv-tools .sv-tool--lang", ".sv-tools .sv-tool--theme", ".sv-tools .sv-tool--github"]) {
             const opacity = `getComputedStyle(document.querySelector('${selector} .sv-tip')).opacity`
             expect(await tab.ev<string>(opacity), `${at}: ${selector} at rest`).toBe("0")

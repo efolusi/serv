@@ -42,6 +42,14 @@ export class Tab {
   }
 }
 
+/**
+ * The device the pages are read on: a pointer that hovers (a mouse). Headless Chrome on a machine with no mouse, such as
+ * a CI runner, reports no hover-capable pointer, so a rule under `@media (hover: hover)` never applies there and a
+ * tooltip on hover is read as hidden; on a laptop it reports one. Set here, for every test and picture, so the same
+ * media queries hold on every machine (the same flag as the family's other sites).
+ */
+const HOVER_DEVICE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+
 export class Chrome {
   private id = 0
   private pending = new Map<number, (m: Message) => void>()
@@ -64,7 +72,7 @@ export class Chrome {
     const path = process.env.CHROME_PATH ?? CHROME_PATHS[process.platform]
     if (!path) throw new Error(`no Chrome for ${process.platform}: set CHROME_PATH`)
     const profile = mkdtempSync(join(tmpdir(), "serv-site-browser-"))
-    const child = spawn(path, ["--headless=new", "--hide-scrollbars", "--use-mock-keychain", "--password-store=basic", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", "about:blank"], { stdio: "ignore" })
+    const child = spawn(path, ["--headless=new", "--hide-scrollbars", "--use-mock-keychain", "--password-store=basic", HOVER_DEVICE, `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", "about:blank"], { stdio: "ignore" })
     let port = 0
     for (let i = 0; i < 300 && !port; i++) {
       await new Promise((r) => setTimeout(r, 100))
