@@ -108,8 +108,9 @@ describe("the header at 1440 px", () => {
           // 2. The tools, in order, with their texts and names.
           const tools = await tab.ev<{ cls: string; text: string; name: string | null; tip: string | null; href: string | null; box: Box }[]>(`(() => { ${BOX}
             return [...document.querySelectorAll('.sv-tools > .sv-tool')].map((el) => ({
-              cls: el.className, name: el.getAttribute('aria-label'), href: el.getAttribute('href'),
-              tip: el.querySelector('.sv-tip')?.textContent ?? null,
+              // The theme switch is named by its visible tooltip text (the pair that fits the theme), not by an aria-label.
+              cls: el.className, name: el.getAttribute('aria-label') ?? (el.classList.contains('sv-tool--theme') ? el.querySelector('.sv-tip').innerText : null), href: el.getAttribute('href'),
+              tip: el.querySelector('.sv-tip')?.innerText ?? null,
               text: [...el.childNodes].filter((n) => !(n.classList && n.classList.contains('sv-tip'))).map((n) => n.textContent).join('').trim(),
               box: box(el),
             }))
@@ -164,7 +165,7 @@ describe("the header at 1440 px", () => {
 
           // The theme control draws the theme a click switches to (a moon on the light page, a sun on the dark
           // page), named for that action; after a click the icon and the name both swap.
-          const themeIcon = "(() => { const b = document.querySelector('.sv-tools .sv-tool--theme'); return { sun: !!b.querySelector('circle'), name: b.getAttribute('aria-label') } })()"
+          const themeIcon = "(() => { const b = document.querySelector('.sv-tools .sv-tool--theme'); return { sun: getComputedStyle(b.querySelector('svg[data-when=dark]')).display !== 'none', name: b.querySelector('.sv-tip').innerText } })()"
           expect(await tab.ev(themeIcon), at).toEqual({ sun: theme === "dark", name: theme === "dark" ? c.header.themeToLight : c.header.themeToDark })
           await tab.ev("document.querySelector('.sv-tools .sv-tool--theme').click()")
           expect(await waitFor(tab, `document.documentElement.getAttribute('data-theme') === '${theme === "dark" ? "light" : "dark"}'`), `${at}: the theme did not switch`).toBe(true)
@@ -471,3 +472,41 @@ describe("the ground of the sticky header", () => {
       }
     })
 })
+
+// The theme switch is right before any of the page's scripts run: with scripts off (no React, no script in <head>),
+// a page on a dark device shows the sun and is named for switching to light, and on a light device the moon and
+// switching to dark. Its name is read from the accessibility tree, as a screen reader gets it.
+describe("the theme switch before the page's scripts run", () => {
+  for (const theme of THEMES)
+    for (const lang of LANGS)
+      it(`shows the icon and the name of the other theme, ${lang}, ${theme}`, async () => {
+        const c = COPY[lang]
+        const { targetId } = await chrome.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" })
+        const { sessionId } = await chrome.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })
+        const send = <T,>(method: string, params: Record<string, unknown> = {}) => chrome.send<T>(method, params, sessionId)
+        try {
+          await send("Page.enable")
+          await send("Emulation.setScriptExecutionDisabled", { value: true })
+          await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+          await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] })
+          await send("Page.navigate", { url: SITE + PATHS[lang] })
+          await new Promise((r) => setTimeout(r, 1500))
+          const { result } = await send<{ result: { value: { theme: string | null; sun: boolean } } }>("Runtime.evaluate", {
+            expression: "({ theme: document.documentElement.getAttribute('data-theme'), sun: getComputedStyle(document.querySelector('.sv-tools .sv-tool--theme svg[data-when=dark]')).display !== 'none' })",
+            returnByValue: true,
+          })
+          // Scripts are off: no script set a theme, so the device's decides.
+          expect(result.value, `${lang} ${theme}`).toEqual({ theme: null, sun: theme === "dark" })
+          await send("Accessibility.enable")
+          const { nodes } = await send<{ nodes: { ignored?: boolean; role?: { value?: string }; name?: { value?: string } }[] }>("Accessibility.getFullAXTree")
+          const buttons = nodes.filter((node) => !node.ignored && node.role?.value === "button").map((node) => String(node.name?.value ?? ""))
+          const want = theme === "dark" ? c.header.themeToLight : c.header.themeToDark
+          const wrong = theme === "dark" ? c.header.themeToDark : c.header.themeToLight
+          expect(buttons, `${lang} ${theme}`).toContain(want)
+          expect(buttons, `${lang} ${theme}`).not.toContain(wrong)
+        } finally {
+          await chrome.send("Target.closeTarget", { targetId })
+        }
+      })
+})
+

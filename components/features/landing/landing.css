@@ -208,6 +208,18 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
   .sv-tool:hover .sv-tip { opacity: 1; }
 }
 .sv-tool:focus-visible .sv-tip { opacity: 1; }
+/* The theme switch: its icon and its name are the pair that fits the theme on <html>, which the script in <head>
+   sets before the first paint (lib/theme.ts); with no script, the device's theme decides. So the switch is right
+   from the first frame, before React runs (components/features/landing/landing-theme-toggle.tsx). */
+.sv-tool--theme [data-when="dark"] { display: none; }
+[data-theme="dark"] .sv-tool--theme [data-when="light"] { display: none; }
+[data-theme="dark"] .sv-tool--theme svg[data-when="dark"] { display: block; }
+[data-theme="dark"] .sv-tool--theme span[data-when="dark"] { display: inline; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .sv-tool--theme [data-when="light"] { display: none; }
+  :root:not([data-theme]) .sv-tool--theme svg[data-when="dark"] { display: block; }
+  :root:not([data-theme]) .sv-tool--theme span[data-when="dark"] { display: inline; }
+}
 /* The menu of a phone: shown below the fold of the header only. The fold is Serv's own: the smallest width at which the open bar in Indonesian fits on one row, 860 px at least; test/browser/header.e2e.ts measures it and reads it from the media query below. */
 .sv-menu__button, .sv-menu__panel { display: none; }
 

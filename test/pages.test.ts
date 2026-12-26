@@ -206,11 +206,16 @@ describe("the landing page", () => {
     expect(markup).toMatch(new RegExp(`<a href="${other.lang === "id" ? "/id" : "/"}" hreflang="${other.lang}" lang="${other.lang}"`, "i"))
   })
 
-  it("has the switch to the other theme as a button with a name", () => {
+  it("has the switch to the other theme as a button named by its tooltip, both pairs in the markup", () => {
+    // The stylesheet shows the pair that fits the theme on <html>, so the name is right before React runs; an
+    // aria-label from React's state would name the dark theme on a dark page until hydration.
     for (const lang of LANGS) {
-      const button = /<button[^>]*sv-tool--theme[^>]*>/.exec(html(lang))?.[0] ?? ""
+      const c = COPY[lang]
+      const button = /<button[^>]*sv-tool--theme[^>]*>[\s\S]*?<\/button>/.exec(html(lang))?.[0] ?? ""
       expect(button).toContain('type="button"')
-      expect(button).toContain("aria-label=")
+      expect(button).not.toContain("aria-label=")
+      expect(button).toContain(`<span class="sv-tip"><span data-when="light">${c.header.themeToDark}</span><span data-when="dark">${c.header.themeToLight}</span></span>`)
+      expect(button.match(/<svg data-when="(light|dark)"/g)).toEqual(['<svg data-when="light"', '<svg data-when="dark"'])
     }
   })
 
