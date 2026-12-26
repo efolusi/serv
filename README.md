@@ -4,8 +4,8 @@ The website of serv: the landing page of the open-source command line and node (
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `serv` (`wrangler.jsonc`) on `serv.efolusi.com`.
 
 The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. There is no
-release of serv yet, so the page names the commit it was checked against (`CHECKED_COMMIT`) and says how to build serv
-from source. Every command, flag, number and line of sample output on the page is read from the source and the docs of
+release of Serv yet: the page is checked against one commit (`CHECKED_COMMIT`), names the version that commit prints
+(`CHECKED_VERSION`) and says how to build Serv from source. Every command, flag, number and line of sample output on the page is read from the source and the docs of
 that commit by `test/cli-source.test.ts`. Every sentence of the page, in both languages, is listed in `test/page-facts.ts`
 beside the phrase of the source that carries its fact; `test/page-facts.test.ts` fails when a sentence of the page is not
 in the list, when a listed sentence is not on the page, or (with a checkout) when the source does not say the phrase.
@@ -42,6 +42,21 @@ SERV_CLI_DIR=$PWD/serv-cli pnpm test
 ```
 
 The folder `serv-cli/` is ignored by git, the tests, the linter and the type check.
+
+`pnpm test:browser` reads the built page in headless Chrome (`test/browser/`), at every width and in both themes: each
+link of the two isometric pictures runs from the centre of one part to the centre of the other within 1 px, under
+both and past no third part; the heading of the hero shows from the first frame, the motion rests within five
+seconds, nothing waits hidden under reduced motion, and the layout never shifts (CLS 0); the page never scrolls
+sideways at 320, 390 and 430 px, menu closed or open; a button under running text stands at least
+16 px below it and a Coming soon chip 12 px above its title; every item of the limits is as wide as the others; the
+header has the nav, the tools, the boxes and the phone menu of the Efolusi header standard. It needs the site running:
+
+```bash
+pnpm run build && pnpm exec next start -p 3000 &
+SITE_URL=http://127.0.0.1:3000 pnpm test:browser
+```
+
+Set `CHROME_PATH` when Chrome is not at its usual place. CI runs it after the build.
 
 When serv moves on, read the page against the new source, change the text that is no longer true and its pair in
 `test/page-facts.ts`, then move `CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.

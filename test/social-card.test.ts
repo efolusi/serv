@@ -33,7 +33,7 @@ describe("the social card of a page", () => {
   it.each(LANGS)("says the tagline of its own language, under the name (%s)", (lang) => {
     const markup = renderToStaticMarkup(createElement(OgCard, { lang }))
     expect(markup).toContain(COPY[lang].meta.card)
-    expect(markup).toContain(">serv<")
+    expect(markup).toContain(">Serv<")
   })
 
   it("is not the same text in both languages", () => {

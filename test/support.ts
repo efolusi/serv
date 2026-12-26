@@ -2,7 +2,6 @@ import {
   BUILD_COMMANDS,
   COPY,
   ENTRY_BOXES,
-  HERO_STEPS,
   PRIVATE_BOXES,
   RUN_COMMANDS,
   type BoxSpec,
@@ -30,7 +29,6 @@ export const stepsOf = (spec: BoxSpec): readonly Step[] => ("steps" in spec ? sp
 
 /** Every command the page shows in a box, as typed. The same in both languages. */
 export const BOX_STEPS: readonly Step[] = [
-  ...HERO_STEPS,
   ...ENTRY_BOXES.flat().flatMap(stepsOf),
   ...PRIVATE_BOXES.flatMap(stepsOf),
   ...BUILD_COMMANDS.map((command) => ({ command })),

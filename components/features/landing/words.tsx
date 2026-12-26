@@ -50,7 +50,7 @@ function Lines({ children }: { children: readonly ReactNode[] }) {
  * the command: it is hidden from screen readers and from selection, so copying a command leaves it
  * out. What is printed under the box (it keeps running; it was not run) is `notes`.
  */
-export function Session({ steps, label, tone, notes = [] }: { steps: readonly Step[]; label: string; tone?: "hero"; notes?: readonly string[] }) {
+export function Session({ steps, label, notes = [] }: { steps: readonly Step[]; label: string; notes?: readonly string[] }) {
   const lines = steps.flatMap((step) => [
     <span key={`c-${step.command}`} className="sv-line">
       <span className="sv-prompt" aria-hidden="true">
@@ -66,7 +66,7 @@ export function Session({ steps, label, tone, notes = [] }: { steps: readonly St
   ])
   return (
     <div className="sv-cmd" role="group" aria-label={label}>
-      <ScrollBox className={tone === "hero" ? "sv-code sv-code--hero" : "sv-code"}>
+      <ScrollBox className="sv-code">
         <code>
           <Lines>{lines}</Lines>
         </code>

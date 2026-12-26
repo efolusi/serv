@@ -7,7 +7,8 @@ import {
   COPY,
   ENTRY_BOXES,
   GO_VERSION,
-  HERO_STEPS,
+  GUESTBOOK_ENTRIES,
+  HERO_UP,
   LANGS,
   SIZE_COUNT,
   STEPS_PER_SECOND,
@@ -45,27 +46,33 @@ describe("copy", () => {
   it("names its own language and the other one", () => {
     expect(COPY.en.htmlLang).toBe("en")
     expect(COPY.id.htmlLang).toBe("id")
-    expect(COPY.en.header.otherLanguage).toEqual({ label: "Bahasa Indonesia", lang: "id" })
-    expect(COPY.id.header.otherLanguage).toEqual({ label: "English", lang: "en" })
+    expect(COPY.en.header.otherLanguage).toEqual({ code: "ID", name: "Bahasa Indonesia", lang: "id" })
+    expect(COPY.id.header.otherLanguage).toEqual({ code: "EN", name: "English", lang: "en" })
   })
 
-  it("says in both languages which commit it was checked against, and the version that commit prints", () => {
+  it("names the version the checked commit prints, and never the commit, in both languages", () => {
     expect(CHECKED_COMMIT).toMatch(/^[0-9a-f]{7}$/)
-    expect(CHECKED_VERSION).toBe("v0.21.0")
+    expect(CHECKED_VERSION).toBe("v0.22.0")
     for (const lang of LANGS) {
-      expect(COPY[lang].hero.proof).toContain(CHECKED_COMMIT)
       expect(COPY[lang].hero.proof).toContain(CHECKED_VERSION)
-      expect(COPY[lang].limits.lede).toContain(CHECKED_COMMIT)
+      expect(COPY[lang].limits.lede).toContain(CHECKED_VERSION)
+      // A commit hash is a lab note: it stays in the code and the tests, not in what a reader sees.
+      for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/\b[0-9a-f]{7,40}\b|\bcommit\b/)
     }
   })
 
-  it("starts no sentence with the product name, which is written in lower case", () => {
+  it("writes the product name Serv with a capital in prose, and a command as typed, in code", () => {
+    // `serv up` stays in code form; a file (serv.yaml) and an address (github.com/sgnd/serv) are names as written.
+    const lowerName = /(?<![\w./@`-])serv(?![\w./@`-])/
     for (const lang of LANGS) {
+      let named = 0
       for (const [path, value] of leaves(COPY[lang])) {
-        // A title, a heading and a label are names, not sentences: only text that ends like one is read.
-        if (!/[.!?]$/.test(value)) continue
-        expect(value, `${lang} ${path}`).not.toMatch(/(^|[.!?] )serv\b/)
+        const prose = value.replace(/`[^`]*`/g, " ")
+        expect(prose, `${lang} ${path}`).not.toMatch(lowerName)
+        named += (prose.match(/\bServ\b/g) ?? []).length
       }
+      // The meta title, the home label, the headline paragraph, the footer column and more name it.
+      expect(named, lang).toBeGreaterThanOrEqual(10)
     }
   })
 
@@ -104,14 +111,14 @@ describe("the commands on the page", () => {
   })
 
   it("shows a sample that is serv's own words, and that never prints a key", () => {
-    expect(HERO_STEPS[0].command).toBe("serv up")
-    expect(HERO_STEPS[0].output?.[0]).toMatch(/^serv: guestbook: code deployed, /)
+    expect(HERO_UP.command).toBe("serv up")
+    expect(HERO_UP.output?.[0]).toMatch(/^serv: guestbook: code deployed, /)
     // The run is on a chain in memory: no private key and no secret is on the page.
-    expect(BOX_STEPS.map((s) => [s.command, ...(s.output ?? [])].join("\n")).join("\n")).not.toMatch(/SERV_KEY=|0x[0-9a-fA-F]{20,}|PRIVATE KEY/)
+    expect([HERO_UP, ...BOX_STEPS].map((s) => [s.command, ...(s.output ?? [])].join("\n")).join("\n")).not.toMatch(/SERV_KEY=|0x[0-9a-fA-F]{20,}|PRIVATE KEY/)
   })
 
   it("keeps every address of a command on this computer", () => {
-    const hosts = BOX_STEPS.flatMap((s) => [s.command, ...(s.output ?? [])]).flatMap((line) => [...line.matchAll(/https?:\/\/([^/:\s"]+)/g)].map((m) => m[1]))
+    const hosts = [HERO_UP, ...BOX_STEPS].flatMap((s) => [s.command, ...(s.output ?? [])]).flatMap((line) => [...line.matchAll(/https?:\/\/([^/:\s"]+)/g)].map((m) => m[1]))
     expect(new Set(hosts)).toEqual(new Set(["127.0.0.1", "github.com"]))
   })
 })
@@ -125,10 +132,9 @@ describe("no sentence promises more than serv does", () => {
     /belum dicoba/gi,
     /no price,? no token/gi,
     /no price, no token to buy/gi,
-    /belum ada harga/gi,
+    /tidak ada harga/gi,
+    /tanpa harga/gi,
     /token untuk dibeli/gi,
-    /There is no release, no hosted service and no token\./g,
-    /Belum ada rilis, layanan terkelola, maupun token\./g,
     /No to all three\./g,
     /Ketiganya tidak ada\./g,
     /a stablecoin/gi,
@@ -158,31 +164,92 @@ describe("no sentence promises more than serv does", () => {
     for (const [path, value] of plain(lang)) expect(value, `${lang} ${path}`).not.toMatch(BUZZ)
   })
 
-  it("says in both languages that it is early, local only, without a release, a price or a token", () => {
-    expect(COPY.en.hero.proof).toContain("Early software, checked on a local chain only")
-    expect(COPY.id.hero.proof).toContain("baru diperiksa di blockchain lokal")
-    expect(COPY.en.hero.proof).toContain("There is no release, no hosted service and no token. Do not put anything of value on it.")
-    expect(COPY.id.hero.proof).toContain("Belum ada rilis, layanan terkelola, maupun token. Jangan taruh apa pun yang berharga di dalamnya.")
-    expect(COPY.en.limits.lede).toContain("Early software on a real chain can lose your data or your money.")
-    expect(COPY.id.limits.lede).toContain("Perangkat lunak tahap awal di blockchain sungguhan bisa menghilangkan data atau uang.")
-    const titles = (lang: "en" | "id") => COPY[lang].limits.items.map((item) => item.title)
-    expect(titles("en")).toEqual(
-      expect.arrayContaining(["Local chain only", "Signatures are not post-quantum", "Limits of private apps", "No release, no price, no token, no dashboard"]),
-    )
-    expect(titles("id")).toEqual(
-      expect.arrayContaining(["Hanya blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat", "Belum ada rilis, harga, token, atau dasbor"]),
-    )
+  it("says in both languages, as a plain fact, that it was checked on a local chain only and holds nothing of value", () => {
+    expect(COPY.en.hero.proof).toBe(`Serv ${CHECKED_VERSION} is checked on a local chain only. Do not put anything of value on it.`)
+    expect(COPY.id.hero.proof).toBe(`Serv ${CHECKED_VERSION} diperiksa di blockchain lokal saja. Jangan taruh apa pun yang berharga di dalamnya.`)
   })
 
-  it("says that there is no dashboard, in both languages", () => {
-    expect(COPY.en.limits.items.find((item) => item.title.startsWith("No release"))?.body).toContain("There is no dashboard.")
-    expect(COPY.id.limits.items.find((item) => item.title.startsWith("Belum ada rilis"))?.body).toContain("Dasbor belum ada.")
+  it("hedges nowhere: no early software, no list of what is not there yet", () => {
+    // A part that is not built carries the Coming soon label instead (pages show the product as it ships).
+    for (const lang of LANGS)
+      for (const [path, value] of leaves(COPY[lang]))
+        expect(value, `${lang} ${path}`).not.toMatch(/\bearly\b|tahap awal|not there yet|does not exist yet|is not built|no release|belum ada rilis|belum ada\b(?! (harga|token))|\bbaru diperiksa/i)
+  })
+
+  it("speaks as a company, not a lab notebook: no box says it was not run, no 'was tried'", () => {
+    for (const lang of LANGS)
+      for (const [path, value] of leaves(COPY[lang]))
+        expect(value, `${lang} ${path}`).not.toMatch(/not run for this page|tidak dijalankan untuk halaman|from the readme|dari readme|was tried|were tried|baru go yang dicoba|dicoba tanpa diubah/i)
+  })
+
+  it("puts every part that is not built under the Coming soon label, after the limits of what is built", () => {
+    expect(COPY.en.limits.soon).toBe("Coming soon")
+    expect(COPY.id.limits.soon).toBe("Segera hadir")
+    const soon = (lang: "en" | "id") => COPY[lang].limits.items.filter((item) => item.soon).map((item) => item.title)
+    expect(soon("en")).toEqual([
+      "A tagged release and an installer",
+      "A public test network",
+      "A network of nodes with stakes",
+      "Disputes over the result of a Linux program",
+      "Throwing away the keys of an app",
+      "The judge for private apps",
+      "MySQL, MongoDB, Kafka, RabbitMQ, NATS and SQS",
+      "A custom domain with TLS",
+      "Calls from an app to another computer",
+      "Programs in Rust, C, PHP, Ruby, Java and .NET",
+    ])
+    expect(soon("id")).toHaveLength(soon("en").length)
+    for (const lang of LANGS) {
+      const items = COPY[lang].limits.items
+      // The limits of what is built come first; a limit always says what it is in a body.
+      const first = items.findIndex((item) => item.soon)
+      expect(items.slice(first).every((item) => item.soon), lang).toBe(true)
+      expect(items.slice(0, first).every((item) => Boolean(item.body)), lang).toBe(true)
+    }
+    const titles = (lang: "en" | "id") => COPY[lang].limits.items.map((item) => item.title)
+    expect(titles("en")).toEqual(expect.arrayContaining(["Checked on a local chain", "Signatures are not post-quantum", "Limits of private apps"]))
+    expect(titles("id")).toEqual(expect.arrayContaining(["Diperiksa di blockchain lokal", "Tanda tangan belum pascakuantum", "Batas aplikasi privat"]))
+  })
+
+  it("says under Pricing that Serv is free under the AGPL, that a commercial licence exists, and that there is no token and no dashboard", () => {
+    expect(COPY.en.pricing.title).toBe("Pricing")
+    expect(COPY.id.pricing.title).toBe("Harga")
+    expect(COPY.en.pricing.lede).toBe("Serv is free and open source under the AGPL-3.0, for any purpose, at home or at work.")
+    expect(COPY.id.pricing.lede).toBe("Serv gratis dan sumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor.")
+    expect(COPY.en.pricing.licence).toBe("Where the AGPL does not fit, a commercial licence is available.")
+    expect(COPY.id.pricing.licence).toBe("Jika AGPL tidak cocok, tersedia lisensi komersial.")
+    // The source sells a commercial licence (COMMERCIAL_LICENSE.md), so the page never says there is no price.
+    for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/no price|tidak ada harga|tanpa harga/i)
+    expect(COPY.en.pricing.items).toEqual(expect.arrayContaining(["There is no token to buy and no hosted service.", "There is no dashboard."]))
+    expect(COPY.id.pricing.items).toEqual(expect.arrayContaining(["Tidak ada token untuk dibeli dan tidak ada layanan terkelola.", "Tidak ada dasbor."]))
+  })
+
+  it("opens the Download section with getting Serv: built from source, and releases under Coming soon", () => {
+    expect(COPY.en.get.title).toBe("Download Serv")
+    expect(COPY.id.get.title).toBe("Unduh Serv")
+    expect(COPY.en.get.title.startsWith(COPY.en.header.download)).toBe(true)
+    expect(COPY.id.get.title.startsWith(COPY.id.header.download)).toBe(true)
+    expect(COPY.en.get.lede).toBe("You get Serv by building it from source, with git and Go 1.27.5 or newer.")
+    expect([COPY.en.get.releases, COPY.id.get.releases]).toEqual(["Releases", "Rilis"])
+  })
+
+  it("names the header as the header standard does: Product, Pricing, Docs (Compare waits for its page), GitHub and Download", () => {
+    expect(COPY.en.header.nav).toEqual({ product: "Product", pricing: "Pricing", docs: "Docs" })
+    expect(COPY.id.header.nav).toEqual({ product: "Produk", pricing: "Harga", docs: "Dokumentasi" })
+    expect([COPY.en.header.github, COPY.en.header.download, COPY.en.header.openMenu, COPY.en.header.closeMenu]).toEqual(["GitHub", "Download", "Open menu", "Close menu"])
+    expect([COPY.id.header.github, COPY.id.header.download, COPY.id.header.openMenu, COPY.id.header.closeMenu]).toEqual(["GitHub", "Unduh", "Buka menu", "Tutup menu"])
+    expect(COPY.en.header.docsName).toBe("Docs, on GitHub")
+    expect(COPY.id.header.docsName).toBe("Dokumentasi, di GitHub")
+    // The name of a link holds its visible word (WCAG 2.5.3, label in name).
+    for (const lang of LANGS) expect(COPY[lang].header.docsName.startsWith(COPY[lang].header.nav.docs)).toBe(true)
+    expect(COPY.en.header.homeLabel).toBe("Serv home")
+    expect(COPY.id.header.homeLabel).toBe("Beranda Serv")
   })
 
   it("says what is not proved, in the sentence that makes the claim", () => {
-    // A statically linked program: only Go was tried. Compose: many files run, not all, and the list is linked.
-    expect(COPY.en.runs.entries[1].body).toContain("Only Go was tried.")
-    expect(COPY.id.runs.entries[1].body).toContain("Baru Go yang dicoba.")
+    // A statically linked program: Go runs, the other languages are coming soon. Compose: many files run, not all, and the list is linked.
+    expect(COPY.en.runs.entries[1].body).toContain("Go programs run today; other languages are coming soon.")
+    expect(COPY.id.runs.entries[1].body).toContain("Program Go sudah berjalan; bahasa lain segera hadir.")
     for (const lang of LANGS) expect(COPY[lang].runs.entries[2].more?.href, lang).toBe(COMPATIBILITY_URL)
     expect(COPY.en.runs.entries[2].body).toContain("an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside")
     expect(COPY.id.runs.entries[2].body).toContain("image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar")
@@ -198,13 +265,13 @@ describe("no sentence promises more than serv does", () => {
     }
   })
 
-  it("says that the court takes a stake, and that what is missing is a network of staked nodes", () => {
+  it("says that the court takes a stake, and that a network of staked nodes is coming soon", () => {
     const body = (lang: "en" | "id") => COPY[lang].limits.items.find((item) => item.title === (lang === "en" ? "Disputes" : "Sengketa"))?.body ?? ""
     expect(body("en")).toContain("takes a stake for each claim")
-    expect(body("en")).toContain("A network of nodes with stakes does not exist yet.")
     expect(body("en")).not.toContain("Nodes have no stakes yet")
     expect(body("id")).toContain("mengambil stake untuk setiap klaim")
-    expect(body("id")).toContain("Jaringan node dengan stake belum ada.")
+    expect(COPY.en.limits.items.find((item) => item.title === "A network of nodes with stakes")?.soon).toBe(true)
+    expect(COPY.id.limits.items.find((item) => item.title === "Jaringan node dengan stake")?.soon).toBe(true)
   })
 
   it("names the licence as the LICENSE file does, and nothing more", () => {
@@ -212,7 +279,12 @@ describe("no sentence promises more than serv does", () => {
     expect(COPY.id.get.licence).toContain("GNU Affero General Public License versi 3.")
     expect(COPY.en.footer.project.links.map((l) => l.label)).toContain("Licence (GNU AGPL version 3)")
     expect(COPY.id.footer.project.links.map((l) => l.label)).toContain("Lisensi (GNU AGPL versi 3)")
-    for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/commercial licen[cs]e|lisensi komersial|\bMIT\b|\bApache\b/i)
+    for (const lang of LANGS)
+      for (const [path, value] of leaves(COPY[lang])) {
+        expect(value, `${lang} ${path}`).not.toMatch(/\bMIT\b|\bApache\b/i)
+        // The commercial licence is named under Pricing only, where its link is.
+        if (!path.startsWith("pricing.licence")) expect(value, `${lang} ${path}`).not.toMatch(/commercial licen[cs]e|lisensi komersial/i)
+      }
   })
 
   it("keeps the plain sentence about the node that runs a private app, beside the claim", () => {
@@ -231,6 +303,7 @@ describe("the numbers on the page", () => {
     "3.13", // Python 3.13
     "22", // Node.js 22
     "3", // version 3 of the licence
+    String(GUESTBOOK_ENTRIES), // the entries serv up wrote for the guestbook, said in the hero's thread
   ])
 
   it.each(LANGS)("are the pinned constants and nothing else (%s)", (lang) => {
@@ -239,7 +312,7 @@ describe("the numbers on the page", () => {
       // A typed command is the command line's own text, read by test/cli-source.test.ts.
       if (path.includes(".steps.")) continue
       const prose = value.replace(/`[^`]*`/g, "")
-      for (const match of prose.matchAll(/(?<![\w.-])\d+(?:\.\d+)?(?![\w-])/g)) {
+      for (const match of prose.matchAll(/(?<![\w.-])\d+(?:\.\d+)*(?![\w-])/g)) {
         seen.add(match[0])
         expect(ALLOWED_NUMBERS.has(match[0]), `${lang} ${path}: ${match[0]}`).toBe(true)
       }
@@ -248,3 +321,30 @@ describe("the numbers on the page", () => {
     expect(seen.has(String(STEPS_PER_SECOND))).toBe(true)
   })
 })
+
+// The page speaks as the product, not as a test report: no word of a trial run ("tried", "not run"), no note of where
+// a sample came from, and no commit hash, anywhere a person reads on any page, in either language. A part that is not
+// built yet carries its Coming soon label and nothing more. Command output (a box, the thread's run) is serv's own and
+// is read by test/cli-source.test.ts; this reads every string of the copy, the labels and the notices included.
+describe("the voice of every page", () => {
+  // "baris perintah" (the command line, said in Indonesian) is not a name the product uses for itself: Serv is Serv.
+  const REPORT = /\btried\b|\bnot run\b|\bdicoba\b|\bbelum dijalankan\b|from the readme|dari readme|baris perintah/i
+  const HASH = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/i
+
+  it.each(LANGS)("has no word of a test report and no commit hash (%s)", (lang) => {
+    for (const [path, value] of leaves(COPY[lang])) {
+      expect(value, `${lang} ${path}`).not.toMatch(REPORT)
+      expect(value, `${lang} ${path}`).not.toMatch(HASH)
+    }
+  })
+
+  it("catches each word it is for", () => {
+    for (const line of ["Not tried.", "Belum dicoba.", "It was not run here.", "Belum dijalankan.", "From the README, not run.", "Checked at 36d85b0.", "Baris perintahnya perangkat lunak bebas."]) {
+      expect(REPORT.test(line) || HASH.test(line), line).toBe(true)
+    }
+    for (const line of ["I'll try it on a chain held in memory.", "Saya akan mencobanya dulu.", "Python 3.13 and Node.js 22", "127.0.0.1:7378"]) {
+      expect(REPORT.test(line) || HASH.test(line), line).toBe(false)
+    }
+  })
+})
+

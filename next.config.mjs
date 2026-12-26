@@ -81,6 +81,8 @@ const nextConfig = {
   // flag once Next ships it as stable.
   experimental: {
     globalNotFound: true,
+    // Meridian 2.13.0 and later: import only the parts a page uses (the site uses Badge).
+    optimizePackageImports: ["@efolusi/meridian"],
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]

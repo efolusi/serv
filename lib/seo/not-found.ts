@@ -1,6 +1,6 @@
 /**
  * Title of the 404 page (app/global-not-found.tsx). Used as an absolute title so
- * it reads "Page not found · serv" instead of going through the layouts'
- * "%s | serv" template.
+ * it reads "Page not found · Serv" instead of going through the layouts'
+ * "%s | Serv" template.
  */
-export const NOT_FOUND_TITLE = "Page not found · serv"
+export const NOT_FOUND_TITLE = "Page not found · Serv"

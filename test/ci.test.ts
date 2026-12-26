@@ -75,6 +75,10 @@ describe("the workflows", () => {
   it("run the checks of the site, on a GitHub-hosted runner, and the built pages against the policy after the build", () => {
     for (const command of ["pnpm test", "pnpm lint", "pnpm run build", "pnpm run check:build"]) expect(ci).toContain(`- run: ${command}`)
     expect(ci.indexOf("- run: pnpm run build")).toBeLessThan(ci.indexOf("- run: pnpm run check:build"))
+    // The browser tests read the page the build made, served by `next start`.
+    expect(ci).toMatch(/next start -p 3000 &[\s\S]*pnpm test:browser[\s\S]*SITE_URL: http:\/\/127\.0\.0\.1:3000/)
+    expect(ci.indexOf("- run: pnpm run build")).toBeLessThan(ci.indexOf("pnpm test:browser"))
+    expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["test:browser"]).toBe("vitest run --config vitest.browser.config.ts")
     expect(ci).toContain("runs-on: ubuntu-latest")
     expect(ci).toContain("group: serv-ci-")
     // check:build reads the build the step before it made, and the script names the folder it reads.

@@ -7,7 +7,8 @@ import {
   COMPOSE_STEPS,
   FILE_LINES,
   GO_VERSION,
-  HERO_STEPS,
+  HERO_UP,
+  GUESTBOOK_ENTRIES,
   LINUX_STEPS,
   READERS_LINES,
   SIZE_COUNT,
@@ -67,7 +68,7 @@ run("the commands and flags on the page exist in serv", () => {
   it("print the version the page names, and build with the Go the module asks for", () => {
     expect(source("cmd/serv/main.go")).toContain(`const version = "${CHECKED_VERSION.slice(1)}"`)
     expect(source("cmd/serv/main.go")).toContain('fmt.Fprintln(stdout, "v"+version)')
-    expect(source("go.mod")).toMatch(new RegExp(`^go ${GO_VERSION.replace(".", "\\.")}$`, "m"))
+    expect(source("go.mod")).toMatch(new RegExp(`^go ${GO_VERSION.replaceAll(".", "\\.")}$`, "m"))
     expect(source("go.mod")).toMatch(/^module github\.com\/sgnd\/serv$/m)
     expect(source("README.md")).toContain(`Needs Go ${GO_VERSION} or newer.`)
     // The README of that commit has no build line: the skill of the repository names `go build ./cmd/serv`
@@ -110,11 +111,13 @@ run("the file and the sample on the page are the example's own", () => {
 
   it("shows the sample lines serv prints, in its words", () => {
     const main = source("cmd/serv/main.go")
-    const [up, sign, list] = HERO_STEPS
+    const up = HERO_UP
     expect(up.command).toBe("serv up")
     expect(up.output?.[0]).toMatch(/^serv: guestbook: code deployed, \d+ bytes, hash [0-9a-f]{8}…[0-9a-f]{8}$/)
     expect(main).toContain('"serv: %s: code deployed, %d bytes, hash %x\\n"')
-    expect(up.output?.[1]).toMatch(/^serv: guestbook: site of 3 files, 6 entries written$/)
+    // The thread says the count in a sentence too: it is this line's number, written by hand here.
+    expect(GUESTBOOK_ENTRIES).toBe(6)
+    expect(up.output?.[1]).toBe("serv: guestbook: site of 3 files, 6 entries written")
     expect(main).toContain('"serv: %s: site of %d files, %d entries written\\n"')
     expect(up.output?.[2]).toBe('serv: http://127.0.0.1:7378, app "guestbook", chain in memory (lost on exit)')
     expect(main).toContain('"serv: http://%s, %s\\n"')
@@ -122,16 +125,6 @@ run("the file and the sample on the page are the example's own", () => {
     // The site of the example has three files, and the app is named guestbook.
     expect(existsSync(join(cliDir, "examples/guestbook/site/index.html"))).toBe(true)
     expect(source("examples/guestbook/serv.yaml")).toMatch(/^ {2}guestbook:$/m)
-    expect(sign.output).toEqual(["1"])
-    expect(list.output?.[0]).toMatch(/^\d+ 0{40} hello from the chain$/)
-  })
-
-  it("posts and lists the way the guestbook app does", () => {
-    const app = source("examples/guestbook/main.go")
-    expect(app).toContain('case "POST /sign":')
-    expect(app).toContain("return serv.Text(200, strconv.Itoa(n))")
-    expect(app).toContain('case "GET /list":')
-    expect(app).toContain('line := strconv.FormatUint(serv.Now(), 10) + " " + hex.EncodeToString(sender[:]) + " " + string(r.Body)')
   })
 
   it("shows the lines of `serv run` in its words", () => {

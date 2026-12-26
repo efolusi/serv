@@ -15,7 +15,9 @@ import { THEME_SCRIPT } from "@/lib/theme"
  */
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={lang} suppressHydrationWarning>
+    // data-page-transition="off": Meridian 2.12 fades a page change on any site that loads its stylesheet; the
+    // two languages are full page loads and stay as they are.
+    <html lang={lang} data-page-transition="off" suppressHydrationWarning>
       <body suppressHydrationWarning>
         {/* First in <body>, so it runs before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

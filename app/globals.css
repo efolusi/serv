@@ -3,17 +3,18 @@
    the landing page is its own scoped sheet (components/features/landing/landing.css). */
 @import "@efolusi/meridian/styles.css";
 
-/* Ink of the mark: brand-800 in light, brand-300 in dark. The theme provider sets
-   data-theme on <html> (components/shared/theme-provider.tsx). */
+/* Ink of the mark: brand-800 in light, brand-300 in dark. The theme script sets data-theme on <html>
+   (lib/theme.ts); without it, Meridian's tokens follow the device's theme, and so does the mark. */
 :root {
   --logo-mark: var(--brand-800);
-  /* The edge of a control (the language link, the outline button, the section links): 3:1 against the
-     page, the card and the sunken surface. Meridian's --border-strong is 1.5:1 and is for rules. */
-  --sv-edge: var(--sand-500);
 }
 [data-theme="dark"] {
   --logo-mark: var(--brand-300);
-  --sv-edge: var(--sand-600);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(:where([data-theme="light"])) {
+    --logo-mark: var(--brand-300);
+  }
 }
 
 html {
@@ -29,7 +30,7 @@ body {
   margin: 0;
   background: var(--surface-page);
   color: var(--text-primary);
-  font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

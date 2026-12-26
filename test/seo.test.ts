@@ -14,7 +14,7 @@ describe("the metadata of a landing page", () => {
     expect(meta.title).toEqual({ absolute: c.meta.title })
     expect(meta.description).toBe(c.meta.description)
     expect(meta.alternates?.canonical).toBe(PATHS[lang])
-    expect(meta.openGraph).toMatchObject({ type: "website", locale: c.ogLocale, url: PATHS[lang], siteName: "serv", title: c.meta.title })
+    expect(meta.openGraph).toMatchObject({ type: "website", locale: c.ogLocale, url: PATHS[lang], siteName: "Serv", title: c.meta.title })
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: c.meta.title })
   })
 

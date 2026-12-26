@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { HERO_STEPS } from "../lib/landing/copy"
 
 // The unit suite has no browser, so it cannot measure a button or a line. The fit was measured in
 // headless Chromium at 320, 360, 390 and 1280 px in both languages (see the review text of the
@@ -53,8 +52,11 @@ describe("the command lines", () => {
     // Nothing breaks a line of a box anywhere: a line wrapped at the box edge reads as a new line of output.
     expect(code).not.toMatch(/pre-wrap|break-all|break-word|anywhere/)
     expect(css).not.toMatch(/\.sv-out[^{]*\{[^}]*(white-space:\s*normal|overflow-wrap)/)
-    // The old hanging indents (`.sv-line`, `.sv-ind-*`) belonged to wrapped lines and are gone.
-    expect(css).not.toMatch(/\.sv-ind-|text-indent/)
+    // The old hanging indents of the code boxes (`.sv-line`, `.sv-ind-*`) belonged to wrapped lines and are gone. The
+    // one hanging indent of the page is the output of serv up in the hero's thread, which wraps by decision (its test
+    // is in this file and in test/browser/details.e2e.ts).
+    const others = css.replace(/\.sv-hero-band \.ef-term__line \{[^}]*\}/, "")
+    expect(others).not.toMatch(/\.sv-ind-|text-indent/)
   })
 
   it("tell the typed line from the printed one by the prompt and by colour", () => {
@@ -68,16 +70,10 @@ describe("the command lines", () => {
     expect(code).toMatch(/linear-gradient\(to left, var\(--sv-shade\), transparent\) right center \/ 14px 100% no-repeat scroll/)
   })
 
-  it("size the hero's run so its longest line (76 characters) fits at 1440 px", () => {
-    // The wrap is 1152 px wide at 1440 px, the gap 64 px: the run takes 1.3 of 2.3 parts, 615 px (a gap of 57.6 px at 1440 px
-    // leaves 618 px), and its text box is 618 - 36 (padding) - 2 (border) = 580 px: 77 characters of 7.5 px at 12.5 px.
-    expect(rule(css, ".sv-hero__grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/)
-    expect(rule(css, ".sv-code--hero")).toMatch(/font-size:\s*12\.5px/)
-    // The rule of the hero comes after .sv-code: at equal weight the later one wins, and the 13 px of the base would.
-    expect(css.indexOf(".sv-code--hero {")).toBeGreaterThan(css.indexOf(".sv-code {"))
-    const longest = Math.max(...HERO_STEPS.flatMap((step) => [step.command.length + 2, ...(step.output ?? []).map((line) => line.length)]))
-    expect(longest).toBe(76)
-    expect(longest * 12.5 * 0.6 + 38).toBeLessThanOrEqual(((1152 - 57.6) * 1.3) / 2.3)
+  it("wrap a long line serv up printed with a hanging indent, so a wrap never reads as a new line of output", () => {
+    // Meridian's Terminal wraps at the box; the page indents the continuation under the text and never scrolls the box.
+    expect(rule(css, ".sv-hero-band .ef-term__line")).toMatch(/white-space:\s*pre-wrap;\s*overflow-wrap:\s*anywhere;\s*padding-left:\s*2ch;\s*text-indent:\s*-2ch;/)
+    expect(rule(css, ".sv-hero-band .ef-term__body")).toMatch(/overflow-x:\s*visible/)
   })
 
   it("leave the prompt out of a selection", () => {
@@ -97,7 +93,15 @@ describe("the heads of the sections", () => {
     expect(rule(css, ".sv-band")).toMatch(/text-align:\s*center/)
     // No other rule centres text, except the notice of the 404 and the buttons.
     const centred = [...css.matchAll(/([^{}]+)\{[^}]*text-align:\s*center[^}]*\}/g)].map((m) => m[1].trim())
-    expect(centred.every((selector) => /sv-band|sv-notice|sv-btn|sv-flow__link/.test(selector)), centred.join(" | ")).toBe(true)
+    expect(centred.every((selector) => /sv-band|sv-notice|sv-btn/.test(selector)), centred.join(" | ")).toBe(true)
+  })
+
+  it("put the title over its lede and its content in one column: no split head and no grid that sets a title beside a list", () => {
+    // The title beside its lede (.sv-head--split) and the grid areas that set the title of Private and
+    // Build beside their entries are gone, with their rules.
+    expect(css).not.toMatch(/sv-head--split|sv-private__head|sv-get__head|grid-template-areas:\s*"head/)
+    expect(rule(css, ".sv-head")).not.toMatch(/display:\s*(grid|flex)/)
+    expect(rule(css, ".sv-head")).toMatch(/max-width:\s*680px/)
   })
 })
 
@@ -106,15 +110,26 @@ describe("the limits", () => {
     // Numbers on the entries of the log mean order; on the limits they would only decorate.
     expect(css).not.toMatch(/counter\(limit|counter-(reset|increment):\s*limit/)
   })
+
+  it("draw a last item alone in its row one column wide, like the others", () => {
+    expect(css).not.toMatch(/\.sv-limits?[^{]*\{[^}]*grid-column:/)
+  })
+
+  it("set the Coming soon badge --space-3 above its title, as a block, so no line box adds to the gap", () => {
+    const chip = rule(css, ".sv-soon")
+    expect(chip).toMatch(/display:\s*flex/)
+    expect(chip).toMatch(/margin:\s*0 0 var\(--space-3\)/)
+    // Its look is Meridian's Badge: the page draws no edge, ground or colour of its own.
+    expect(chip).not.toMatch(/border|background|color/)
+  })
 })
 
 describe("the controls", () => {
-  it("draw their edge with --sv-edge, which is 3:1 against the page, the card and the sunken surface in both themes", () => {
-    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-nav a", ".sv-lang"]) {
-      expect(rule(css, selector), selector).toMatch(/border(?:-color)?:[^;]*var\(--sv-edge\)/)
+  it("draw their edge with Meridian's --border-control, which is 3:1 against the page in both themes", () => {
+    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-tool"]) {
+      expect(rule(css, selector), selector).toMatch(/border(?:-color)?:[^;]*var\(--border-control\)/)
     }
-    expect(rule(globals, ":root")).toContain("--sv-edge: var(--sand-500)")
-    expect(rule(globals, '[data-theme="dark"]')).toContain("--sv-edge: var(--sand-600)")
+    expect(css + globals).not.toMatch(/--sv-edge/)
   })
 })
 
@@ -122,19 +137,34 @@ describe("the layout on a tablet and a phone", () => {
   const tablet = mediaBlock(css, "(max-width: 1020px)")
   const phone = mediaBlock(css, "(max-width: 640px)")
 
-  it("puts the hero's run under its text, and stacks every two-column section", () => {
-    expect(rule(css, ".sv-hero__grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/)
-    expect(tablet).toMatch(/\.sv-hero__grid, \.sv-head--split, \.sv-entry, \.sv-private, \.sv-get, \.sv-limits \{ grid-template-columns: minmax\(0, 1fr\); \}/)
+  it("puts each picture above its text, and stacks every two-column part", () => {
+    expect(rule(css, ".sv-split")).toMatch(/grid-template-columns:\s*minmax\(0, 1\.1fr\) minmax\(0, 1fr\)/)
+    expect(tablet).toMatch(/\.sv-split, \.sv-entry, \.sv-seal, \.sv-private__key, \.sv-get, \.sv-limits, \.sv-pricing \{ grid-template-columns: minmax\(0, 1fr\); \}/)
   })
 
-  it("stacks the log, the arrow and the nodes, and turns the arrow to point down", () => {
-    expect(rule(css, ".sv-flow")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/)
-    expect(rule(tablet, ".sv-flow")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/)
-    expect(rule(tablet, ".sv-flow__link svg")).toMatch(/transform:\s*rotate\(90deg\)/)
+  it("sets the cards under the hero in one row of four, two rows of two on a tablet, one column on a phone", () => {
+    // Meridian's FeatureGrid fits columns of 18rem at least, which gives three at 1440 px: the page names its count.
+    expect(rule(css, ".sv-cards .ef-feature-grid")).toMatch(/grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/)
+    expect(rule(tablet, ".sv-cards .ef-feature-grid")).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/)
+    expect(rule(phone, ".sv-cards .ef-feature-grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/)
+  })
+
+  it("draws the links of a picture under its parts, in the ink of the picture, and the unnamed computer as an outline", () => {
+    // test/browser/art-lines.e2e.ts measures where each link ends; these are the colours that make it read.
+    expect(rule(css, ".sv-art__link")).toMatch(/stroke:\s*var\(--illustration-ink\)/)
+    // The stroke of the family's pictures (Trady, Cops, Cuwan): edges 1.25 with round joins, links dashed 5 6.
+    expect(rule(css, ".sv-art__link")).toMatch(/stroke-width:\s*2\.2;\s*stroke-linecap:\s*round;\s*stroke-dasharray:\s*5 6/)
+    expect(rule(css, ".sv-art__face")).toMatch(/stroke-width:\s*1\.25;\s*stroke-linejoin:\s*round/)
+    expect(rule(css, ".sv-art__foot")).toMatch(/fill:\s*none;\s*stroke:\s*none/)
+    expect(rule(css, ".sv-art__box--ghost .sv-art__face")).toMatch(/fill:\s*var\(--surface-stage\)/)
+    for (const face of ["top", "left", "right"]) {
+      expect(rule(css, `.sv-art__face--${face}`)).toMatch(new RegExp(`fill:\\s*var\\(--illustration-face-${face}\\)`))
+      expect(rule(css, `.sv-art__box--accent .sv-art__face--${face}`)).toMatch(new RegExp(`fill:\\s*var\\(--illustration-accent-${face}\\)`))
+    }
   })
 
   it("lets a grid child shrink, so a long command scrolls in its box and never widens the page", () => {
-    for (const selector of [".sv-hero__grid > *", ".sv-flow > *", ".sv-entry > *", ".sv-private > *", ".sv-get > *"]) {
+    for (const selector of [".sv-split > *", ".sv-entry > *", ".sv-seal > *, .sv-private__key > *", ".sv-get > *"]) {
       expect(rule(css, selector), selector).toMatch(/min-width:\s*0/)
     }
     expect(rule(css, ".sv-cmd")).toMatch(/min-width:\s*0/)
@@ -147,29 +177,45 @@ describe("the layout on a tablet and a phone", () => {
     expect(phone).not.toMatch(/\.sv-facts \{ grid-template-columns/)
   })
 
-  it("reads the private section, and the build section, in the order of the page when they stack", () => {
-    expect(rule(tablet, ".sv-private")).toMatch(/grid-template-areas:\s*"head" "seal" "key"/)
-    expect(rule(tablet, ".sv-get")).toMatch(/grid-template-areas:\s*"head" "boxes" "notes"/)
-  })
 })
 
-describe("the header on a phone", () => {
-  const tablet = mediaBlock(css, "(max-width: 900px)")
+describe("the header", () => {
+  const phone = mediaBlock(css, "(max-width: 859.98px)")
 
-  it("is one row: the brand, the language and the theme, with the section links left to the footer", () => {
-    expect(rule(tablet, ".sv-nav")).toMatch(/display:\s*none/)
-    expect(rule(tablet, ".sv-header__row")).not.toMatch(/flex-wrap/)
-    expect(rule(css, ".sv-header__row")).not.toMatch(/flex-wrap/)
-    expect(rule(tablet, ".sv")).toMatch(/--sv-nav-h:\s*56px/)
+  it("is 76 px high, with tools 44 px high, theme and GitHub 44 x 44, 8 px apart", () => {
+    expect(rule(css, ".sv")).toMatch(/--sv-nav-h:\s*76px/)
+    expect(rule(css, ".sv-tool")).toMatch(/height:\s*44px/)
+    expect(rule(css, ".sv-tool--icon")).toMatch(/width:\s*44px;\s*padding:\s*0/)
+    expect(rule(css, ".sv-tool--lang")).toMatch(/min-width:\s*44px/)
+    expect(rule(css, ".sv-tools")).toMatch(/gap:\s*8px/)
+    expect(rule(css, ".sv-nav")).toMatch(/gap:\s*4px/)
+    expect(rule(css, ".sv-nav a")).toMatch(/padding:\s*10px 14px/)
+    expect(rule(css, ".sv-tool")).toMatch(/white-space:\s*nowrap/)
   })
 
-  it("stops being sticky, so the header does not hold a tenth of the screen", () => {
-    expect(rule(tablet, ".sv-header")).toMatch(/position:\s*static/)
+  it("shows a tooltip on hover where there is hover, and on keyboard focus", () => {
+    expect(mediaBlock(css, "(hover: hover)")).toMatch(/\.sv-tool:hover \.sv-tip \{ opacity: 1; \}/)
+    expect(rule(css, ".sv-tool:focus-visible .sv-tip")).toMatch(/opacity:\s*1/)
+  })
+
+  it("below the fold is one bar of the logo and the menu button; the menu holds the rest", () => {
+    expect(rule(phone, ".sv-nav, .sv-tools")).toMatch(/display:\s*none/)
+    expect(rule(phone, ".sv-menu__button")).toMatch(/display:\s*inline-flex/)
+    expect(rule(phone, ".sv-menu__panel[hidden]")).toMatch(/display:\s*none/)
+    expect(rule(phone, ".sv-menu__nav a")).toMatch(/min-height:\s*52px;[\s\S]*font-size:\s*17px;\s*font-weight:\s*400/)
+    expect(rule(phone, ".sv-menu__nav a")).not.toMatch(/background/)
+    expect(rule(phone, ".sv-menu__nav a")).toMatch(/padding:\s*14px 4px;\s*border-bottom:\s*1px solid var\(--border-default\)/)
+    expect(rule(phone, '.sv-menu__nav a[aria-current="page"]')).toMatch(/^\s*font-weight:\s*600;\s*$/)
+    expect(rule(css, '.sv-nav a[aria-current="page"]')).toMatch(/background:\s*var\(--surface-sunken\);\s*color:\s*var\(--text-primary\)/)
+    expect(rule(phone, ".sv")).toMatch(/--sv-nav-h:\s*56px/)
+    expect(rule(phone, ".sv-header")).toMatch(/position:\s*relative/)
     expect(rule(css, ".sv-header")).toMatch(/position:\s*sticky/)
+    expect(rule(css, ".sv-header__row")).not.toMatch(/flex-wrap/)
   })
 
-  it("keeps the language link on one line, so its box stays 36 px tall at 320 px", () => {
-    expect(rule(css, ".sv-lang")).toMatch(/white-space:\s*nowrap/)
+  it("has an opaque ground of the page colour, with no translucency and no blur", () => {
+    expect(rule(css, ".sv-header")).toMatch(/background:\s*var\(--surface-page\);/)
+    expect(css).not.toMatch(/backdrop-filter|color-mix\(in srgb, var\(--surface-page\)/)
   })
 
   it("leaves a section clear of the sticky header when a link jumps to it", () => {
@@ -194,12 +240,15 @@ describe("focus, motion and the skip link", () => {
     expect(globals.replace(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\n\}\n/, "")).not.toContain("scroll-behavior")
   })
 
-  it("has one entrance of the hero, once, only for people who have not asked for less motion, and stops the transitions when asked to", () => {
-    const noPreference = mediaBlock(css, "(prefers-reduced-motion: no-preference)")
-    expect(noPreference).toMatch(/animation:\s*sv-enter 520ms/)
-    // The one animation of the page is that entrance, and nothing repeats it.
-    expect(css.replace(noPreference, "")).not.toMatch(/animation|@keyframes/)
-    expect(css).not.toMatch(/infinite/)
+  it("draws no animation of its own: the motion is Meridian's (the Thread, the Reveal of the picture), and it rests in time", () => {
+    // The thread deals its messages in on load and the picture deals its entries when it comes into view; the
+    // page only orders the deal, with delays that end well inside five seconds. Nothing loops.
+    expect(css).not.toMatch(/animation|@keyframes|infinite/)
+    const delays = [...css.matchAll(/\.sv-art__deal--\d \{ transition-delay: (\d+)ms; \}/g)].map((m) => Number(m[1]))
+    expect(delays).toEqual([180, 360, 720, 900, 1080])
+    expect(css).toMatch(/\.sv-art__deal--seal \{ transition-delay: 300ms; \}/)
+    expect(css).toMatch(/\.sv-art__deal--drop \{ transition-delay: 300ms; \}/)
+    expect(Math.max(...delays) + 250).toBeLessThan(5000)
     expect(mediaBlock(css, "(prefers-reduced-motion: reduce)")).toMatch(/transition:\s*none/)
   })
 

@@ -21,7 +21,7 @@ export function siteMetadata(lang: Lang): Metadata {
   const { meta, ogLocale } = COPY[lang]
   return {
     metadataBase: new URL(siteOrigin()),
-    title: { default: "serv", template: "%s | serv" },
+    title: { default: "Serv", template: "%s | Serv" },
     description: meta.description,
     icons: {
       icon: "/icon.svg",
@@ -33,14 +33,14 @@ export function siteMetadata(lang: Lang): Metadata {
       type: "website",
       locale: ogLocale,
       url: PATHS[lang],
-      siteName: "serv",
-      title: "serv",
+      siteName: "Serv",
+      title: "Serv",
       description: meta.description,
       images: [card(lang)],
     },
     twitter: {
       card: "summary_large_image",
-      title: "serv",
+      title: "Serv",
       description: meta.description,
       images: [OG_PATHS[lang]],
     },
@@ -49,8 +49,8 @@ export function siteMetadata(lang: Lang): Metadata {
 
 export const siteViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#191512" },
+    { media: "(prefers-color-scheme: light)", color: "#FCFBF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1C1814" },
   ],
 }
 
@@ -73,7 +73,7 @@ export function landingMetadata(lang: Lang): Metadata {
       type: "website",
       locale: ogLocale,
       url: PATHS[lang],
-      siteName: "serv",
+      siteName: "Serv",
       title: meta.title,
       description: meta.description,
       images: [card(lang)],

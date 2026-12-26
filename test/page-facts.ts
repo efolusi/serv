@@ -33,7 +33,7 @@ export const FACTS: readonly Fact[] = [
     key: "headline",
     say: [
       ["Run an app and its database from a chain instead of a server you keep alive.", "Jalankan aplikasi dan basis datanya dari blockchain tanpa peladen yang harus dijaga."],
-      ["serv · Run apps from a chain instead of a server", "serv · Jalankan aplikasi dari blockchain tanpa peladen"],
+      ["Serv · Run apps from a chain instead of a server", "Serv · Jalankan aplikasi dari blockchain tanpa peladen"],
       ["Run apps from a chain instead of a server", "Jalankan aplikasi dari blockchain tanpa peladen"],
     ],
     src: [
@@ -47,7 +47,7 @@ export const FACTS: readonly Fact[] = [
       ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi dan basis datanya dari log berurutan di blockchain EVM."],
     ],
     src: [
-      ["README.md", "serv keeps one ordered log of writes per app on the chain"],
+      ["README.md", "Serv keeps one ordered log of writes per app on the chain"],
       ["README.md", "EVM chains first"],
       ["README.md", "Every app on a node has a SQL database (SQLite)."],
       ["docs/compatibility.md", "| Files of a program | works |"],
@@ -57,8 +57,8 @@ export const FACTS: readonly Fact[] = [
   {
     key: "any-computer-replays",
     say: [
-      ["Any computer that runs serv replays that log into the same app, the same database and the same files.", "Komputer mana pun yang menjalankan serv memutar ulang log itu menjadi aplikasi, basis data, dan berkas yang sama."],
-      ["A node, any computer that runs serv, reads the list from the start and works out the state of the app and its services.", "Node, yaitu komputer mana pun yang menjalankan serv, membaca daftar itu dari awal dan menghitung keadaan aplikasi beserta layanannya."],
+      ["Any computer that runs Serv replays that log into the same app, the same database and the same files.", "Komputer mana pun yang menjalankan Serv memutar ulang log itu menjadi aplikasi, basis data, dan berkas yang sama."],
+      ["A node, any computer that runs Serv, reads the list from the start and works out the state of the app and its services.", "Node, yaitu komputer mana pun yang menjalankan Serv, membaca daftar itu dari awal dan menghitung keadaan aplikasi beserta layanannya."],
     ],
     src: [
       ["README.md", "A node, any computer running `serv`, replays the log into the state of the app and its services."],
@@ -68,7 +68,7 @@ export const FACTS: readonly Fact[] = [
     key: "what-the-log-holds",
     say: [
       ["A log on the chain, replayed by any node", "Log di blockchain, diputar ulang oleh node mana pun"],
-      ["For each app, serv keeps one ordered list of writes on an EVM chain: the code of the app, its files and every request that changes something.", "Untuk setiap aplikasi, serv menyimpan satu daftar penulisan berurutan di blockchain EVM: kode aplikasi, berkasnya, dan setiap permintaan yang mengubah sesuatu."],
+      ["For each app, Serv keeps one ordered list of writes on an EVM chain: the code of the app, its files and every request that changes something.", "Untuk setiap aplikasi, Serv menyimpan satu daftar penulisan berurutan di blockchain EVM: kode aplikasi, berkasnya, dan setiap permintaan yang mengubah sesuatu."],
       ["The code of the app", "Kode aplikasi"],
       ["A file of its site", "Sebuah berkas situsnya"],
       ["A request that changes something", "Permintaan yang mengubah sesuatu"],
@@ -76,7 +76,7 @@ export const FACTS: readonly Fact[] = [
       ["A job pushed to a queue", "Sebuah tugas yang dimasukkan ke antrean"],
     ],
     src: [
-      ["README.md", "serv keeps one ordered log of writes per app on the chain, the app's code included."],
+      ["README.md", "Serv keeps one ordered log of writes per app on the chain, the app's code included."],
       ["README.md", "EVM chains first"],
       ["docs/compatibility.md", "| Static site | works | Files as blobs in the log, served by any node |"],
       ["docs/compatibility.md", "**A request that changes something is written to the log with its body and these headers"],
@@ -88,52 +88,47 @@ export const FACTS: readonly Fact[] = [
   {
     key: "checked-on-a-local-chain-only",
     say: [
-      ["Early software, checked on a local chain only, against commit b20a23e (v0.21.0).", "Perangkat lunak tahap awal, baru diperiksa di blockchain lokal, terhadap commit b20a23e (v0.21.0)."],
-      ["Early: checked on a local chain only, no release yet.", "Baru diperiksa di blockchain lokal, belum ada rilis."],
+      ["Serv v0.22.0 is checked on a local chain only.", "Serv v0.22.0 diperiksa di blockchain lokal saja."],
+      ["Checked on a local chain only.", "Diperiksa di blockchain lokal saja."],
     ],
     src: [
-      ["docs/compatibility.md", "State: v0.21.0, checked on a local chain only."],
-      ["cmd/serv/main.go", "const version = \"0.21.0\""],
-      ["README.md", "early"],
+      ["docs/compatibility.md", "State: v0.22.0, checked on a local chain only."],
+      ["cmd/serv/main.go", "const version = \"0.22.0\""],
     ],
-    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step; \"no release yet\" is the absence of no-release-no-service-no-token",
+    by: "v0.22.0 is what `serv version` prints at CHECKED_COMMIT 36d85b0 (test/cli-source.test.ts), the commit CI checks out (test/ci.test.ts); the page names the version, not the commit",
   },
   {
     key: "no-release-no-service-no-token",
     say: [
-      ["There is no release, no hosted service and no token.", "Belum ada rilis, layanan terkelola, maupun token."],
-      ["No release, no price, no token, no dashboard", "Belum ada rilis, harga, token, atau dasbor"],
-      ["There is no git tag and no release.", "Belum ada tag git dan rilis."],
-      ["There is no price, no token to buy and no hosted service.", "Belum ada harga, token untuk dibeli, atau layanan terkelola."],
-      ["There is no dashboard.", "Dasbor belum ada."],
-      ["There is no release and no installer yet.", "Belum ada rilis dan belum ada pemasang."],
+      ["There is no token to buy and no hosted service.", "Tidak ada token untuk dibeli dan tidak ada layanan terkelola."],
+      ["There is no dashboard.", "Tidak ada dasbor."],
+      ["A tagged release and an installer", "Rilis bertag dan pemasang"],
     ],
     src: [],
-    by: "absence: no git tag in the repository at b20a23e (`git tag -l` empty, 2026-12-19) and no file of a dashboard, a price, a token or an installer in its tree",
+    by: "absence: no git tag in the repository at 36d85b0 (`git ls-remote --tags` empty, 2026-12-26) and no file of a dashboard, a price, a token or an installer in its tree",
     none: ["dashboard","pricing|billing|checkout|invoice","^contracts/[^/]*Token\\.sol$","(^|/)install(er)?\\.(sh|ps1)$|goreleaser"],
   },
   {
     key: "limits-at-the-checked-commit",
     say: [
-      ["These are the limits at commit b20a23e.", "Berikut batasannya pada commit b20a23e."],
+      ["The limits of Serv v0.22.0, and the parts that are coming soon.", "Batasan Serv v0.22.0, dan bagian yang segera hadir."],
     ],
     src: [],
-    by: "the commit b20a23e is the one the page names: test/ci.test.ts keeps CHECKED_COMMIT and the checkout of CI in step",
+    by: "v0.22.0 is what `serv version` prints at CHECKED_COMMIT 36d85b0 (test/cli-source.test.ts), the commit CI checks out (test/ci.test.ts); the page names the version, not the commit",
   },
   {
     key: "nothing-of-value",
     say: [
       ["Do not put anything of value on it.", "Jangan taruh apa pun yang berharga di dalamnya."],
-      ["Early software on a real chain can lose your data or your money.", "Perangkat lunak tahap awal di blockchain sungguhan bisa menghilangkan data atau uang."],
     ],
     src: [
-      ["README.md", "Do not put anything of value on it."],
+      ["README.md", "Do not put anything of value on it"],
     ],
   },
   {
-    key: "sample-is-the-example",
+    key: "thread-ask-the-guestbook",
     say: [
-      ["The guestbook example from the repository.", "Contoh guestbook dari repositori."],
+      ["Put my guestbook on Serv: the site, the Go code and its data.", "Taruh guestbook saya di Serv: situsnya, kode Go-nya, dan datanya."],
     ],
     src: [
       ["README.md", "The example is a guestbook: a static page, a dynamic site written in Go, and its data."],
@@ -141,15 +136,98 @@ export const FACTS: readonly Fact[] = [
     ],
   },
   {
-    key: "hash-is-shortened",
+    key: "thread-tried-in-memory-first",
     say: [
-      ["The hash is shortened at the ellipsis.", "Hash dipersingkat pada tanda elipsis."],
-      ["Its hash is shortened at the ellipsis.", "Hash-nya dipersingkat pada tanda elipsis."],
+      ["I'll try it on a chain held in memory.", "Saya akan mencobanya dulu di blockchain yang disimpan di memori."],
+      [
+        "Serv checked the code before it wrote anything, then wrote 6 entries to the log.",
+        "Serv memeriksa kodenya sebelum menulis apa pun, lalu menulis 6 entri ke log.",
+      ],
     ],
     src: [
-      ["cmd/serv/machine.go", "\"steps: %d\\nhash:  %s\\n\""],
+      ["skills/serv/SKILL.md", "Without a chain in the file everything is in memory and gone when serv stops: use that to try things."],
+      ["README.md", "Absent: a chain held in memory, lost on exit"],
+      ["README.md", "`serv up` checks the code of every app before it writes anything"],
+      ["cmd/serv/main.go", "site of %d files, %d entries written"],
     ],
-    by: "the hash in the boxes is cut at the ellipsis: test/cli-source.test.ts reads both boxes against the format strings of serv",
+    by: "6 is the count `serv up` printed for examples/guestbook on a chain held in memory (HERO_UP, the ToolCall of the thread; test/cli-source.test.ts)",
+  },
+  {
+    key: "thread-ask-before-a-chain",
+    say: [
+      ["Write it to the chain in serv.yaml?", "Tulis ke blockchain di serv.yaml?"],
+      ["Every write costs gas, and what goes on a chain stays there for good.", "Setiap penulisan memakan gas, dan apa yang masuk ke blockchain tetap di sana selamanya."],
+    ],
+    src: [
+      ["README.md", "| `chain` | `rpc` and `contract` of an EVM chain."],
+      ["skills/serv/SKILL.md", "Before anything goes to a public chain. It costs money, and it stays there for good."],
+      ["docs/design.md", "Only writes cost gas and wait for a block."],
+    ],
+  },
+  {
+    key: "thread-written-and-served",
+    say: [
+      ["Written.", "Sudah ditulis."],
+      [
+        "Your node replays the log and serves the guestbook at `127.0.0.1:7378`.",
+        "Node Anda memutar ulang log dan melayani guestbook di `127.0.0.1:7378`.",
+      ],
+    ],
+    src: [
+      ["README.md", "Open http://127.0.0.1:7378. The page comes from the static site, the list and the form from the app's code, and all of it was read from the log."],
+      ["README.md", "A node, any computer running `serv`, replays the log into the state of the app and its services."],
+    ],
+  },
+  {
+    key: "card-no-server",
+    say: [
+      ["No server to keep alive", "Tanpa peladen yang harus dijaga"],
+      ["The app, its code and its data live in one ordered log on the chain.", "Aplikasi, kodenya, dan datanya tinggal di satu log berurutan di blockchain."],
+      ["Any computer that runs Serv can serve it.", "Komputer mana pun yang menjalankan Serv bisa melayaninya."],
+    ],
+    src: [
+      ["README.md", "with a blockchain as their home instead of a server you keep alive"],
+      ["README.md", "Serv keeps one ordered log of writes per app on the chain, the app's code included."],
+      ["README.md", "A node keeps nothing the chain cannot give back, so any node replaces any other."],
+    ],
+  },
+  {
+    key: "card-services",
+    say: [
+      ["The services an app needs", "Layanan yang dibutuhkan aplikasi"],
+      ["SQL, key-value storage, a cache, a queue and files, with Redis and Postgres clients.", "SQL, penyimpanan key-value, cache, antrean, dan berkas, dengan klien Redis dan Postgres."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| SQL: SQLite | works |"],
+      ["docs/compatibility.md", "| Key-value | works |"],
+      ["docs/compatibility.md", "| Cache with expiry | works |"],
+      ["docs/compatibility.md", "| Queue | works |"],
+      ["docs/compatibility.md", "| Files of a program | works |"],
+      ["docs/compatibility.md", "| Redis / Valkey protocol | works, in part |"],
+      ["docs/compatibility.md", "| PostgreSQL protocol | works, in part |"],
+    ],
+  },
+  {
+    key: "card-compose",
+    say: [
+      ["Start from a compose file", "Mulai dari berkas compose"],
+      ["`serv up` reads a `docker-compose.yml`, and its services become one app.", "`serv up` membaca `docker-compose.yml`, dan layanannya menjadi satu aplikasi."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| `docker-compose.yml`, `serv up` | works, in part | All services are one app"],
+      ["README.md", "All its services become one app"],
+    ],
+  },
+  {
+    key: "card-private",
+    say: [
+      ["Private unless you say public", "Privat, kecuali Anda menyatakan publik"],
+      ["Only the owner of an app and the readers the owner names can open what it writes.", "Hanya pemilik aplikasi dan pembaca yang disebut pemilik yang bisa membuka apa yang ditulisnya."],
+    ],
+    src: [
+      ["README.md", "What an app writes to the chain is sealed: its code, its files, the variables, and every request with its cookies. Only the owner and the readers the owner names can open it."],
+      ["docs/compatibility.md", "With `public: true` an app is in the open"],
+    ],
   },
   {
     key: "two-nodes-same-state",
@@ -198,7 +276,7 @@ export const FACTS: readonly Fact[] = [
       ["Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
     ],
     src: [
-      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the serv SDK | works |"],
+      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the Serv SDK | works |"],
       ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works |"],
       ["docs/compatibility.md", "| Container image (Dockerfile, OCI image) | works, in part |"],
       ["docs/compatibility.md", "| `docker-compose.yml`, `serv up` | works, in part |"],
@@ -215,11 +293,11 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Go compiled to WebAssembly", "Go yang dikompilasi ke WebAssembly"],
       ["`serv up` reads a file that names the app, its code and its static site.", "`serv up` membaca berkas yang menyebut aplikasi, kodenya, dan situs statisnya."],
-      ["The app uses the serv SDK: a `GET` is a question that the node answers from its state, and every other method is written to the chain first.", "Aplikasi memakai SDK serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu."],
+      ["The app uses the Serv SDK: a `GET` is a question that the node answers from its state, and every other method is written to the chain first.", "Aplikasi memakai SDK Serv: `GET` adalah pertanyaan yang dijawab node dari keadaannya, dan setiap metode lain ditulis ke blockchain lebih dulu."],
       ["Run `serv up` again after a change: only files and code that changed are written.", "Jalankan `serv up` lagi setelah ada perubahan: hanya berkas dan kode yang berubah yang ditulis."],
     ],
     src: [
-      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the serv SDK | works | `examples/guestbook` |"],
+      ["docs/compatibility.md", "| Go program compiled to WebAssembly with the Serv SDK | works | `examples/guestbook`"],
       ["README.md", "`serv up` reads a file that names the app, its code and its static site"],
       ["README.md", "a `GET` is a question the node answers from its state; every other method is written to the chain first, then run by every node."],
       ["README.md", "Run `serv up` again after a change: only files and code that changed are written."],
@@ -230,14 +308,14 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["A Linux program", "Program Linux"],
       ["A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`.", "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`."],
-      ["Only Go was tried.", "Baru Go yang dicoba."],
-      ["It runs in serv's own machine, which answers the system calls itself.", "Program berjalan di mesin milik serv sendiri, yang menjawab sendiri panggilan sistemnya."],
+      ["Go programs run today; other languages are coming soon.", "Program Go sudah berjalan; bahasa lain segera hadir."],
+      ["It runs in Serv's own machine, which answers the system calls itself.", "Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya."],
     ],
     src: [
       ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works | Built for Linux on RISC-V, statically linked. Either a server that listens on a port"],
       ["docs/compatibility.md", "| Rust, C, C++, Zig | not yet |"],
       ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
-      ["docs/design.md", "serv's own RISC-V machine answers Linux system calls itself"],
+      ["docs/design.md", "Serv's own RISC-V machine answers Linux system calls itself"],
       ["docs/design.md", "statically linked ELF file for 64-bit RISC-V"],
     ],
   },
@@ -246,8 +324,8 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Container images and compose files", "Image kontainer dan berkas compose"],
       ["From an ordinary Dockerfile, or a `docker-compose.yml` whose services become one app.", "Dari Dockerfile biasa, atau `docker-compose.yml` yang layanannya menjadi satu aplikasi."],
-      ["Python 3.13 and Node.js 22 were tried, unchanged; packages from pip or npm, and frameworks, were not.", "Python 3.13 dan Node.js 22 dicoba tanpa diubah; paket pip atau npm, dan kerangka kerja, belum dicoba."],
-      ["`postgres` is the official image, run as it is; `redis` is the one serv has itself.", "`postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki serv sendiri."],
+      ["Images of Python 3.13 and Node.js 22 run as they are; packages from pip or npm, and frameworks, are coming soon.", "Image Python 3.13 dan Node.js 22 berjalan apa adanya; paket pip atau npm, dan kerangka kerja, segera hadir."],
+      ["`postgres` is the official image, run as it is; `redis` is the one Serv has itself.", "`postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki Serv sendiri."],
       ["Docker builds the images for `linux/riscv64`, and is not needed after that.", "Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya."],
       ["A compose file runs in part: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen.", "Berkas compose hanya berjalan sebagian: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara permintaan tidak berjalan."],
       ["The example takes about a minute and a half to start.", "Contohnya perlu sekitar satu setengah menit untuk mulai."],
@@ -259,7 +337,7 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "Node.js 22 of Alpine 3.22 for `riscv64`, unchanged"],
       ["docs/compatibility.md", "Not tried: packages of `pip`, frameworks"],
       ["docs/compatibility.md", "Not tried: packages of `npm`, frameworks"],
-      ["README.md", "`postgres` is the official image, run as it is; `redis` is the one serv has itself."],
+      ["README.md", "`postgres` is the official image, run as it is; `redis` is the one Serv has itself."],
       ["README.md", "Docker builds the images for `linux/riscv64`, and is not needed after that."],
       ["docs/compatibility.md", "an image has to exist for that processor"],
       ["docs/compatibility.md", "| Outgoing network calls from an app | not yet |"],
@@ -278,7 +356,7 @@ export const FACTS: readonly Fact[] = [
     ],
     src: [
       ["docs/design.md", "| Database (SQL) | SQLite inside the state machine |"],
-      ["docs/compatibility.md", "| SQL: SQLite | works | Through serv's HTTP API."],
+      ["docs/compatibility.md", "| SQL: SQLite | works | Through Serv's HTTP API."],
       ["README.md", "`serv dev` listens there at 127.0.0.1:7377"],
       ["README.md", "A write is an entry of the log, so every node ends with the same database file, byte for byte."],
       ["docs/design.md", "**Reads are free and fast** (from a node's memory)."],
@@ -370,16 +448,15 @@ export const FACTS: readonly Fact[] = [
   {
     key: "limit-local-chain",
     say: [
-      ["Local chain only", "Hanya blockchain lokal"],
+      ["Checked on a local chain", "Diperiksa di blockchain lokal"],
       ["Everything was checked on a local EVM chain, with no more than two nodes and no load.", "Semuanya diperiksa di blockchain EVM lokal, dengan paling banyak dua node dan tanpa beban."],
-      ["There is no public test network and no network of node operators.", "Belum ada jaringan uji publik dan belum ada jaringan operator node."],
-      ["Someone must run the nodes: until then, that is you.", "Seseorang harus menjalankan node: untuk sekarang, orang itu adalah Anda sendiri."],
+      ["Until the operator network exists, you run the nodes.", "Sampai jaringan operator ada, Anda sendiri yang menjalankan node."],
+      ["A public test network", "Jaringan uji publik"],
     ],
     src: [
       ["docs/design.md", "local EVM chain only: no public test network, no more than two nodes, no load"],
       ["docs/compatibility.md", "| A public test network | not yet | |"],
       ["docs/design.md", "Until the operator network exists, that is you"],
-      ["docs/design.md", "**Someone must run nodes.**"],
     ],
   },
   {
@@ -401,7 +478,8 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Limits of private apps", "Batas aplikasi privat"],
       ["A reader the owner takes off can still open entries until every node has read the new key, a few seconds.", "Pembaca yang dicabut pemilik masih bisa membuka entri sampai setiap node membaca kunci baru, beberapa detik."],
-      ["Throwing the keys of an app away is not built, and neither is the judge for private apps.", "Membuang kunci sebuah aplikasi belum ada, begitu juga hakim untuk aplikasi privat."],
+      ["Throwing away the keys of an app", "Membuang kunci sebuah aplikasi"],
+      ["The judge for private apps", "Hakim untuk aplikasi privat"],
     ],
     src: [
       ["docs/design.md", "The reader that was taken off can open such an entry"],
@@ -413,12 +491,12 @@ export const FACTS: readonly Fact[] = [
     key: "limit-slow-and-gas",
     say: [
       ["Slow computing, writes that cost gas", "Komputasi lambat, penulisan memakan gas"],
-      ["A program runs in serv's own RISC-V machine at about 10 million steps a second, far slower than a real processor.", "Program berjalan di mesin RISC-V milik serv dengan sekitar 10 juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan."],
+      ["A program runs in Serv's own RISC-V machine at about 10 million steps a second, far slower than a real processor.", "Program berjalan di mesin RISC-V milik Serv dengan sekitar 10 juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan."],
       ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok."],
     ],
     src: [
       ["README.md", "About 10 million steps a second: far slower than a real processor."],
-      ["docs/design.md", "serv's own RISC-V machine"],
+      ["docs/design.md", "Serv's own RISC-V machine"],
       ["docs/design.md", "**Every write is a transaction.** Gas and one block of waiting"],
       ["docs/design.md", "A busy write path does not fit."],
     ],
@@ -428,8 +506,8 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Disputes", "Sengketa"],
       ["A court contract takes a stake for each claim and can prove a wrong result of bare machine code wrong on the chain.", "Kontrak pengadilan mengambil stake untuk setiap klaim dan bisa membuktikan di blockchain bahwa hasil kode mesin mentah salah."],
-      ["A Linux program runs in the machine, but the contract does not know Linux mode yet, so its result cannot be disputed.", "Program Linux berjalan di mesin itu, tetapi kontraknya belum mengenal mode Linux, sehingga hasilnya belum bisa disengketakan."],
-      ["A network of nodes with stakes does not exist yet.", "Jaringan node dengan stake belum ada."],
+      ["Disputes over the result of a Linux program", "Sengketa atas hasil program Linux"],
+      ["A network of nodes with stakes", "Jaringan node dengan stake"],
     ],
     src: [
       ["README.md", "It posts the hash of the result with a stake"],
@@ -440,13 +518,12 @@ export const FACTS: readonly Fact[] = [
     ],
   },
   {
-    key: "limit-not-there-yet",
+    key: "coming-soon-services-and-languages",
     say: [
-      ["Not there yet", "Belum ada"],
-      ["MySQL, MongoDB, Kafka, RabbitMQ, NATS and SQS.", "MySQL, MongoDB, Kafka, RabbitMQ, NATS, dan SQS."],
-      ["A custom domain with TLS.", "Domain sendiri dengan TLS."],
-      ["Calls from an app to another computer.", "Panggilan dari aplikasi ke komputer lain."],
-      ["Programs in Rust, C, PHP, Ruby, Java and .NET were not tried.", "Program Rust, C, PHP, Ruby, Java, dan .NET belum dicoba."],
+      ["MySQL, MongoDB, Kafka, RabbitMQ, NATS and SQS", "MySQL, MongoDB, Kafka, RabbitMQ, NATS, dan SQS"],
+      ["A custom domain with TLS", "Domain sendiri dengan TLS"],
+      ["Calls from an app to another computer", "Panggilan dari aplikasi ke komputer lain"],
+      ["Programs in Rust, C, PHP, Ruby, Java and .NET", "Program Rust, C, PHP, Ruby, Java, dan .NET"],
     ],
     src: [
       ["docs/compatibility.md", "| MySQL / MariaDB | not yet | |"],
@@ -472,12 +549,34 @@ export const FACTS: readonly Fact[] = [
     ],
   },
   {
-    key: "build-needs",
+    key: "free-and-open-source",
     say: [
-      ["You need git and Go 1.27 or newer.", "Yang diperlukan: git dan Go 1.27 atau lebih baru."],
+      ["Serv is free and open source under the AGPL-3.0, for any purpose, at home or at work.", "Serv gratis dan sumber terbuka di bawah AGPL-3.0, untuk tujuan apa pun, di rumah atau di kantor."],
     ],
     src: [
-      ["README.md", "Needs Go 1.27 or newer."],
+      ["README.md", "Serv is free and open source under the"],
+      ["README.md", "[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0)"],
+      ["README.md", "for any purpose, at home or at work."],
+    ],
+    by: "the GNU AGPL version 3 is a free software licence, and the whole source is public on GitHub at no cost",
+  },
+  {
+    key: "commercial-licence",
+    say: [
+      ["Where the AGPL does not fit, a commercial licence is available.", "Jika AGPL tidak cocok, tersedia lisensi komersial."],
+    ],
+    src: [
+      ["COMMERCIAL_LICENSE.md", "If the AGPL does not fit how you want to use serv, you can buy a"],
+      ["README.md", "A [commercial license](COMMERCIAL_LICENSE.md) is available."],
+    ],
+  },
+  {
+    key: "build-needs",
+    say: [
+      ["You get Serv by building it from source, with git and Go 1.27.5 or newer.", "Serv didapat dengan membangunnya dari kode sumber, dengan git dan Go 1.27.5 atau lebih baru."],
+    ],
+    src: [
+      ["README.md", "Needs Go 1.27.5 or newer."],
       ["skills/serv/SKILL.md", "From the source: `go build ./cmd/serv`."],
       ["go.mod", "module github.com/sgnd/serv"],
     ],
@@ -488,7 +587,7 @@ export const FACTS: readonly Fact[] = [
       ["The source is on GitHub, and the `LICENSE` file in the repository is the GNU Affero General Public License, version 3.", "Kode sumbernya ada di GitHub, dan berkas `LICENSE` di repositori adalah GNU Affero General Public License versi 3."],
     ],
     src: [
-      ["README.md", "AGPL-3.0. See [LICENSE](LICENSE)."],
+      ["README.md", "[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0)"],
       ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
       ["LICENSE", "Version 3, 19 November 2007"],
       ["go.mod", "module github.com/sgnd/serv"],
@@ -518,19 +617,6 @@ export const FACTS: readonly Fact[] = [
       ["README.md", "`serv dev` listens there at 127.0.0.1:7377"],
     ],
     by: "`serv up` and `serv dev` serve until they are stopped, so the rest needs a second terminal: seen in a run on the in-memory chain, 2026-12-19",
-  },
-  {
-    key: "box-not-run",
-    say: [
-      ["From the README.", "Dari README."],
-      ["Not run for this page.", "Tidak dijalankan untuk halaman ini."],
-    ],
-    src: [
-      ["README.md", "cd examples/compose"],
-      ["README.md", "psql \"host=127.0.0.1 port=5432 sslmode=disable\""],
-      ["README.md", "They print their public key with `serv key`"],
-    ],
-    by: "the three boxes that carry this note are the lines of the README that were not run: test/pages.test.ts counts them",
   },
   {
     key: "made-by-efolusi",

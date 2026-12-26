@@ -1,4 +1,4 @@
-import { BrandMark } from "@/components/shared/brand-mark"
+import { SiteHeader } from "@/components/features/landing/site-header"
 import { COPY, PATHS } from "@/lib/landing/copy"
 
 import "@/components/features/landing/landing.css"
@@ -12,14 +12,8 @@ import "@/components/features/landing/landing.css"
 export function NotFoundPage() {
   return (
     <div className="sv">
-      <header className="sv-header">
-        <div className="sv-wrap sv-header__row">
-          <a href={PATHS.en} className="sv-brand" aria-label={COPY.en.header.homeLabel}>
-            <BrandMark size={24} />
-            <span className="sv-brand__word">serv</span>
-          </a>
-        </div>
-      </header>
+      {/* The one header of every page; its section links go to the landing page of the document's language. */}
+      <SiteHeader c={COPY.en} home={PATHS.en} base={PATHS.en} />
       <main id="main" tabIndex={-1} className="sv-main">
         <section className="sv-notice">
           <h1>{COPY.en.notFound.title}</h1>

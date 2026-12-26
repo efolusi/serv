@@ -6,8 +6,8 @@ import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
-import { REPO_URL } from "../lib/addresses"
-import { COPY, ENTRY_BOXES, LANGS, PRIVATE_BOXES, type Lang } from "../lib/landing/copy"
+import { COMMERCIAL_LICENSE_URL, DOCS_URL, REPO_URL } from "../lib/addresses"
+import { COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
 const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
@@ -33,9 +33,35 @@ describe("the landing page", () => {
     expect(targets.length).toBeGreaterThanOrEqual(11)
     for (const target of targets) expect(ids.has(target.slice(1)), `${lang}: ${target}`).toBe(true)
     // Every section of the page is a landmark region that starts with its own h2, on the left of the grid.
-    for (const id of ["how", "runs", "private", "limits", "get"]) {
-      expect(markup, `${lang}: ${id}`).toMatch(new RegExp(`<section id="${id}"[^>]*><div class="sv-wrap[^"]*"><div class="sv-head[^"]*"><h2>`))
+    // Private sets its head beside its picture, in a split that opens on the same left edge.
+    for (const id of ["how", "runs", "private", "limits", "pricing", "get"]) {
+      expect(markup, `${lang}: ${id}`).toMatch(new RegExp(`<section id="${id}"[^>]*><div class="sv-wrap[^"]*">(?:<div class="sv-split[^"]*">)?<div class="sv-head[^"]*"><h2>`))
     }
+  })
+
+  it.each(LANGS)("puts each section title in one column: the title, then its lede, then what the section lists (%s)", (lang) => {
+    // A split head (the title beside its lede) and a grid that set the title beside the entries are gone.
+    const markup = html(lang)
+    for (const id of ["how", "runs", "private", "limits", "pricing", "get"]) {
+      const section = new RegExp(`<section id="${id}"[^>]*>([\\s\\S]*?)</section>`).exec(markup)?.[1] ?? ""
+      // Private sets its head beside its picture: the split opens on the same left edge.
+      expect(section, `${lang}: ${id}`).toMatch(/^<div class="sv-wrap">(?:<div class="sv-split[^"]*">)?<div class="sv-head"><h2>[^<]*<\/h2><p class="sv-lede">/)
+    }
+    expect(markup).not.toMatch(/sv-head--split|sv-private__head|sv-get__head/)
+  })
+
+  it.each(LANGS)("shows each part that is not built under a Coming soon chip, right above its title (%s)", (lang) => {
+    const markup = html(lang)
+    const chips = [...markup.matchAll(/<span data-size="page" data-slot="badge" class="ef-badge ef-badge--soon-quiet sv-soon">[\s\S]*?<\/span><h3>([^<]*)<\/h3>/g)].map((m) => decode(m[1]))
+    expect(chips).toEqual(COPY[lang].limits.items.filter((item) => item.soon).map((item) => item.title))
+    expect(markup.split("ef-badge--soon-quiet sv-soon").length - 1).toBe(chips.length)
+    // The release mark of the Download section is the one other Coming soon badge.
+    expect(markup.split(`</svg>${COPY[lang].limits.soon}</span>`).length - 1).toBe(chips.length + 1)
+  })
+
+  it.each(LANGS)("writes the word mark as Serv, with a capital, in the header and the footer (%s)", (lang) => {
+    expect(html(lang).match(/<span class="sv-brand__word">Serv<\/span>/g)).toHaveLength(2)
+    expect(renderToStaticMarkup(createElement(NotFoundPage))).toContain('<span class="sv-brand__word">Serv</span>')
   })
 
   it.each(LANGS)("ends with a band whose one link is the source, since the build section above it holds the commands (%s)", (lang) => {
@@ -44,11 +70,26 @@ describe("the landing page", () => {
     expect(attrs(band, "href")).toEqual([REPO_URL])
   })
 
-  it.each(LANGS)("has header items that jump to the sections of the page (%s)", (lang) => {
-    const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(html(lang))?.[1] ?? ""
-    expect(attrs(nav, "href")).toEqual(["#how", "#runs", "#private", "#limits", "#get"])
-    const labels = Object.values(COPY[lang].header.nav)
-    for (const label of labels) expect(nav).toContain(`>${label}</a>`)
+  it.each(LANGS)("has the header of the standard: Product, Pricing, Docs, then language, theme, GitHub and Download (%s)", (lang) => {
+    const markup = html(lang)
+    const c = COPY[lang]
+    const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(markup)?.[1] ?? ""
+    expect(attrs(nav, "href")).toEqual(["#top", "#pricing", DOCS_URL])
+    expect([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
+    // No Download link in the nav, and Compare is not there until Serv has a page for it.
+    expect(nav).not.toMatch(/#get|Download|Unduh|Compare|Perbandingan/)
+    const tools = /<div class="sv-tools">([\s\S]*?)<\/div><(?:button|div)/.exec(markup)?.[1] ?? ""
+    const classes = [...tools.matchAll(/class="sv-tool ([^"]*)"/g)].map((m) => m[1].split(" ").pop())
+    expect(classes).toEqual(["sv-tool--lang", "sv-tool--theme", "sv-tool--github", "sv-tool--download"])
+    const other = c.header.otherLanguage
+    expect(tools).toContain(`aria-label="${other.name} (${other.code})"`)
+    expect(tools).toContain(`<span aria-hidden="true">${other.code}</span><span class="sv-tip" aria-hidden="true">${other.name}</span>`)
+    expect(tools).toContain(`href="${REPO_URL}" class="sv-tool sv-tool--icon sv-tool--github" aria-label="GitHub"`)
+    expect(tools).toMatch(new RegExp(`<a href="#get" class="sv-tool sv-tool--download"><svg[\\s\\S]*?</svg>${c.header.download}</a>`))
+    // The menu of a phone holds the same links, then Download, then the three tools.
+    const panel = /<div id="[^"]*" class="sv-menu__panel" hidden="">([\s\S]*)<\/div><\/div><\/header>/.exec(markup)?.[1] ?? ""
+    expect(attrs(panel, "href")).toEqual(["#top", "#pricing", DOCS_URL, "#get", other.lang === "id" ? "/id" : "/", REPO_URL])
+    expect(markup).toMatch(new RegExp(`<button[^>]*class="sv-tool sv-tool--icon sv-menu__button" aria-expanded="false" aria-controls="[^"]+" aria-label="${c.header.openMenu}"`))
   })
 
   it.each(LANGS)("writes every aria-label in the language of the page (%s)", (lang) => {
@@ -59,7 +100,13 @@ describe("the landing page", () => {
       c.header.navLabel,
       c.header.themeToLight,
       c.header.themeToDark,
-      c.hero.sampleLabel,
+      c.header.github,
+      c.header.docsName,
+      c.header.openMenu,
+      `${c.header.otherLanguage.name} (${c.header.otherLanguage.code})`,
+      c.hero.thread.label,
+      // The output of serv up in the thread is a Meridian Terminal, named by its command, in both languages.
+      HERO_UP.command,
       ...c.runs.entries.flatMap((entry) => entry.labels),
       c.private.keyLabel,
       c.private.readersLabel,
@@ -74,7 +121,8 @@ describe("the landing page", () => {
       const english = new Set(
         leaves(COPY.en)
           .map(([, value]) => value)
-          .filter((value) => value !== COPY.id.header.otherLanguage.label),
+          // The name of the other language, and GitHub, are the same words on both pages.
+          .filter((value) => value !== COPY.id.header.otherLanguage.name && value !== COPY.id.header.github),
       )
       for (const label of labels) expect(english.has(label), label).toBe(false)
     }
@@ -101,7 +149,7 @@ describe("the landing page", () => {
   it.each(LANGS)("keeps every line of a box whole: a command and its output are never cut into words (%s)", (lang) => {
     const markup = decode(html(lang))
     expect(markup).toContain(`$ </span>curl -X PUT -d 'hello' http://127.0.0.1:7377/_serv/kv/greeting</span>`)
-    expect(markup).toContain('<span class="sv-out">serv: http://127.0.0.1:7378, app "guestbook", chain in memory (lost on exit)</span>')
+    expect(markup).toContain(`<span class="sv-out">hello from a program in serv's machine</span>`)
     // The box is the only place a command is written, and it has no word markup inside it.
     for (const box of markup.match(/<pre class="sv-code[\s\S]*?<\/pre>/g) ?? []) expect(box).not.toContain("sv-word")
   })
@@ -127,14 +175,24 @@ describe("the landing page", () => {
     expect(boxes.length).toBeGreaterThan(10)
   })
 
-  it.each(LANGS)("says under a box that it keeps running or was not run, where it is so (%s)", (lang) => {
+  it.each(LANGS)("says under a box that it keeps running, where it is so, and nothing else (%s)", (lang) => {
     const markup = html(lang)
     const specs = [...ENTRY_BOXES.flat(), ...PRIVATE_BOXES]
-    const keeps = specs.filter((spec) => "steps" in spec && spec.keeps).length + 1 // the box of the hero keeps running too
-    const unrun = specs.filter((spec) => "steps" in spec && spec.unrun).length
-    expect(unrun).toBe(3) // the compose file, the Postgres client and `serv key`: lines of the README, not run
+    const keeps = specs.filter((spec) => "steps" in spec && spec.keeps).length
     expect(markup.split(`<p class="sv-cap">${COPY[lang].session.keeps}</p>`).length - 1).toBe(keeps)
-    expect(markup.split(`<p class="sv-cap">${COPY[lang].session.unrun}</p>`).length - 1).toBe(unrun)
+    expect((markup.match(/<p class="sv-cap">/g) ?? []).length).toBe(keeps)
+  })
+
+  it.each(LANGS)("ends with the licence line of every product site: the company, the free command line and its holder, the marks (%s)", (lang) => {
+    const c = COPY[lang]
+    expect(html(lang)).toContain(`${new Date().getFullYear()} PT Efolusi Dunia Teknologi. ${c.footer.cli} Sugeng Agung Suganda. ${c.footer.marks}`)
+    expect([COPY.en.footer.cli, COPY.en.footer.marks]).toEqual(["Serv is free software under AGPL-3.0, ©", "Product names and logos are trademarks of their owners."])
+    expect([COPY.id.footer.cli, COPY.id.footer.marks]).toEqual(["Serv adalah perangkat lunak bebas di bawah AGPL-3.0, ©", "Nama dan logo produk adalah merek dagang pemiliknya."])
+  })
+
+  it.each(LANGS)("links the commercial licence of the source from Pricing (%s)", (lang) => {
+    const pricing = /<section id="pricing"[^>]*>([\s\S]*?)<\/section>/.exec(html(lang))?.[1] ?? ""
+    expect(pricing).toContain(`${COPY[lang].pricing.licence} <a href="${COMMERCIAL_LICENSE_URL}">${COPY[lang].pricing.licenceLink}</a>`)
   })
 
   it.each(LANGS)("gives every link a name, and every link to another page the language it is in (%s)", (lang) => {
@@ -150,7 +208,7 @@ describe("the landing page", () => {
 
   it("has the switch to the other theme as a button with a name", () => {
     for (const lang of LANGS) {
-      const button = /<button[^>]*sv-iconbtn[^>]*>/.exec(html(lang))?.[0] ?? ""
+      const button = /<button[^>]*sv-tool--theme[^>]*>/.exec(html(lang))?.[0] ?? ""
       expect(button).toContain('type="button"')
       expect(button).toContain("aria-label=")
     }
@@ -165,10 +223,13 @@ describe("the landing page", () => {
       const markup = html(lang)
       expect(markup).not.toMatch(/<(form|input|textarea|select)\b/)
       for (const href of attrs(markup, "href")) {
+        // "#pricing" is the section of this page that says there is no price.
+        if (href === "#pricing") continue
         expect(href, `${lang}: ${href}`).not.toMatch(/sign-?in|sign-?up|login|pricing|checkout|buy|wallet|connect/i)
       }
-      // The only controls that are not links are the theme switch.
-      expect((markup.match(/<button\b/g) ?? []).length).toBe(1)
+      // The only controls that are not links: the theme switch in the header and in the phone menu, the menu button,
+      // and the toggle of the serv up output in the hero's thread (Meridian's ToolCall).
+      expect((markup.match(/<button\b/g) ?? []).length).toBe(4)
     }
   })
 
@@ -185,6 +246,15 @@ describe("the 404", () => {
     expect(markup).toContain(COPY.id.notFound.title)
     expect(markup).toContain('href="/"')
     expect(markup).toContain('href="/id"')
+  })
+
+  it("has the one header of every page, its section links on the English landing page", () => {
+    const markup = renderToStaticMarkup(createElement(NotFoundPage))
+    const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(markup)?.[1] ?? ""
+    expect(attrs(nav, "href")).toEqual(["/#top", "/#pricing", DOCS_URL])
+    expect(markup).toContain('<a href="/#get" class="sv-tool sv-tool--download">')
+    expect(markup).toContain(`href="${REPO_URL}" class="sv-tool sv-tool--icon sv-tool--github" aria-label="GitHub"`)
+    expect(markup).toContain('class="sv-tool sv-tool--icon sv-menu__button"')
   })
 })
 

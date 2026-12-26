@@ -10,7 +10,7 @@ import { leaves } from "./support"
 
 /** Text of the page that makes no claim: names of controls, labels, links, errors, the footer's lists. */
 const CHROME =
-  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|rights|madeIn)|hero\.(before|accent|after|build|github|sampleLabel)|band\.(before|accent|after)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|label|nextLabel|next|agentLead|agentLink)|limits\.title)/
+  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|cli|marks|madeIn)|hero\.(before|accent|after|build|github|thread\.(label|person|agent|upWhere|result|approved))|cards\.\d+\.href|band\.(before|accent|after)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|releases|label|nextLabel|next|agentLead|agentLink)|limits\.(title|soon)|pricing\.(title|licenceLink))/
 
 const sentences = (value: string) => value.split(/(?<=[.!?])\s+/)
 
@@ -119,17 +119,13 @@ const OFFER = {
  */
 const DENIALS: Record<Lang, readonly string[]> = {
   en: [
-    "There is no release, no hosted service and no token.",
-    "No release, no price, no token, no dashboard",
-    "There is no price, no token to buy and no hosted service.",
+    "There is no token to buy and no hosted service.",
     "There is no dashboard.",
     "An app can be rented by the hour in a stablecoin through a contract in the repository, checked on a local chain with a test token only.",
   ],
   id: [
-    "Belum ada rilis, layanan terkelola, maupun token.",
-    "Belum ada rilis, harga, token, atau dasbor",
-    "Belum ada harga, token untuk dibeli, atau layanan terkelola.",
-    "Dasbor belum ada.",
+    "Tidak ada token untuk dibeli dan tidak ada layanan terkelola.",
+    "Tidak ada dasbor.",
     "Aplikasi bisa disewa per jam dengan stablecoin lewat kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji.",
   ],
 }
@@ -139,6 +135,8 @@ describe("no sentence offers what serv does not sell", () => {
     // This covers the prose and every other string of the copy, such as the label of a button.
     const denials = new Set(DENIALS[lang])
     for (const [path, value] of leaves(COPY[lang])) {
+      // The name of the header link and of the section that holds these denials (the header standard names it Pricing).
+      if (path === "header.nav.pricing" || path === "pricing.title") continue
       for (const sentence of sentences(value)) {
         if (OFFER[lang].test(sentence)) expect(denials.has(sentence), `${lang} ${path}: "${sentence}"`).toBe(true)
       }
