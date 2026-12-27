@@ -253,12 +253,14 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
 .sv-hero-band .ef-hero-accent { vertical-align: top; }
 .sv-hero-band .ef-hero__proof { color: var(--tone-band-strong-muted); }
 .sv-hero-band .ef-hero__proof [data-slot="icon"] { flex: none; }
-/* The output of serv up inside the thread: every word of it, never cut and never scrolled. Meridian's Terminal keeps a
+/* The output of serv up inside the thread: every word of it, never cut. Meridian's Terminal keeps a
    long line on one line and scrolls; here, by decision, a line longer than the thread wraps with a hanging indent: its
-   continuation stands 2 characters in, under its text, so a wrap never reads as a new line of output. The box then
-   fits, so Meridian gives it no tab stop. */
+   continuation stands 2 characters in, under its text, so a wrap never reads as a new line of output. It wraps between
+   words only: hero-thread.tsx keeps each word in one piece (.sv-word), since a browser may also break after the "…" of
+   the short hash or after a "/". A word wider than the box is not cut: its own line scrolls. The box fits, so
+   Meridian gives it no tab stop. */
 .sv-hero-band .ef-term__body { overflow-x: visible; }
-.sv-hero-band .ef-term__line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
+.sv-hero-band .ef-term__line { white-space: pre-wrap; overflow-wrap: normal; word-break: normal; overflow-x: auto; padding-left: 2ch; text-indent: -2ch; }
 /* Meridian's ToolCall writes its state in English; on the Indonesian page "Selesai" takes the word's place,
    beside the same check mark, and the English word is out of the accessibility tree. */
 :lang(id) .ef-toolcall__state--success { font-size: 0; gap: 0; visibility: hidden; }

@@ -145,6 +145,16 @@ describe("the landing page", () => {
     expect(body).not.toMatch(/aria-live|role="log"|tabindex/i)
   })
 
+  it.each(LANGS)("keeps each word of the serv up output in one piece, so a hash, a path or an address is never cut (%s)", (lang) => {
+    // A browser may break after the "…" of the short hash or after a "/", whatever the box's wrapping rules say.
+    const lines = [...html(lang).matchAll(/<div class="ef-term__line">([\s\S]*?)<\/div>/g)].map((m) => m[1])
+    // The text stays as serv printed it, so copying it copies the output.
+    expect(lines.map((line) => decode(line.replace(/<[^>]*>/g, "")))).toEqual(HERO_UP.output)
+    for (const word of ["f3a59148…444263d5", "http://127.0.0.1:7378,"]) {
+      expect(lines.join("\n")).toContain(`<span class="sv-word">${word}</span>`)
+    }
+  })
+
   it.each(LANGS)("hides the $ prompt from assistive technology and has one for every typed command (%s)", (lang) => {
     const markup = html(lang)
     const prompts = markup.match(/<span class="sv-prompt"[^>]*>/g) ?? []

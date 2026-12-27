@@ -6,7 +6,7 @@ import { Chrome, type Tab } from "./chrome"
 
 // Pictures of the parts a reviewer looks at, made in CI so a change can be seen without a browser on a laptop: the
 // header, the hero, the cards and How it works, and the open phone menu at 390 px; English, light and dark, at 1440
-// and 390 px, at rest (reduced motion). They are written to PICTURES_DIR, which CI keeps as an artifact of the run.
+// and 390 px, at rest (reduced motion), at device scale factor 2. They are written to PICTURES_DIR, which CI keeps as an artifact of the run.
 // Without PICTURES_DIR this file does nothing, so `pnpm test:browser` stays a run of checks only.
 
 const SITE = process.env.SITE_URL
@@ -48,7 +48,7 @@ describe.runIf(SITE && OUT)("the pictures of the page", () => {
   for (const width of [1440, 390])
     for (const theme of ["light", "dark"] as const)
       it(`are taken at ${width} px, ${theme}`, async () => {
-        const tab = await chrome.open(SITE + PATHS.en, { width, theme })
+        const tab = await chrome.open(SITE + PATHS.en, { width, theme, scale: 2 })
         try {
           for (const [name, selector] of PARTS) await shoot(tab, `${name}-en-${width}-${theme}`, [selector])
           if (width < 860) {

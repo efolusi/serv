@@ -5,7 +5,7 @@ import { Terminal } from "@efolusi/meridian/code/Terminal.js"
 import { terminalGlyph } from "@efolusi/meridian/icons/terminal.js"
 import { shieldCheckGlyph } from "@efolusi/meridian/icons/shield-check.js"
 import { Thread, ThreadMessage } from "@efolusi/meridian/marketing/Thread.js"
-import { Inline } from "@/components/features/landing/words"
+import { Inline, Words } from "@/components/features/landing/words"
 import type { Copy, Step } from "@/lib/landing/copy"
 
 /**
@@ -19,6 +19,9 @@ import type { Copy, Step } from "@/lib/landing/copy"
  */
 
 export function HeroThread({ words, up }: { words: Copy["hero"]["thread"]; up: Step }) {
+  // Each word of the output in one piece. Meridian types a line's text as a string and renders whatever node it
+  // is given, hence the cast; the text a reader copies stays as serv printed it.
+  const output = (up.output ?? []).map((line) => ({ text: (<Words line={line} />) as unknown as string }))
   return (
     <Thread label={words.label}>
       <ThreadMessage from="person" author={words.person}>
@@ -33,7 +36,7 @@ export function HeroThread({ words, up }: { words: Copy["hero"]["thread"]; up: S
         <ToolCall name={up.command} summary={words.upWhere} status="success" defaultOpen icon={terminalGlyph} result={
             <>
               <div className="ef-toolcall__sec sv-result-label">{words.result}</div>
-              <Terminal variant="quiet" host={up.command} lines={[...(up.output ?? [])]} />
+              <Terminal variant="quiet" host={up.command} lines={output} />
             </>
           } />
         <Bubble variant="ghost">
