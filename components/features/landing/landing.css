@@ -253,17 +253,12 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
 .sv-hero-band .ef-hero-accent { vertical-align: top; }
 .sv-hero-band .ef-hero__proof { color: var(--tone-band-strong-muted); }
 .sv-hero-band .ef-hero__proof [data-slot="icon"] { flex: none; }
-/* The output of serv up inside the thread: every word of it, never cut and never scrolled. A line longer than the
-   thread wraps with a hanging indent: its continuation stands 2 characters in, under its text, so a wrap never reads
-   as a new line of output. */
+/* The output of serv up inside the thread: every word of it, never cut and never scrolled. Meridian's Terminal keeps a
+   long line on one line and scrolls; here, by decision, a line longer than the thread wraps with a hanging indent: its
+   continuation stands 2 characters in, under its text, so a wrap never reads as a new line of output. The box then
+   fits, so Meridian gives it no tab stop. */
 .sv-hero-band .ef-term__body { overflow-x: visible; }
 .sv-hero-band .ef-term__line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
-/* Meridian's Thread writes each message's index as a style attribute, which style-src 'self' refuses: the
-   index comes from the place of the message instead (components/features/landing/hero-thread.tsx). */
-.ef-thread__msg:nth-child(1) { --ef-thread-i: 0; }
-.ef-thread__msg:nth-child(2) { --ef-thread-i: 1; }
-.ef-thread__msg:nth-child(3) { --ef-thread-i: 2; }
-.ef-thread__msg:nth-child(4) { --ef-thread-i: 3; }
 /* Meridian's ToolCall writes its state in English; on the Indonesian page "Selesai" takes the word's place,
    beside the same check mark, and the English word is out of the accessibility tree. */
 :lang(id) .ef-toolcall__state--success { font-size: 0; gap: 0; visibility: hidden; }
@@ -282,15 +277,6 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
    bodies of a row start on one line whatever the length of the titles. */
 .sv-cards .ef-feature-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-4); align-content: start; }
 .sv-cards .ef-feature-card__icon { justify-self: start; }
-/* Meridian's hover of a linked card sets `color: inherit` (a.ef-feature-card[data-tone]:hover), which swaps the
-   tone's ink for the section's: dark text on the cocoa and olive cards for as long as the pointer stays. A hover may
-   lift the card; the text keeps its ink. Each tone's ink is named here and held at rest and under the pointer. */
-.sv-cards .ef-feature-card[data-tone="cocoa"] { --sv-card-ink: var(--tone-cocoa-on-fill); }
-.sv-cards .ef-feature-card[data-tone="copper"] { --sv-card-ink: var(--tone-copper-on-fill); }
-.sv-cards .ef-feature-card[data-tone="sand"] { --sv-card-ink: var(--tone-sand-on-fill); }
-.sv-cards .ef-feature-card[data-tone="olive"] { --sv-card-ink: var(--tone-olive-on-fill); }
-.sv-cards a.ef-feature-card[data-tone],
-.sv-cards a.ef-feature-card[data-tone]:hover { color: var(--sv-card-ink); }
 .sv-cards .sv-ic { background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
 .sv-note { max-width: 62ch; margin: 12px 0 0; font-size: 13px; line-height: 19.5px; color: var(--text-muted); }
 .sv-note a, .sv-note a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }

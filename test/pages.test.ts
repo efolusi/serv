@@ -128,6 +128,23 @@ describe("the landing page", () => {
     }
   })
 
+  it.each(LANGS)("reaches the hero's buttons before its picture, in reading order (%s)", (lang) => {
+    // The markup is the order of Tab and of a screen reader: title, lead, buttons, proof, then the thread with its
+    // own control (the toggle of the serv up output). A phone still shows the thread above the buttons (CSS order).
+    const markup = html(lang)
+    const at = (name: string) => markup.indexOf(`class="ef-hero__${name}`)
+    const order = ["title", "sub", "actions", "proof", "visual"].map(at)
+    expect(order.every((index) => index >= 0), order.join(", ")).toBe(true)
+    expect([...order].sort((x, y) => x - y)).toEqual(order)
+  })
+
+  it.each(LANGS)("names the output of serv up as a group, not a live log, with no tab stop while it fits (%s)", (lang) => {
+    const body = /<div class="ef-term__body"[^>]*>/.exec(html(lang))?.[0] ?? ""
+    expect(body).toContain('role="group"')
+    expect(body).toContain(`aria-label="${HERO_UP.command}"`)
+    expect(body).not.toMatch(/aria-live|role="log"|tabindex/i)
+  })
+
   it.each(LANGS)("hides the $ prompt from assistive technology and has one for every typed command (%s)", (lang) => {
     const markup = html(lang)
     const prompts = markup.match(/<span class="sv-prompt"[^>]*>/g) ?? []

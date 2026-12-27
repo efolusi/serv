@@ -71,7 +71,8 @@ describe("the command lines", () => {
   })
 
   it("wrap a long line serv up printed with a hanging indent, so a wrap never reads as a new line of output", () => {
-    // Meridian's Terminal wraps at the box; the page indents the continuation under the text and never scrolls the box.
+    // Meridian's Terminal keeps a long line on one line and scrolls; the page wraps it by decision, indents the
+    // continuation under the text and never scrolls the box.
     expect(rule(css, ".sv-hero-band .ef-term__line")).toMatch(/white-space:\s*pre-wrap;\s*overflow-wrap:\s*anywhere;\s*padding-left:\s*2ch;\s*text-indent:\s*-2ch;/)
     expect(rule(css, ".sv-hero-band .ef-term__body")).toMatch(/overflow-x:\s*visible/)
   })

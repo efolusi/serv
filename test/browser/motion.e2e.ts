@@ -35,6 +35,14 @@ describe("the page with motion allowed", () => {
             return { opacity: getComputedStyle(h1).opacity, animated: h1.getAnimations().length };
           })()`)
           expect(heading, at).toEqual({ opacity: "1", animated: 0 })
+          // The messages come in one after the other, in their order: Meridian's Thread takes each one's delay from its
+          // place (no style attribute, which the policy would refuse), so each starts later than the one before it.
+          const delays = await tab.ev<number[]>(`[...document.querySelectorAll('.ef-thread__msg')].map((el) => {
+            const d = getComputedStyle(el).animationDelay.split(',')[0].trim();
+            return d.endsWith('ms') ? parseFloat(d) : parseFloat(d) * 1000;
+          })`)
+          expect(delays.length, at).toBe(4)
+          for (let index = 1; index < delays.length; index++) expect(delays[index], `${at}: delays ${delays.join(", ")}`).toBeGreaterThan(delays[index - 1])
           // The thread deals four messages, the last starting at 250 + 3 x 400 ms and lasting 400 ms.
           await sleep(5000)
           expect(await tab.ev<number>(RUNNING), `${at}: still moving 5 s after the load`).toBe(0)

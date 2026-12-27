@@ -78,6 +78,9 @@ describe("the workflows", () => {
     // The browser tests read the page the build made, served by `next start`.
     expect(ci).toMatch(/next start -p 3000 &[\s\S]*pnpm test:browser[\s\S]*SITE_URL: http:\/\/127\.0\.0\.1:3000/)
     expect(ci.indexOf("- run: pnpm run build")).toBeLessThan(ci.indexOf("pnpm test:browser"))
+    // After the browser tests, the same Chrome takes the pictures of the page, and the run keeps them.
+    expect(ci.indexOf("pnpm test:browser")).toBeLessThan(ci.indexOf("test/browser/pictures.e2e.ts"))
+    expect(ci).toMatch(/PICTURES_DIR: \$\{\{ runner\.temp \}\}\/pictures[\s\S]*uses: actions\/upload-artifact@[0-9a-f]{40}[\s\S]*name: pictures\s*\n\s*path: \$\{\{ runner\.temp \}\}\/pictures/)
     expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["test:browser"]).toBe("vitest run --config vitest.browser.config.ts")
     expect(ci).toContain("runs-on: ubuntu-latest")
     expect(ci).toContain("group: serv-ci-")
