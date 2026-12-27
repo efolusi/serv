@@ -48,7 +48,14 @@ describe.skipIf(!DIR)("the build output", () => {
   const pageName = (route: string) => (route === "/" ? "index" : route.slice(1))
   const pageHtml = (route: string) => {
     if (!worker) return readFileSync(join(dir, "server/app", `${pageName(route)}.html`), "utf8")
-    return (JSON.parse(readFileSync(join(dir, "cache", buildId(), `${pageName(route)}.cache`), "utf8")) as { html: string }).html
+    // Since Next 16.3.8 the Worker build keys a page by the route that renders it:
+    // cache/<build>/route-cache/APP_PAGE/<sha256 of that route>/$/<page>.cache. Exactly one entry per page.
+    const root = join(dir, "cache", buildId(), "route-cache/APP_PAGE")
+    const entries = readdirSync(root)
+      .map((owner) => join(root, owner, "$", `${pageName(route)}.cache`))
+      .filter((file) => existsSync(file))
+    expect(entries, `the cache entries of ${route}`).toHaveLength(1)
+    return (JSON.parse(readFileSync(entries[0], "utf8")) as { html: string }).html
   }
   const chunksDir = worker ? join(dir, "assets/_next/static/chunks") : join(dir, "static/chunks")
   const mediaDir = worker ? join(dir, "assets/_next/static/media") : join(dir, "static/media")
