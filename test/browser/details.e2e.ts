@@ -218,6 +218,37 @@ describe("the output in the hero's thread", () => {
     })
 })
 
+// A wrap of that output falls between words only: a hash, a path or an address is never cut in two, also where a
+// browser would break by itself (after the "…" of the short hash, after a "/"). Read at the narrowest widths.
+describe("the words of the output in the hero's thread", () => {
+  for (const width of [320, 390])
+    it(`stand each on one line, the hash and the address too, at ${width} px`, async () => {
+      for (const path of LANGS.map((lang) => PATHS[lang])) {
+        const tab = await chrome.open(SITE + path, { width, theme: "light" })
+        try {
+          const words = await tab.ev<{ word: string; boxes: number }[]>(`(() => {
+            const out = [];
+            for (const line of document.querySelectorAll('.sv-hero-band .ef-term__line')) {
+              const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+              for (let node = walker.nextNode(); node; node = walker.nextNode())
+                for (const match of node.data.matchAll(/\\S+/g)) {
+                  const range = document.createRange(); range.setStart(node, match.index); range.setEnd(node, match.index + match[0].length);
+                  out.push({ word: match[0], boxes: [...range.getClientRects()].filter((r) => r.width > 0).length });
+                }
+            }
+            return out;
+          })()`)
+          const at = `${path} ${width}`
+          // The words a cut would hurt are really among those read: the hash and the address.
+          expect(words.map((w) => w.word), at).toEqual(expect.arrayContaining(["f3a59148…444263d5", "http://127.0.0.1:7378,"]))
+          for (const { word, boxes } of words) expect(boxes, `${at}: "${word}" is on ${boxes} line boxes`).toBe(1)
+        } finally {
+          await tab.close()
+        }
+      }
+    })
+})
+
 // Who speaks in the thread is seen without the label: the person's ask is the accent bubble, the agent's words are
 // plain, so the ground of the person's message differs from every agent message's.
 describe("the roles in the hero's thread", () => {
