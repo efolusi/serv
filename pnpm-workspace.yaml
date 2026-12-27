@@ -8,3 +8,10 @@ allowBuilds:
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@efolusi/meridian'
+# Lift transitive packages that the direct dependencies still pin to a version with a known fix.
+# Each range covers only the affected versions, so no other major line moves.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  'glob@>=13.0.5 <14.0.6': 14.0.6
+  'minimatch@>=7.0.0 <11.0.10': 11.0.10
+  'terser@>=5.0.0 <5.51.3': 5.51.3
