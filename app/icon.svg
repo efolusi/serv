@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>serv</title>
+  <style>path{fill:#2C1709}@media (prefers-color-scheme:dark){path{fill:#F8F4E6}}</style>
+  <path fill-rule="evenodd" d="M10 12Q10 8 14 8L50 8Q54 8 54 12L54 13Q54 17 50 17L21 17Q19 17 19 19L19 25.5Q19 27.5 21 27.5L50 27.5Q54 27.5 54 31.5L54 52Q54 56 50 56L14 56Q10 56 10 52L10 51Q10 47 14 47L43 47Q45 47 45 45L45 38.5Q45 36.5 43 36.5L14 36.5Q10 36.5 10 32.5Z"/>
+</svg>

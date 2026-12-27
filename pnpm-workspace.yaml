@@ -1,0 +1,10 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true
+# A dependency waits 14 days after its release before it is taken. Our own packages
+# are exempt, by exact name: the site uses Meridian only.
+minimumReleaseAge: 20160
+minimumReleaseAgeExclude:
+  - '@efolusi/meridian'
