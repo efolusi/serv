@@ -1,6 +1,3 @@
-"use client"
-
-import type { ComponentProps } from "react"
 import { Bubble, BubbleContent } from "@efolusi/meridian/ai/Bubble.js"
 import { Confirmation } from "@efolusi/meridian/ai/Confirmation.js"
 import { ToolCall } from "@efolusi/meridian/ai/ToolCall.js"
@@ -17,26 +14,19 @@ import type { Copy, Step } from "@/lib/landing/copy"
  * agent says it will try the
  * guestbook on a chain held in memory and shows what `serv up` printed; it asks before it writes to a chain,
  * the protected step; then it says where the app answers. The Thread deals the messages in, once, on load;
- * under reduced motion they show together.
- *
- * Meridian 2.20.0's Thread writes each message's index as a style attribute, which the site's policy
- * (style-src 'self') refuses; Message leaves it out, and landing.css gives each message its index by its
- * place. It is a client file because the Thread clones its children: the clone must reach Message.
+ * under reduced motion they show together. The Thread takes the deal order from each message's place, with no
+ * style attribute, so it runs under the site's policy (style-src 'self').
  */
-
-function Message({ style: _style, ...props }: ComponentProps<typeof ThreadMessage>) {
-  return <ThreadMessage {...props} />
-}
 
 export function HeroThread({ words, up }: { words: Copy["hero"]["thread"]; up: Step }) {
   return (
     <Thread label={words.label}>
-      <Message from="person" author={words.person}>
+      <ThreadMessage from="person" author={words.person}>
         <Bubble align="end">
           <BubbleContent>{words.ask}</BubbleContent>
         </Bubble>
-      </Message>
-      <Message author={words.agent}>
+      </ThreadMessage>
+      <ThreadMessage author={words.agent}>
         <Bubble variant="ghost">
           <BubbleContent>{words.tried}</BubbleContent>
         </Bubble>
@@ -49,17 +39,17 @@ export function HeroThread({ words, up }: { words: Copy["hero"]["thread"]; up: S
         <Bubble variant="ghost">
           <BubbleContent>{words.checked}</BubbleContent>
         </Bubble>
-      </Message>
-      <Message author={words.agent}>
+      </ThreadMessage>
+      <ThreadMessage author={words.agent}>
         <Confirmation title={words.confirm} description={words.confirmBody} defaultStatus="approved" approvedNote={words.approved} icon={shieldCheckGlyph} />
-      </Message>
-      <Message author={words.agent}>
+      </ThreadMessage>
+      <ThreadMessage author={words.agent}>
         <Bubble variant="ghost">
           <BubbleContent>
             <Inline text={words.written} />
           </BubbleContent>
         </Bubble>
-      </Message>
+      </ThreadMessage>
     </Thread>
   )
 }

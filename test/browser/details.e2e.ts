@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { COPY, LANGS, PATHS } from "../../lib/landing/copy"
+import { COPY, HERO_UP, LANGS, PATHS } from "../../lib/landing/copy"
 import { Chrome } from "./chrome"
 
 // Measured details of the design system, on the real page in both themes:
@@ -31,8 +31,8 @@ const GAPS = `(() => {
   const notices = [...document.querySelectorAll('.sv-notice p')]
     .filter((el) => el.nextElementSibling?.classList.contains('sv-hero__ctas'))
     .map((el) => ({ what: el.textContent, gap: Math.min(...[...el.nextElementSibling.children].map((c) => c.getBoundingClientRect().top)) - lastLine(el) }));
-  // The hero's lead and its buttons: Meridian's Hero puts the lead after the buttons in the markup and above them
-  // from 641 px (CSS order); where the buttons are under the lead, that gap counts.
+  // The hero's lead and its buttons: Meridian's Hero puts the lead before the buttons in the markup and, on a phone
+  // (640 px and below), under them (CSS order); where the buttons are under the lead, that gap counts.
   const hero = [...document.querySelectorAll('.ef-hero')].map((el) => ({ sub: el.querySelector('.ef-hero__sub'), actions: el.querySelector('.ef-hero__actions') }))
     .filter(({ sub, actions }) => sub && actions && actions.getBoundingClientRect().top > sub.getBoundingClientRect().bottom)
     .map(({ sub, actions }) => ({ what: 'hero lead', gap: Math.min(...[...actions.children].map((c) => c.getBoundingClientRect().top)) - lastLine(sub) }));
@@ -180,13 +180,15 @@ describe("the hero's title and its lead", () => {
 
 // The output of serv up in the hero's thread is real and is never cut short or scrolled: a line longer than the box
 // wraps, and its continuation stands under its text (a hanging indent), so a wrap never reads as a new line of output.
+// Meridian's Terminal scrolls a long line instead; the page keeps the wrap by decision. A static Terminal is a named
+// group, not a live log, and takes a tab stop only while its body scrolls: wrapped, it fits and has none.
 describe("the output in the hero's thread", () => {
   for (const width of [390, 1024, 1440])
     it(`shows every line whole in its box, a wrap indented under its text, at ${width} px`, async () => {
       for (const path of LANGS.map((lang) => PATHS[lang])) {
         const tab = await chrome.open(SITE + path, { width, theme: "light" })
         try {
-          const m = await tab.ev<{ scroll: number; client: number; lines: { rows: number[] }[] }>(`(() => {
+          const m = await tab.ev<{ scroll: number; client: number; role: string | null; live: string | null; tabindex: string | null; name: string | null; lines: { rows: number[] }[] }>(`(() => {
             const body = document.querySelector('.sv-hero-band .ef-term__body');
             const lines = [...body.querySelectorAll('.ef-term__line')].map((line) => {
               const range = document.createRange(); range.selectNodeContents(line);
@@ -195,10 +197,11 @@ describe("the output in the hero's thread", () => {
               for (const r of range.getClientRects()) if (r.width > 0) { const y = Math.round(r.top); rows.set(y, Math.min(rows.get(y) ?? Infinity, r.left)) }
               return { rows: [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, left]) => left) };
             });
-            return { scroll: body.scrollWidth, client: body.clientWidth, lines };
+            return { scroll: body.scrollWidth, client: body.clientWidth, role: body.getAttribute('role'), live: body.getAttribute('aria-live'), tabindex: body.getAttribute('tabindex'), name: body.getAttribute('aria-label'), lines };
           })()`)
           const at = `${path} ${width}`
           expect(m.scroll, `${at}: the box scrolls`).toBeLessThanOrEqual(m.client)
+          expect({ role: m.role, live: m.live, tabindex: m.tabindex, name: m.name }, `${at}: the box is a named group with no tab stop`).toEqual({ role: "group", live: null, tabindex: null, name: HERO_UP.command })
           expect(m.lines.length, at).toBe(3)
           const start = m.lines[0].rows[0]
           for (const [index, line] of m.lines.entries()) {
@@ -264,8 +267,9 @@ describe("the cards under the hero", () => {
 })
 
 // Under the pointer a card may lift; what a person reads keeps its ink. Meridian's hover of a linked card once set
-// `color: inherit`, which put the section's dark text on the cocoa and olive cards while the pointer stayed. The
-// contrast of each title and body against its card is sampled at rest, then at 0, 100, 200 and 300 ms of the hover.
+// `color: inherit`, which put the section's dark text on the cocoa and olive cards while the pointer stayed; the page
+// no longer holds the ink itself, so this checks Meridian's own hover. The contrast of each title and body against
+// its card is sampled at rest, then at 0, 100, 200 and 300 ms of the hover.
 const CONTRAST = `((fg, bg) => {
   const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map((v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b };
   const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);

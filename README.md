@@ -58,6 +58,14 @@ SITE_URL=http://127.0.0.1:3000 pnpm test:browser
 
 Set `CHROME_PATH` when Chrome is not at its usual place. CI runs it after the build.
 
+After the browser tests, CI takes pictures of the header, the hero, the cards, How it works and the phone menu
+(English, light and dark, 1440 and 390 px) with `test/browser/pictures.e2e.ts` and keeps them with the run as the
+artifact `pictures`. By hand, with the site running:
+
+```bash
+SITE_URL=http://127.0.0.1:3000 PICTURES_DIR=.scratch/pictures pnpm exec vitest run --config vitest.browser.config.ts test/browser/pictures.e2e.ts
+```
+
 When serv moves on, read the page against the new source, change the text that is no longer true and its pair in
 `test/page-facts.ts`, then move `CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
 
