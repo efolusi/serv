@@ -13,7 +13,7 @@ in the list, when a listed sentence is not on the page, or (with a checkout) whe
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
 prerendered at build time. The one route that is not is `/healthz` (see below).
 
-- `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap and `/healthz`.
+- `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap, the files for AI agents (below) and `/healthz`.
 - `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
 - `lib/landing/copy.ts`: the text, the pinned numbers and the real output shown on the page.
@@ -67,7 +67,8 @@ SITE_URL=http://127.0.0.1:3000 PICTURES_DIR=.scratch/pictures pnpm exec vitest r
 ```
 
 When serv moves on, read the page against the new source, change the text that is no longer true and its pair in
-`test/page-facts.ts`, then move `CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together.
+`test/page-facts.ts`, then move `CHECKED_COMMIT` in `lib/landing/copy.ts` and `ref:` in `.github/workflows/ci.yml` together, and copy
+`skills/serv/SKILL.md` of that commit to `lib/seo/skill/SKILL.md`.
 
 ## Security headers
 
@@ -80,6 +81,24 @@ the same policy from a build and checks the built pages (`test/build-output.test
 pnpm run build && pnpm run check:build                                        # the Next build, `.next`
 pnpm exec opennextjs-cloudflare build && SERV_BUILD_DIR=.open-next pnpm run check:build   # the Worker build
 ```
+
+## For AI agents
+
+Built at deploy time, like the pages (`lib/seo/`):
+
+| Path | What it is | Built from |
+|---|---|---|
+| `/llms.txt` | the map of the site in the form of llmstxt.org: the summary, the pages, the project links, the skill, the parts that are Coming soon | `lib/landing/copy.ts` |
+| `/llms-full.txt` | the whole English page as Markdown, with a pointer to `/id` | `lib/landing/copy.ts` and the boxes of the page |
+| `/.well-known/agent-skills/index.json` | the agent skills index (discovery schema 0.2.0), with the sha256 digest of the skill | `lib/seo/skill/SKILL.md` |
+| `/.well-known/agent-skills/serv/SKILL.md` | the Serv skill, the file the digest is taken of | `lib/seo/skill/SKILL.md` |
+
+Both home pages carry JSON-LD (`lib/seo/json-ld.tsx`): the Organization reference, the WebSite, the
+SoftwareApplication and the person who holds the command line. It has no `softwareVersion` until Serv has a release tag.
+The two text files say only what the page says, so `test/page-facts.ts` stays the one list of claims.
+
+`lib/seo/skill/SKILL.md` is `skills/serv/SKILL.md` of sgnd/serv at `CHECKED_COMMIT`; when the commit moves, copy it
+again (`test/agent-skills.test.ts` compares the two with `SERV_CLI_DIR`).
 
 ## `/healthz`
 
