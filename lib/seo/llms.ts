@@ -1,0 +1,178 @@
+/**
+ * /llms.txt and /llms-full.txt, for AI agents and answer engines (the llms.txt convention): a title, the summary line,
+ * then sections of links; the full file carries the whole English page as Markdown.
+ *
+ * Both are built from lib/landing/copy.ts and the boxes the page shows, and from nothing else, so they say only
+ * what the page says and every sentence keeps its source in test/page-facts.ts. The words added here are names of
+ * links and sections, never a claim. A part that is not built yet keeps its Coming soon mark.
+ *
+ * The links go to the pages themselves. The Markdown copies of the pages (`/index.md`) come with the shared
+ * Markdown answer of Meridian; the links move to them then.
+ */
+import { COMMERCIAL_LICENSE_URL, REPO_URL, SITE_HOST, SKILL_URL } from "../addresses"
+import { CLI_HOLDER } from "../legal"
+import { BUILD_COMMANDS, COPY, ENTRY_BOXES, HERO_UP, PATHS, PRIVATE_BOXES, RUN_COMMANDS, type BoxSpec, type Step } from "../landing/copy"
+import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
+
+const SITE = `https://${SITE_HOST}`
+const page = (path: string) => `${SITE}${path}`
+export const LLMS_PATH = "/llms.txt"
+export const LLMS_FULL_PATH = "/llms-full.txt"
+
+/** The holder rule of the Efolusi sites: the free command line is made and published by the person who holds it. */
+const MADE_BY = `Made and published by ${CLI_HOLDER}.`
+
+const c = COPY.en
+
+const heroTitle = `${c.hero.before}${c.hero.accent}${c.hero.after}`
+
+/** The parts that are not built yet, as the limits section names them. */
+const soonTitles = c.limits.items.filter((item) => item.soon).map((item) => item.title)
+
+function head(): string[] {
+  return ["# Serv", "", `> ${c.meta.description}`, "", c.hero.sub, "", c.hero.proof]
+}
+
+/** The short map of the site. */
+export function buildLlms(): string {
+  const project = c.footer.project.links.filter((link) => !link.href.startsWith("mailto:"))
+  return [
+    ...head(),
+    "",
+    c.pricing.lede,
+    "",
+    "## Pages",
+    `- [Serv](${page(PATHS.en)}): the whole page, in English`,
+    `- [Serv, ${COPY.en.header.otherLanguage.name}](${page(PATHS.id)}): the whole page, in Indonesian`,
+    `- [Full text](${page(LLMS_FULL_PATH)}): the English page as Markdown, in one file`,
+    "",
+    "## Project",
+    ...project.map((link) => `- [${link.label}](${link.href})`),
+    `- [${c.pricing.licenceLink}](${COMMERCIAL_LICENSE_URL})`,
+    "",
+    "## For AI agents",
+    `- [${c.get.agentLink}](${SKILL_URL})`,
+    `- [Agent skills index](${page(AGENT_SKILLS_INDEX_PATH)})`,
+    "",
+    `## ${c.limits.soon}`,
+    ...soonTitles.map((title) => `- ${title}`),
+    "",
+    MADE_BY,
+    "",
+  ].join("\n")
+}
+
+/** A box of the page as a Markdown block: a typed session (`$` before each command) or the lines of a file. */
+function box(spec: BoxSpec, label: string): string[] {
+  const lines = "file" in spec ? [...spec.file] : spec.steps.flatMap((step) => session(step))
+  return [label, "", "```", ...lines, "```", ...("steps" in spec && spec.keeps ? ["", c.session.keeps] : [])]
+}
+
+const session = (step: Step) => [`$ ${step.command}`, ...(step.output ?? [])]
+
+const commands = (list: readonly string[], label: string) => box({ steps: list.map((command) => ({ command })) }, label)
+
+const section = (title: string, ...body: (string | string[])[]) => ["", `## ${title}`, ...body.flatMap((part) => ["", ...[part].flat()])]
+
+/** The whole English page, in the order it is shown, without the pictures and the controls. */
+export function buildLlmsFull(): string {
+  const t = c.hero.thread
+  const lines = [
+    ...head().slice(0, 4),
+    `This file is the full text of ${page(PATHS.en)}. The page in Indonesian is ${page(PATHS.id)}.`,
+    ...section(
+      heroTitle,
+      c.hero.sub,
+      c.hero.proof,
+      `### ${t.label}`,
+      [
+        `- ${t.person}: ${t.ask}`,
+        `- ${t.agent}: ${t.tried}`,
+      ],
+      ["```", ...session(HERO_UP), "```"],
+      [
+        `- ${t.agent}: ${t.checked}`,
+        `- ${t.agent}: ${t.confirm} ${t.confirmBody}`,
+        `- ${t.approved}`,
+        `- ${t.agent}: ${t.written}`,
+      ],
+      c.cards.flatMap((card) => [`### ${card.title}`, "", card.body, ""]).slice(0, -1),
+    ),
+    ...section(
+      c.how.title,
+      c.how.lede,
+      `### ${c.how.logTitle}`,
+      c.how.log.map((entry, at) => `${at + 1}. ${entry}`),
+      c.how.replay,
+      c.how.nodes.map((node) => `- ${node.title}: ${node.body}`),
+      c.how.facts.flatMap((fact) => [`### ${fact.title}`, "", fact.body, ""]).slice(0, -1),
+    ),
+    ...section(
+      c.runs.title,
+      c.runs.lede,
+      c.runs.entries.flatMap((entry, index) => [
+        `### ${entry.title}`,
+        "",
+        entry.body,
+        ...(entry.more ? ["", `[${entry.more.label}](${entry.more.href})`] : []),
+        ...ENTRY_BOXES[index].flatMap((spec, at) => ["", ...box(spec, entry.labels[at])]),
+        "",
+      ]).slice(0, -1),
+    ),
+    ...section(
+      c.private.title,
+      c.private.lede,
+      `### ${c.private.sealedTitle}`,
+      c.private.sealed.map((item) => `- ${item}`),
+      c.private.sealedNote,
+      `### ${c.private.visibleTitle}`,
+      c.private.visible.map((item) => `- ${item}`),
+      `### ${c.private.keyTitle}`,
+      c.private.note,
+      box(PRIVATE_BOXES[0], c.private.keyLabel),
+      box(PRIVATE_BOXES[1], c.private.readersLabel),
+    ),
+    ...section(
+      c.limits.title,
+      c.limits.lede,
+      c.limits.items.flatMap((item) => [
+        item.soon ? `### ${item.title} (${c.limits.soon})` : `### ${item.title}`,
+        ...(item.body ? ["", item.body] : []),
+        "",
+      ]).slice(0, -1),
+    ),
+    ...section(
+      c.pricing.title,
+      c.pricing.lede,
+      [`- ${c.pricing.licence} [${c.pricing.licenceLink}](${COMMERCIAL_LICENSE_URL})`, ...c.pricing.items.map((item) => `- ${item}`)],
+    ),
+    ...section(
+      c.get.title,
+      c.get.lede,
+      `${c.get.releases}: ${c.limits.soon}`,
+      commands(BUILD_COMMANDS, c.get.label),
+      c.get.next,
+      commands(RUN_COMMANDS, c.get.nextLabel),
+      c.get.note,
+      c.get.licence,
+      `${c.get.agentLead} [${c.get.agentLink}](${SKILL_URL}).`,
+    ),
+    ...section(`${c.band.before}${c.band.accent}${c.band.after}`, `[${c.hero.github}](${REPO_URL})`),
+    ...section(
+      "Serv",
+      c.footer.tag,
+      [c.footer.product, c.footer.project, c.footer.legal].flatMap((column) => [
+        `### ${column.title}`,
+        "",
+        ...column.links.map((link) => `- [${link.label}](${link.href.startsWith("#") ? page(PATHS.en) + link.href : link.href})`),
+        "",
+      ]).slice(0, -1),
+      `${c.footer.cli} ${CLI_HOLDER}. ${c.footer.marks}`,
+      c.footer.madeIn,
+    ),
+    "",
+    MADE_BY,
+    "",
+  ]
+  return lines.join("\n")
+}

@@ -21,11 +21,15 @@ const DIR = process.env.SERV_BUILD_DIR
 
 const ROUTES = [
   "/",
+  "/.well-known/agent-skills/index.json",
+  "/.well-known/agent-skills/serv/SKILL.md",
   "/_global-error",
   "/_not-found",
   "/apple-icon.png",
   "/icon.svg",
   "/id",
+  "/llms-full.txt",
+  "/llms.txt",
   "/og/en.png",
   "/og/id.png",
   "/robots.txt",
@@ -107,6 +111,33 @@ describe.skipIf(!DIR)("the build output", () => {
       const isData = /^\(?self\.__next_f(=self\.__next_f\|\|\[\]\))?\.push\(/.test(body.slice(0, 60))
       expect(isData || body === THEME_SCRIPT, body.slice(0, 80)).toBe(true)
     }
+  })
+
+  it.each(["/", "/id"])("%s carries one JSON-LD block with the SoftwareApplication of Serv", (route) => {
+    const found = [...pageHtml(route).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    expect(found).toHaveLength(1)
+    expect(found[0]).not.toContain("<")
+    const graph = (JSON.parse(found[0]) as { "@graph": Array<Record<string, unknown>> })["@graph"]
+    expect(graph.find((node) => node["@type"] === "SoftwareApplication")).toMatchObject({
+      name: "Serv",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Linux",
+      offers: { "@type": "Offer", price: "0" },
+    })
+  })
+
+  // The answers of the agent routes as the Next build stored them (server/app/<route>.body and .meta). The Worker
+  // build keeps them in its own cache layout; there the prerender list above is what is checked.
+  it.skipIf(worker).each([
+    ["/llms.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
+    ["/llms-full.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
+    ["/.well-known/agent-skills/index.json", "application/json", '{"$schema":"https://schemas.agentskills.io/discovery/0.2.0/schema.json"'],
+    ["/.well-known/agent-skills/serv/SKILL.md", "text/markdown; charset=utf-8", "---\nname: serv\n"],
+  ])("stored %s with its content type and its text", (route, type, start) => {
+    const meta = JSON.parse(readFileSync(join(dir, "server/app", `${route.slice(1)}.meta`), "utf8")) as { status?: number; headers: Record<string, string> }
+    expect(meta.status ?? 200).toBe(200)
+    expect(meta.headers["content-type"]).toBe(type)
+    expect(readFileSync(join(dir, "server/app", `${route.slice(1)}.body`), "utf8").startsWith(start)).toBe(true)
   })
 
   it("has a /_global-error that is Next's own default page, or else ours and inside the policy", () => {
