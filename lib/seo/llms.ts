@@ -1,5 +1,5 @@
 /**
- * /llms.txt and /llms-full.txt, for AI agents and answer engines (https://llmstxt.org): a title, the summary line,
+ * /llms.txt and /llms-full.txt, for AI agents and answer engines (the llms.txt convention): a title, the summary line,
  * then sections of links; the full file carries the whole English page as Markdown.
  *
  * Both are built from lib/landing/copy.ts and the boxes the page shows, and from nothing else, so they say only
@@ -38,6 +38,8 @@ export function buildLlms(): string {
   const project = c.footer.project.links.filter((link) => !link.href.startsWith("mailto:"))
   return [
     ...head(),
+    "",
+    c.pricing.lede,
     "",
     "## Pages",
     `- [Serv](${page(PATHS.en)}): the whole page, in English`,
