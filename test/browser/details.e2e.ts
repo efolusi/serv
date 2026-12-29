@@ -31,13 +31,15 @@ const GAPS = `(() => {
   const notices = [...document.querySelectorAll('.sv-notice p')]
     .filter((el) => el.nextElementSibling?.classList.contains('sv-hero__ctas'))
     .map((el) => ({ what: el.textContent, gap: Math.min(...[...el.nextElementSibling.children].map((c) => c.getBoundingClientRect().top)) - lastLine(el) }));
-  // The hero's lead and its buttons: Meridian's Hero puts the lead before the buttons in the markup and, on a phone
-  // (640 px and below), under them (CSS order); where the buttons are under the lead, that gap counts.
-  const hero = [...document.querySelectorAll('.ef-hero')].map((el) => ({ sub: el.querySelector('.ef-hero__sub'), actions: el.querySelector('.ef-hero__actions') }))
-    .filter(({ sub, actions }) => sub && actions && actions.getBoundingClientRect().top > sub.getBoundingClientRect().bottom)
+  // The hero's lead and its buttons: Meridian's Hero puts the lead before the buttons in the markup. On a phone (640 px
+  // and below) the page sets the lead under the title and the thread between the lead and the buttons (CSS order), so
+  // the buttons follow the thread there, not the lead: only a lead with the buttons right under it counts.
+  const hero = [...document.querySelectorAll('.ef-hero')].map((el) => ({ sub: el.querySelector('.ef-hero__sub'), actions: el.querySelector('.ef-hero__actions'), visual: el.querySelector('.ef-hero__visual') }))
+    .filter(({ sub, actions, visual }) => sub && actions && actions.getBoundingClientRect().top > sub.getBoundingClientRect().bottom
+      && !(visual && visual.getBoundingClientRect().top >= sub.getBoundingClientRect().bottom && visual.getBoundingClientRect().bottom <= actions.getBoundingClientRect().top))
     .map(({ sub, actions }) => ({ what: 'hero lead', gap: Math.min(...[...actions.children].map((c) => c.getBoundingClientRect().top)) - lastLine(sub) }));
   const textToControl = [...hero, ...notices];
-  // A chip after running text: the release mark under the lede of the Download section.
+  // A chip after running text: the release mark under the lede of the build section.
   const textToChip = [...document.querySelectorAll('#get .sv-lede')].filter((el) => el.nextElementSibling?.classList.contains('sv-release'))
     .map((el) => ({ what: 'release mark', gap: el.nextElementSibling.querySelector('.ef-badge').getBoundingClientRect().top - lastLine(el) }));
   const chipToHeading = [...document.querySelectorAll('.sv-soon')].map((chip) => ({ what: chip.nextElementSibling.textContent, gap: chip.nextElementSibling.getBoundingClientRect().top - chip.getBoundingClientRect().bottom }));
@@ -63,15 +65,15 @@ describe("the gap between running text and the control after it", () => {
             const at = `${path} ${width} ${theme}`
             expect(m.theme, at).toBe(theme)
             // The hero on the landing pages, the notice on the 404: each has one pair of text and buttons.
-            // On a phone (640 px and below) Meridian's Hero puts its lead under the buttons, so the landing pages have
-            // no lead above buttons there; the 404 always has its notices.
+            // On a phone (640 px and below) the thread stands between the lead and the buttons, so the landing pages have
+            // no lead right above buttons there; the 404 always has its notices.
             if (path === "/no-such-page" || width > 640) expect(m.textToControl.length, at).toBeGreaterThan(0)
             for (const pair of m.textToControl) expect(pair.gap, `${at}: ${pair.what}`).toBeGreaterThanOrEqual(SPACE_4 - 1)
             if (m.textToControl.length) expectAlike(m.textToControl, `${at} text to button`)
             if (path !== "/no-such-page") {
               expect(m.textToChip.length, at).toBe(1)
               for (const pair of m.textToChip) expect(pair.gap, `${at}: ${pair.what}`).toBeGreaterThanOrEqual(SPACE_4 - 1)
-              expect(m.chipToHeading.length, at).toBe(10)
+              expect(m.chipToHeading.length, at).toBe(COPY.en.limits.items.filter((item) => item.soon).length)
               for (const pair of m.chipToHeading) expect(Math.abs(pair.gap - SPACE_3), `${at}: chip above "${pair.what}" is ${pair.gap} px`).toBeLessThanOrEqual(1)
               expectAlike(m.chipToHeading, `${at} chip to heading`)
             }
@@ -159,10 +161,10 @@ describe("the inks of the band and the cards", () => {
 })
 
 // The hero's title stands --space-6 (24 px) above its lead from 1024 px, where Meridian's Hero sets the lead beside its
-// picture, and its own --space-5 (20 px) gap below that, where the lead follows the title; on a phone the lead is
-// under the buttons. (An unlayered page reset once took the 24 px away: the lead sat on the title's last line.)
+// picture, and its own --space-5 (20 px) gap below that, where the lead follows the title, on a phone too. (An
+// unlayered page reset once took the 24 px away: the lead sat on the title's last line.)
 describe("the hero's title and its lead", () => {
-  for (const width of [768, 1024, 1440])
+  for (const width of [320, 390, 768, 1024, 1440])
     for (const theme of THEMES)
       it(`stand at least the Hero's gap apart, at ${width} px, ${theme}`, async () => {
         for (const path of LANGS.map((lang) => PATHS[lang])) {
@@ -419,3 +421,32 @@ describe("the lists set in a grid", () => {
     })
 })
 
+// On a narrow screen the sentence that says what Serv is comes before the picture. On a phone (640 px and below): the
+// title, the lead, the thread with its caption, then the buttons and the proof; Meridian's Hero alone puts the thread
+// right under the title there, so a reader met a chat before being told what the product is (a newcomer's finding at
+// 500 px). On a tablet the Hero keeps its markup order: the text and the buttons, then the thread. From 1024 px the
+// thread stands beside the text.
+describe("the hero on a narrow screen", () => {
+  for (const width of [320, 390, 500, 640, 768])
+    for (const theme of THEMES)
+      it(`shows the title, then the lead, before the thread and its caption, at ${width} px, ${theme}`, async () => {
+        for (const lang of LANGS) {
+          const tab = await chrome.open(SITE + PATHS[lang], { width, theme })
+          try {
+            const m = await tab.ev<Record<string, { top: number; bottom: number }>>(`(() => {
+              const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom } };
+              return { title: box('.ef-hero__title'), sub: box('.ef-hero__sub'), visual: box('.ef-hero__visual'), caption: box('.sv-hero-cap'), actions: box('.ef-hero__actions') };
+            })()`)
+            const at = `${PATHS[lang]} ${width} ${theme}`
+            expect(m.sub.top, `${at}: lead under the title`).toBeGreaterThanOrEqual(m.title.bottom - 1)
+            expect(m.visual.top, `${at}: the thread under the lead`).toBeGreaterThanOrEqual(m.sub.bottom - 1)
+            expect(m.caption.top, `${at}: the caption under the thread`).toBeGreaterThan(m.visual.top)
+            expect(m.caption.bottom, `${at}: the caption inside the hero's visual`).toBeLessThanOrEqual(m.visual.bottom + 1)
+            if (width <= 640) expect(m.actions.top, `${at}: the buttons under the thread`).toBeGreaterThanOrEqual(m.visual.bottom - 1)
+            else expect(m.visual.top, `${at}: the thread under the buttons`).toBeGreaterThanOrEqual(m.actions.bottom - 1)
+          } finally {
+            await tab.close()
+          }
+        }
+      })
+})

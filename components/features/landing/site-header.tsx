@@ -10,13 +10,14 @@ import { PATHS, type Copy } from "@/lib/landing/copy"
  * The header of every Efolusi product site, as the one header standard draws it (2026-12-26), built by
  * hand until Meridian's SiteHeader carries the tools. In order: the logo with its word; the nav
  * (Product, Pricing, Docs; Compare waits until Serv has a page to compare it); the tools (the language,
- * the theme, GitHub as its icon alone, one filled Download). Every tool is 44 px high; theme and
+ * the theme, GitHub as its icon alone, one filled tool in the Download place, labelled with what it does: Build from
+ * source, since there is no release to download). Every tool is 44 px high; theme and
  * GitHub are 44 x 44 boxes. A tool without visible text says its name in a tooltip, shown on hover and
  * on keyboard focus. Below the fold (landing.css) the bar holds the logo and the menu button, and the menu holds the
- * links as rows, Download at full width, then the language, theme and GitHub in one row.
+ * links as rows, the filled tool at full width, then the language, theme and GitHub in one row.
  *
- * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the docs
- * folder of the repository, Download the section that builds Serv from source (there is no release).
+ * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the README of
+ * the repository (the guide, which links the two docs), the filled tool the section that builds Serv from source.
  */
 
 function GlobeIcon() {

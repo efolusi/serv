@@ -4,8 +4,8 @@ The website of serv: the landing page of the open-source command line and node (
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `serv` (`wrangler.jsonc`) on `serv.efolusi.com`.
 
 The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. There is no
-release of Serv yet: the page is checked against one commit (`CHECKED_COMMIT`), names the version that commit prints
-(`CHECKED_VERSION`) and says how to build Serv from source. Every command, flag, number and line of sample output on the page is read from the source and the docs of
+release of Serv yet: the page is checked against one commit (`CHECKED_COMMIT`), names no version (none has a tag)
+and says how to build Serv from source, in one sequence. Every command, flag, number and line of sample output on the page is read from the source and the docs of
 that commit by `test/cli-source.test.ts`. Every sentence of the page, in both languages, is listed in `test/page-facts.ts`
 beside the phrase of the source that carries its fact; `test/page-facts.test.ts` fails when a sentence of the page is not
 in the list, when a listed sentence is not on the page, or (with a checkout) when the source does not say the phrase.
@@ -58,8 +58,8 @@ SITE_URL=http://127.0.0.1:3000 pnpm test:browser
 
 Set `CHROME_PATH` when Chrome is not at its usual place. CI runs it after the build.
 
-After the browser tests, CI takes pictures of the header, the hero, the cards, How it works and the phone menu
-(English, light and dark, 1440 and 390 px) with `test/browser/pictures.e2e.ts` and keeps them with the run as the
+After the browser tests, CI takes pictures of each section of the page and the phone menu
+(English and Indonesian, light and dark, 1440 and 390 px) with `test/browser/pictures.e2e.ts` and keeps them with the run as the
 artifact `pictures`. By hand, with the site running:
 
 ```bash

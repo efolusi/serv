@@ -1,6 +1,7 @@
 import {
   BUILD_COMMANDS,
   COPY,
+  DEPLOY_STEPS,
   ENTRY_BOXES,
   PRIVATE_BOXES,
   RUN_COMMANDS,
@@ -33,11 +34,12 @@ export const BOX_STEPS: readonly Step[] = [
   ...PRIVATE_BOXES.flatMap(stepsOf),
   ...BUILD_COMMANDS.map((command) => ({ command })),
   ...RUN_COMMANDS.map((command) => ({ command })),
+  ...DEPLOY_STEPS,
 ]
 
-/** The part of a typed line that is a serv command: `serv up`, `./serv version`, `../../serv up`; else nothing. */
+/** A typed line that is a serv command (`serv up`, `serv version`); else nothing. The page calls serv one way only, on the PATH. */
 export function servCommand(line: string): string | undefined {
-  return /^(?:\.\/|\.\.\/\.\.\/)?serv( .*)?$/.exec(line)?.[0].replace(/^(?:\.\/|\.\.\/\.\.\/)/, "")
+  return /^serv( .*)?$/.exec(line)?.[0]
 }
 
 /** Every `serv ...` command the page shows, in a box or in a sentence of one language, as typed. */
@@ -45,7 +47,7 @@ export function servCommandsIn(lang: Lang): string[] {
   const boxed = BOX_STEPS.map((step) => servCommand(step.command)).filter((line): line is string => Boolean(line))
   const inline = leaves(COPY[lang])
     .map(([, value]) => value)
-    .flatMap((value) => [...value.matchAll(/`((?:\.\/|\.\.\/\.\.\/)?serv [^`]+)`/g)].map((match) => servCommand(match[1])))
+    .flatMap((value) => [...value.matchAll(/`(serv [^`]+)`/g)].map((match) => servCommand(match[1])))
     .filter((line): line is string => Boolean(line))
   return [...boxed, ...inline]
 }

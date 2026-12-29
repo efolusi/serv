@@ -66,7 +66,7 @@ describe("GET /llms.txt", () => {
     const soon = text.split("## Coming soon\n")[1].split("\n\n")[0].split("\n")
     expect(soon).toEqual(en.limits.items.filter((item) => item.soon).map((item) => `- ${item.title}`))
     expect(soon).toContain("- A tagged release and an installer")
-    expect(soon).toHaveLength(10)
+    expect(soon).toHaveLength(11)
   })
 
   it("says nothing in prose that the page does not say, apart from who made it", async () => {
@@ -122,7 +122,7 @@ describe("GET /llms-full.txt", () => {
       if (item.soon) expect(text).toContain(`### ${item.title} (Coming soon)`)
       else expect(text).toContain(`### ${item.title}\n`)
     }
-    expect(text.match(/\(Coming soon\)$/gm)).toHaveLength(10)
+    expect(text.match(/\(Coming soon\)$/gm)).toHaveLength(11)
     expect(text).toContain("Releases: Coming soon")
   })
 })

@@ -6,8 +6,8 @@ import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
-import { COMMERCIAL_LICENSE_URL, DOCS_URL, REPO_URL } from "../lib/addresses"
-import { COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, type Lang } from "../lib/landing/copy"
+import { COMMERCIAL_LICENSE_URL, DOCS_URL, FOUNDRY_URL, REPO_URL } from "../lib/addresses"
+import { CHAIN_LINES, COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, rightsLine, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
 const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
@@ -55,7 +55,7 @@ describe("the landing page", () => {
     const chips = [...markup.matchAll(/<span data-size="page" data-slot="badge" class="ef-badge ef-badge--soon-quiet sv-soon">[\s\S]*?<\/span><h3>([^<]*)<\/h3>/g)].map((m) => decode(m[1]))
     expect(chips).toEqual(COPY[lang].limits.items.filter((item) => item.soon).map((item) => item.title))
     expect(markup.split("ef-badge--soon-quiet sv-soon").length - 1).toBe(chips.length)
-    // The release mark of the Download section is the one other Coming soon badge.
+    // The release mark of the build section is the one other Coming soon badge.
     expect(markup.split(`</svg>${COPY[lang].limits.soon}</span>`).length - 1).toBe(chips.length + 1)
   })
 
@@ -112,6 +112,8 @@ describe("the landing page", () => {
       c.private.readersLabel,
       c.get.label,
       c.get.nextLabel,
+      c.get.chain.fileLabel,
+      c.get.deploy.label,
     ])
     const labels = attrs(markup, "aria-label").map(decode)
     expect(labels.length).toBeGreaterThan(14)
@@ -130,7 +132,8 @@ describe("the landing page", () => {
 
   it.each(LANGS)("reaches the hero's buttons before its picture, in reading order (%s)", (lang) => {
     // The markup is the order of Tab and of a screen reader: title, lead, buttons, proof, then the thread with its
-    // own control (the toggle of the serv up output). A phone still shows the thread above the buttons (CSS order).
+    // own control (the toggle of the serv up output). A phone shows the title, the lead, then the thread above the
+    // buttons (CSS order; test/browser/details.e2e.ts measures it).
     const markup = html(lang)
     const at = (name: string) => markup.indexOf(`class="ef-hero__${name}`)
     const order = ["title", "sub", "actions", "proof", "visual"].map(at)
@@ -184,8 +187,8 @@ describe("the landing page", () => {
   it.each(LANGS)("shows what each command printed, line by line (%s)", (lang) => {
     const markup = html(lang)
     const outputs = BOX_STEPS.reduce((total, step) => total + (step.output?.length ?? 0), 0)
-    // The yaml of the guestbook has seven lines and the readers' example three: ten file lines.
-    expect((markup.match(/<span class="sv-out[ "]/g) ?? []).length).toBe(outputs + 7 + 3)
+    // The yaml of the guestbook has seven lines, the readers' example three and the chain block of the build section three.
+    expect((markup.match(/<span class="sv-out[ "]/g) ?? []).length).toBe(outputs + 7 + 3 + CHAIN_LINES.length)
   })
 
   it.each(LANGS)("leaves no raw backtick on the page (%s)", (lang) => {
@@ -210,11 +213,35 @@ describe("the landing page", () => {
     expect((markup.match(/<p class="sv-cap">/g) ?? []).length).toBe(keeps)
   })
 
-  it.each(LANGS)("ends with the licence line of every product site: the company, the free command line and its holder, the marks (%s)", (lang) => {
-    const c = COPY[lang]
-    expect(html(lang)).toContain(`${new Date().getFullYear()} PT Efolusi Dunia Teknologi. ${c.footer.cli} Sugeng Agung Suganda. ${c.footer.marks}`)
-    expect([COPY.en.footer.cli, COPY.en.footer.marks]).toEqual(["Serv is free software under AGPL-3.0, ©", "Product names and logos are trademarks of their owners."])
-    expect([COPY.id.footer.cli, COPY.id.footer.marks]).toEqual(["Serv adalah perangkat lunak bebas di bawah AGPL-3.0, ©", "Nama dan logo produk adalah merek dagang pemiliknya."])
+  it.each(LANGS)("ends with the person-and-company line in the form of the Cops site (efolusi/cops v0.4.11) (%s)", (lang) => {
+    const year = new Date().getFullYear()
+    expect(html(lang)).toContain(`<p>${rightsLine(lang, year)}</p>`)
+    // Cops v0.4.11, lib/site/i18n.ts footer.rights, with Serv in the place of Cops.
+    expect(rightsLine("en", year)).toBe(
+      `© ${year} PT Efolusi Dunia Teknologi. The Serv command line © Sugeng Agung Suganda, free software under AGPL-3.0. Logos of other products belong to their owners.`,
+    )
+    expect(rightsLine("id", year)).toBe(
+      `© ${year} PT Efolusi Dunia Teknologi. Command line Serv © Sugeng Agung Suganda, perangkat lunak bebas di bawah AGPL-3.0. Logo produk lain milik pemiliknya.`,
+    )
+    // The tagline names no maker: the line under it says who holds what.
+    expect(COPY[lang].footer.tag).not.toMatch(/Efolusi/)
+  })
+
+  it.each(LANGS)("explains the hero's picture in a caption under the thread, inside the hero's visual (%s)", (lang) => {
+    const visual = /<div class="ef-hero__visual">([\s\S]*?)<\/figure><\/div>/.exec(html(lang))?.[1] ?? ""
+    expect(visual).toMatch(/^<figure class="sv-hero-figure">/)
+    expect(decode(visual.replace(/<[^>]*>/g, ""))).toContain(COPY[lang].hero.thread.caption.replace(/`/g, ""))
+    expect(visual).toMatch(/<figcaption class="sv-hero-cap">[\s\S]*<\/figcaption>$/)
+  })
+
+  it.each(LANGS)("sets up a local chain as numbered steps in their order, the first with the Foundry link, then the chain block (%s)", (lang) => {
+    const get = /<section id="get"[^>]*>([\s\S]*?)<\/section>/.exec(html(lang))?.[1] ?? ""
+    const list = /<ol class="sv-steps">([\s\S]*?)<\/ol>/.exec(get)?.[1] ?? ""
+    const items = list.match(/<li>[\s\S]*?<\/li>/g) ?? []
+    expect(items).toHaveLength(COPY[lang].get.chain.steps.length)
+    expect(items[0]).toContain(`<a href="${FOUNDRY_URL}">${COPY[lang].get.chain.foundry}</a>`)
+    expect(get.indexOf('<ol class="sv-steps">')).toBeLessThan(get.indexOf(`aria-label="${COPY[lang].get.chain.fileLabel}"`))
+    expect(get).toContain(`aria-label="${COPY[lang].get.deploy.label}"`)
   })
 
   it.each(LANGS)("links the commercial licence of the source from Pricing (%s)", (lang) => {

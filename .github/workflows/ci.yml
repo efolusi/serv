@@ -51,7 +51,7 @@ jobs:
           pnpm test:browser
         env:
           SITE_URL: http://127.0.0.1:3000
-      # Pictures of the header, the hero, the cards, How it works and the phone menu (English, light and dark, 1440 and
+      # Pictures of each section of the page and the phone menu (English and Indonesian, light and dark, 1440 and
       # 390 px), made by test/browser/pictures.e2e.ts with the same Chrome, and kept with the run for review.
       - name: Take the pictures of the page
         run: |

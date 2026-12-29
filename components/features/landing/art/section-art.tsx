@@ -192,7 +192,7 @@ export function PricingArt() {
 }
 
 /**
- * Download: the source (the accent box with its lines) linked to your computer, on which the built program drops
+ * Build from source: the source (the accent box with its lines) linked to your computer, on which the built program drops
  * once the picture comes into view; a release, dashed and with no link, is not built yet.
  */
 const DL_REPO: BoxSpec = { gx: [0, 2.5], gy: [0, 2.5], z: [0, 1.8] }
@@ -200,7 +200,7 @@ const DL_COMPUTER: BoxSpec = { gx: [6.5, 8.5], gy: [0.25, 2.25], z: [0, 2.2] }
 const DL_PROGRAM: BoxSpec = { gx: [6.9, 8.1], gy: [0.65, 1.85], z: [2.2, 2.7] }
 const DL_RELEASE: BoxSpec = { gx: [0.25, 2.25], gy: [6.5, 8.5], z: [0, 1.8] }
 
-export function DownloadArt() {
+export function BuildArt() {
   return (
     <Picture fit={[DL_REPO, DL_COMPUTER, DL_PROGRAM, DL_RELEASE]}>
       <Foot id="repo" box={DL_REPO} />

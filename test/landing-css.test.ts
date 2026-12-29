@@ -44,6 +44,20 @@ describe("the call-to-action buttons on a phone", () => {
   })
 })
 
+describe("the hero on a phone", () => {
+  it("puts the lead, the sentence that says what Serv is, under the title and before the thread", () => {
+    // Meridian's Hero orders a phone title, visual, buttons, lead; the page moves the lead up (test/browser/details.e2e.ts
+    // measures the order). Its selector outranks Meridian's own (.ef-hero[data-visual] .ef-hero__sub, order 3).
+    const phone = mediaBlock(css, "(max-width: 640px)")
+    expect(rule(phone, ".sv-hero-band .ef-hero[data-visual] .ef-hero__sub")).toMatch(/^\s*order:\s*0;\s*$/)
+  })
+
+  it("captions the thread in the muted ink of the band, with no margin of a figure around it", () => {
+    expect(rule(css, ".sv-hero-figure")).toMatch(/margin:\s*0/)
+    expect(rule(css, ".sv-hero-cap")).toMatch(/color:\s*var\(--tone-band-strong-muted\)/)
+  })
+})
+
 describe("the command lines", () => {
   it("keep every line whole: a command and its output never wrap, and a wide box scrolls inside itself", () => {
     const code = rule(css, ".sv-code")

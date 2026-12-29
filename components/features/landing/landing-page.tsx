@@ -16,24 +16,26 @@ import { Stage } from "@efolusi/meridian/marketing/Stage.js"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { HowArt } from "@/components/features/landing/art/how-art"
 import { PrivateArt } from "@/components/features/landing/art/private-art"
-import { BandArt, DownloadArt, FooterArt, LimitsArt, PricingArt, RunsArt } from "@/components/features/landing/art/section-art"
+import { BandArt, BuildArt, FooterArt, LimitsArt, PricingArt, RunsArt } from "@/components/features/landing/art/section-art"
 import { HeroThread } from "@/components/features/landing/hero-thread"
 import { SiteHeader } from "@/components/features/landing/site-header"
 import { FileBlock, Inline, Session } from "@/components/features/landing/words"
-import { CLI_HOLDER, LEGAL_ENTITY } from "@/lib/legal"
 import {
   BUILD_COMMANDS,
+  CHAIN_LINES,
   COPY,
+  DEPLOY_STEPS,
   ENTRY_BOXES,
   HERO_UP,
   PATHS,
   PRIVATE_BOXES,
   RUN_COMMANDS,
+  rightsLine,
   type BoxSpec,
   type Copy,
   type Lang,
 } from "@/lib/landing/copy"
-import { COMMERCIAL_LICENSE_URL, REPO_URL, SKILL_URL } from "@/lib/addresses"
+import { COMMERCIAL_LICENSE_URL, FOUNDRY_URL, REPO_URL, SKILL_URL } from "@/lib/addresses"
 
 import "./landing.css"
 
@@ -48,7 +50,8 @@ import "./landing.css"
  *
  * POSITIONING: Serv runs an app, its database and its files from an ordered log on an EVM chain,
  * replayed by any node, instead of from a server that someone keeps alive. There is no release, so
- * the page says how to build it. All text is in lib/landing/copy.ts; the copy
+ * the page says how to build it, in one sequence: build and install, run the guestbook, use a local chain
+ * step by step, give a running node new code. All text is in lib/landing/copy.ts; the copy
  * rule is stated there. The page has no sign-in, no price, no token and no app link, because none
  * exists.
  *
@@ -328,7 +331,9 @@ export function LandingPage({ lang }: { lang: Lang }) {
                 {c.pricing.licence} <a href={COMMERCIAL_LICENSE_URL}>{c.pricing.licenceLink}</a>
               </li>
               {c.pricing.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>
+                  <Inline text={item} />
+                </li>
               ))}
             </ul>
           </div>
@@ -340,7 +345,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <div className="sv-head">
                 <h2>{c.get.title}</h2>
                 <p className="sv-lede">{c.get.lede}</p>
-                {/* Where the header's Download lands: building from source is how Serv is had now; a release is Coming soon. */}
+                {/* Where the header's filled tool lands: building from source is how Serv is had now; a release is Coming soon. */}
                 <p className="sv-release">
                   {c.get.releases}
                   <Badge variant="soon-quiet" size="page">
@@ -349,20 +354,41 @@ export function LandingPage({ lang }: { lang: Lang }) {
                   </Badge>
                 </p>
               </div>
-              <Stage className="sv-stage" art={<DownloadArt />} />
+              <Stage className="sv-stage" art={<BuildArt />} />
             </div>
             <div className="sv-get">
               <div className="sv-get__boxes">
                 <Session steps={BUILD_COMMANDS.map((command) => ({ command }))} label={c.get.label} />
                 <p className="sv-next">{c.get.next}</p>
                 <Session steps={RUN_COMMANDS.map((command) => ({ command }))} label={c.get.nextLabel} />
+                {/* The setup of a local chain, as steps in their order, then the block of serv.yaml that step 2 adds. */}
+                <h3 className="sv-get__title">{c.get.chain.title}</h3>
+                <ol className="sv-steps">
+                  {c.get.chain.steps.map((text, at) => (
+                    <li key={text}>
+                      <Inline text={text} />
+                      {at === 0 ? (
+                        <>
+                          {" "}
+                          <a href={FOUNDRY_URL}>{c.get.chain.foundry}</a>
+                        </>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+                <FileBlock lines={CHAIN_LINES} label={c.get.chain.fileLabel} />
+                <h3 className="sv-get__title">{c.get.deploy.title}</h3>
+                <p className="sv-next">
+                  <Inline text={c.get.deploy.body} />
+                </p>
+                <Session steps={DEPLOY_STEPS} label={c.get.deploy.label} />
               </div>
               <div className="sv-get__notes">
                 <p className="sv-note">
                   <Inline text={c.get.note} />
                 </p>
                 <p className="sv-note">
-                  <Inline text={c.get.deploy} />
+                  <Inline text={c.get.systems} />
                 </p>
                 <p className="sv-note">
                   <Inline text={c.get.licence} />
@@ -423,9 +449,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
             ))}
           </div>
           <div className="sv-footer__bottom">
-            <p>
-              &copy; {new Date().getFullYear()} {LEGAL_ENTITY}. {c.footer.cli} {CLI_HOLDER}. {c.footer.marks}
-            </p>
+            <p>{rightsLine(lang, new Date().getFullYear())}</p>
             <p>{c.footer.madeIn}</p>
           </div>
         </div>
