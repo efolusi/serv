@@ -215,6 +215,11 @@ describe("the header", () => {
   it("shows a tooltip on hover where there is hover, and on keyboard focus", () => {
     expect(mediaBlock(css, "(hover: hover)")).toMatch(/\.sv-tool:hover \.sv-tip \{ opacity: 1; \}/)
     expect(rule(css, ".sv-tool:focus-visible .sv-tip")).toMatch(/opacity:\s*1/)
+    // The Docs link says where it leads the same way in the bar, and as plain words after it in the phone menu.
+    expect(mediaBlock(css, "(hover: hover)")).toMatch(/\.sv-nav a:hover \.sv-tip \{ opacity: 1; \}/)
+    expect(rule(css, ".sv-nav a:focus-visible .sv-tip")).toMatch(/opacity:\s*1/)
+    const phone = mediaBlock(css, "(max-width: 859.98px)")
+    expect(rule(phone, ".sv-menu__nav .sv-tip")).toMatch(/position:\s*static;[\s\S]*opacity:\s*1;/)
   })
 
   it("below the fold is one bar of the logo and the menu button; the menu holds the rest", () => {

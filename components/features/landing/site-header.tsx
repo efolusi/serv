@@ -1,4 +1,5 @@
 import { Icon } from "@efolusi/meridian/icons/Icon.js"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
 import { githubGlyph } from "@efolusi/meridian/icons/github.js"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { LandingThemeToggle } from "@/components/features/landing/landing-theme-toggle"
@@ -34,12 +35,12 @@ function GitHubIcon() {
   return <Icon name={githubGlyph} size={20} />
 }
 
-function DownloadIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-    </svg>
-  )
+/**
+ * The glyph of the filled tool: Meridian's code glyph. The header standard draws a download arrow there; Serv has no
+ * download until a release exists, and its tool builds from source, so the arrow would promise what the label denies.
+ */
+function BuildIcon() {
+  return <Icon name={codeGlyph} size={20} />
 }
 
 /** The three links. On the landing page itself (no `base`), Product is the page shown: aria-current. */
@@ -52,6 +53,9 @@ function NavLinks({ c, base }: { c: Copy; base: string }) {
       <a href={`${base}#pricing`}>{c.header.nav.pricing}</a>
       <a href={DOCS_URL} aria-label={c.header.docsName}>
         {c.header.nav.docs}
+        <span className="sv-tip" aria-hidden="true">
+          {c.header.docsTip}
+        </span>
       </a>
     </>
   )
@@ -83,7 +87,7 @@ function Tools({ c }: { c: Copy }) {
 function Download({ c, base }: { c: Copy; base: string }) {
   return (
     <a href={`${base}#get`} className="sv-tool sv-tool--download">
-      <DownloadIcon />
+      <BuildIcon />
       {c.header.download}
     </a>
   )

@@ -211,6 +211,8 @@ export type Copy = {
     github: string
     /** The name of the Docs link: its word, and what it opens (the README on GitHub, which links the two docs). */
     docsName: string
+    /** What the Docs link opens, shown as its tooltip in the bar and after its word in the phone menu. */
+    docsTip: string
     /**
      * The label of the filled tool at the end of the header, the Download place of the header standard. It says
      * what it does: there is no release to download, so it leads to building Serv from source (`#get`).
@@ -342,6 +344,7 @@ const en: Copy = {
     themeToDark: "Switch to dark theme",
     github: "GitHub",
     docsName: "Docs, the README on GitHub",
+    docsTip: "The README on GitHub",
     download: "Build from source",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -540,7 +543,7 @@ const en: Copy = {
     next: "Then run the guestbook:",
     nextLabel: "Commands: run the guestbook example",
     note: "Its page opens at `http://127.0.0.1:7378`.",
-    systems: "CI builds and tests Serv on Linux, on amd64 and arm64. A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor.",
+    systems: "CI builds and tests Serv on Linux, on amd64 and arm64. A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor. Other systems are not tested in CI.",
     chain: {
       title: "On a local chain",
       steps: [
@@ -639,6 +642,7 @@ const id: Copy = {
     themeToDark: "Ganti ke tema gelap",
     github: "GitHub",
     docsName: "Dokumentasi, README di GitHub (bahasa Inggris)",
+    docsTip: "README di GitHub (bahasa Inggris)",
     download: "Bangun dari kode sumber",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
@@ -837,7 +841,7 @@ const id: Copy = {
     next: "Lalu jalankan guestbook:",
     nextLabel: "Perintah: jalankan contoh guestbook",
     note: "Halamannya terbuka di `http://127.0.0.1:7378`.",
-    systems: "CI membangun dan menguji Serv di Linux, pada amd64 dan arm64. Node yang menjalankan aplikasi WebAssembly memerlukan amd64 dengan SSE4.1, atau arm64; program Linux berjalan di prosesor apa pun.",
+    systems: "CI membangun dan menguji Serv di Linux, pada amd64 dan arm64. Node yang menjalankan aplikasi WebAssembly memerlukan amd64 dengan SSE4.1, atau arm64; program Linux berjalan di prosesor apa pun. Sistem lain tidak diuji di CI.",
     chain: {
       title: "Di blockchain lokal",
       steps: [

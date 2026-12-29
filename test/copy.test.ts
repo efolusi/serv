@@ -314,9 +314,10 @@ describe("no sentence promises more than serv does", () => {
 
   it("says which systems Serv is built and tested on, as the README and the design say", () => {
     expect(COPY.en.get.systems).toBe(
-      "CI builds and tests Serv on Linux, on amd64 and arm64. A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor.",
+      "CI builds and tests Serv on Linux, on amd64 and arm64. A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor. Other systems are not tested in CI.",
     )
-    // The README names no other system: the page claims none.
+    expect(COPY.id.get.systems.endsWith("Sistem lain tidak diuji di CI.")).toBe(true)
+    // The README names no other system: the page claims none, and says so.
     for (const lang of LANGS) for (const [path, value] of leaves(COPY[lang])) expect(value, `${lang} ${path}`).not.toMatch(/macOS|Windows/)
   })
 
@@ -345,6 +346,8 @@ describe("no sentence promises more than serv does", () => {
     // The Docs link says what it opens: the README on GitHub, which holds the guide and links the two docs.
     expect(COPY.en.header.docsName).toBe("Docs, the README on GitHub")
     expect(COPY.id.header.docsName).toBe("Dokumentasi, README di GitHub (bahasa Inggris)")
+    // The same, as the text a sighted reader sees: the tooltip in the bar, the words after Docs in the phone menu.
+    expect([COPY.en.header.docsTip, COPY.id.header.docsTip]).toEqual(["The README on GitHub", "README di GitHub (bahasa Inggris)"])
     // The name of a link holds its visible word (WCAG 2.5.3, label in name).
     for (const lang of LANGS) expect(COPY[lang].header.docsName.startsWith(COPY[lang].header.nav.docs)).toBe(true)
     expect(COPY.en.header.homeLabel).toBe("Serv home")
@@ -477,13 +480,14 @@ describe("links to files in English", () => {
     const id = COPY.id
     const marked = [
       id.header.docsName,
+      id.header.docsTip,
       id.runs.entries[2].more?.label ?? "",
       id.pricing.licenceLink,
       id.get.agentLink,
       id.get.chain.foundry,
       ...id.footer.project.links.filter((link) => [ISSUES_URL, COMPATIBILITY_URL, DESIGN_URL, SKILL_URL, LICENSE_URL].includes(link.href)).map((link) => link.label),
     ]
-    expect(marked).toHaveLength(10)
+    expect(marked).toHaveLength(11)
     for (const label of marked) expect(label, label).toContain(ENGLISH)
     for (const [path, value] of leaves(COPY.en)) expect(value, path).not.toMatch(/\(English\)|bahasa Inggris/)
   })

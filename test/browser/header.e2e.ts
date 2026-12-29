@@ -98,7 +98,7 @@ describe("the header at 1440 px", () => {
           expect(await tab.ev<number>("Math.round(document.querySelector('.sv-header').getBoundingClientRect().height)"), at).toBe(76)
 
           // 1. The nav, and that each target is there.
-          const nav = await tab.ev<{ text: string; name: string | null; href: string; target: boolean }[]>(`[...document.querySelectorAll('.sv-nav a')].map((a) => ({ text: a.textContent.trim(), name: a.getAttribute('aria-label'), href: a.getAttribute('href'), target: a.getAttribute('href').startsWith('#') ? Boolean(document.getElementById(a.getAttribute('href').slice(1))) : true }))`)
+          const nav = await tab.ev<{ text: string; name: string | null; href: string; target: boolean }[]>(`[...document.querySelectorAll('.sv-nav a')].map((a) => ({ text: [...a.childNodes].filter((n) => !(n.classList && n.classList.contains('sv-tip'))).map((n) => n.textContent).join('').trim(), name: a.getAttribute('aria-label'), href: a.getAttribute('href'), target: a.getAttribute('href').startsWith('#') ? Boolean(document.getElementById(a.getAttribute('href').slice(1))) : true }))`)
           expect(nav.map((link) => link.text), at).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
           expect(nav.map((link) => link.href), at).toEqual([`${base}#top`, `${base}#pricing`, DOCS_URL])
           for (const link of nav) expect(link.target, `${at}: ${link.href}`).toBe(true)
@@ -136,7 +136,9 @@ describe("the header at 1440 px", () => {
           const device = await tab.ev<{ hover: boolean; pointer: boolean }>("({ hover: matchMedia('(hover: hover)').matches, pointer: matchMedia('(pointer: fine)').matches })")
           console.info(`${at}: (hover: hover) ${device.hover}, (pointer: fine) ${device.pointer}`)
           expect(device, `${at}: the browser reports no pointer that hovers`).toEqual({ hover: true, pointer: true })
-          for (const selector of [".sv-tools .sv-tool--lang", ".sv-tools .sv-tool--theme", ".sv-tools .sv-tool--github"]) {
+          // Docs carries a tooltip too: where it leads, and on /id that it is in English.
+          expect(await tab.ev<string>(`document.querySelector('.sv-nav a[href="${DOCS_URL}"] .sv-tip').textContent`), at).toBe(c.header.docsTip)
+          for (const selector of [".sv-tools .sv-tool--lang", ".sv-tools .sv-tool--theme", ".sv-tools .sv-tool--github", `.sv-nav a[href="${DOCS_URL}"]`]) {
             const opacity = `getComputedStyle(document.querySelector('${selector} .sv-tip')).opacity`
             expect(await tab.ev<string>(opacity), `${at}: ${selector} at rest`).toBe("0")
             await tab.ev(`document.querySelector('${selector}').focus()`)
@@ -399,7 +401,10 @@ describe("the header at 390 px", () => {
             expect([row.size, row.weight, row.ground, row.icons, row.top, row.bottom], `${at}: row ${index + 1}`).toEqual(["17px", weight, "rgba(0, 0, 0, 0)", 0, "0px", "1px"])
           }
           expect(rows.map((row) => row.current), at).toEqual(base === "" ? ["page", null, null] : [null, null, null])
-          expect(menu.items.slice(0, 4).map((item) => item.text), at).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs, c.header.download])
+          expect(menu.items.slice(0, 4).map((item) => item.text), at).toEqual([c.header.nav.product, c.header.nav.pricing, `${c.header.nav.docs}${c.header.docsTip}`, c.header.download])
+          // In the menu the words after Docs are seen at rest, beside it on its row: nothing hovers on a phone.
+          const docsTip = await tab.ev<{ opacity: string; position: string; visible: boolean }>(`(() => { const t = document.querySelector('.sv-menu__nav a[href="${DOCS_URL}"] .sv-tip'); const s = getComputedStyle(t); const r = t.getBoundingClientRect(); return { opacity: s.opacity, position: s.position, visible: r.width > 0 && r.height > 0 } })()`)
+          expect(docsTip, `${at}: the words after Docs in the menu`).toEqual({ opacity: "1", position: "static", visible: true })
           for (const item of menu.items) expect(item.box.height, `${at}: ${item.kind} ${item.text}`).toBeGreaterThanOrEqual(43)
           for (const item of menu.items.slice(4)) expect(item.box.width, `${at}: ${item.kind}`).toBeGreaterThanOrEqual(43)
           // The links are rows one under the other, and Download takes the whole width of the menu.

@@ -818,11 +818,14 @@ export const FACTS: readonly Fact[] = [
         "A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor.",
         "Node yang menjalankan aplikasi WebAssembly memerlukan amd64 dengan SSE4.1, atau arm64; program Linux berjalan di prosesor apa pun.",
       ],
+      ["Other systems are not tested in CI.", "Sistem lain tidak diuji di CI."],
     ],
     src: [
       ["README.md", "CI builds and tests it on Linux (amd64 and arm64)."],
       ["docs/design.md", "A node that runs WebAssembly apps is amd64 with SSE4.1, or arm64."],
       ["docs/design.md", "Linux programs run on any processor."],
+      // The CI of serv runs on these two only.
+      [".github/workflows/ci.yml", "os: [ubuntu-24.04, ubuntu-24.04-arm]"],
     ],
   },
   {

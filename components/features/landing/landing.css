@@ -134,6 +134,7 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
 /* The header standard: the nav beside the logo, links 4 px apart with 10 x 14 px padding. */
 .sv-nav { display: flex; align-items: center; gap: 4px; }
 .sv-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 10px 14px;
@@ -147,6 +148,9 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
 .sv-nav a:hover { background: var(--surface-sunken); color: var(--text-primary); }
 /* The current page: a light rounded ground only, the link's own corner; no underline, no bar. */
 .sv-nav a[aria-current="page"] { background: var(--surface-sunken); color: var(--text-primary); }
+/* Docs says where it leads, as the tools do: a tooltip on hover and on keyboard focus in the bar ("README on GitHub",
+   and on the Indonesian page that it is in English; .sv-tip below, so the link is the tooltip's box). A visible suffix
+   in the bar would push the fold of the header. */
 
 /* The tools: language, theme, GitHub, Download, 8 px apart, each 44 px high. Theme and GitHub are
    44 x 44 boxes; the language box is at least 44 wide. The edge is Meridian's --border-control (3:1
@@ -206,8 +210,10 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
 }
 @media (hover: hover) {
   .sv-tool:hover .sv-tip { opacity: 1; }
+  .sv-nav a:hover .sv-tip { opacity: 1; }
 }
 .sv-tool:focus-visible .sv-tip { opacity: 1; }
+.sv-nav a:focus-visible .sv-tip { opacity: 1; }
 /* The theme switch: its icon and its name are the pair that fits the theme on <html>, which the script in <head>
    sets before the first paint (lib/theme.ts); with no script, the device's theme decides. So the switch is right
    from the first frame, before React runs (components/features/landing/landing-theme-toggle.tsx). */
@@ -460,6 +466,8 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 .sv-get > * { min-width: 0; }
 .sv-get__boxes { display: grid; gap: 12px; }
 .sv-get__notes .sv-note:first-child { margin-top: 0; }
+/* The note under the guestbook's box: the grid's gap is its space. */
+.sv-get__boxes .sv-note--after { margin-top: 0; }
 .sv-next { margin-top: 12px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
 /* The two parts after the guestbook, in the same column: a local chain as numbered steps, and new code for a running
    node. A step list is a sequence, so its numbers stay. */
@@ -572,6 +580,20 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
     line-height: 24px;
   }
   .sv-menu__nav a[aria-current="page"] { font-weight: 600; }
+  /* In a menu row, where nothing hovers, the Docs tooltip stands after the word as plain, quieter text. */
+  .sv-menu__nav .sv-tip {
+    position: static;
+    margin-left: 8px;
+    padding: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 24px;
+    white-space: normal;
+    opacity: 1;
+    transform: none;
+  }
   .sv-menu__nav a, .sv-menu__nav a:hover { color: var(--text-primary); }
   .sv-menu__panel .sv-tool--download { width: 100%; }
   .sv-menu__tools { display: flex; gap: 8px; }

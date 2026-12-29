@@ -361,6 +361,10 @@ export function LandingPage({ lang }: { lang: Lang }) {
                 <Session steps={BUILD_COMMANDS.map((command) => ({ command }))} label={c.get.label} />
                 <p className="sv-next">{c.get.next}</p>
                 <Session steps={RUN_COMMANDS.map((command) => ({ command }))} label={c.get.nextLabel} />
+                {/* Where the guestbook answers, right under the command that starts it. */}
+                <p className="sv-note sv-note--after">
+                  <Inline text={c.get.note} />
+                </p>
                 {/* The setup of a local chain, as steps in their order, then the block of serv.yaml that step 2 adds. */}
                 <h3 className="sv-get__title">{c.get.chain.title}</h3>
                 <ol className="sv-steps">
@@ -384,9 +388,6 @@ export function LandingPage({ lang }: { lang: Lang }) {
                 <Session steps={DEPLOY_STEPS} label={c.get.deploy.label} />
               </div>
               <div className="sv-get__notes">
-                <p className="sv-note">
-                  <Inline text={c.get.note} />
-                </p>
                 <p className="sv-note">
                   <Inline text={c.get.systems} />
                 </p>

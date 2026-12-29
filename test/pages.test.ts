@@ -75,7 +75,11 @@ describe("the landing page", () => {
     const c = COPY[lang]
     const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(markup)?.[1] ?? ""
     expect(attrs(nav, "href")).toEqual(["#top", "#pricing", DOCS_URL])
-    expect([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
+    const words = nav.replace(/<span class="sv-tip"[^>]*>[^<]*<\/span>/g, "")
+    expect([...words.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
+    // Docs shows where it leads as text, not only in its name: in the page's language, with the English mark on /id.
+    expect(nav).toContain(`${c.header.nav.docs}<span class="sv-tip" aria-hidden="true">${c.header.docsTip}</span></a>`)
+    if (lang === "id") expect(c.header.docsTip).toContain("(bahasa Inggris)")
     // No Download link in the nav, and Compare is not there until Serv has a page for it.
     expect(nav).not.toMatch(/#get|Download|Unduh|Compare|Perbandingan/)
     const tools = /<div class="sv-tools">([\s\S]*?)<\/div><(?:button|div)/.exec(markup)?.[1] ?? ""
@@ -85,7 +89,9 @@ describe("the landing page", () => {
     expect(tools).toContain(`aria-label="${other.name} (${other.code})"`)
     expect(tools).toContain(`<span aria-hidden="true">${other.code}</span><span class="sv-tip" aria-hidden="true">${other.name}</span>`)
     expect(tools).toContain(`href="${REPO_URL}" class="sv-tool sv-tool--icon sv-tool--github" aria-label="GitHub"`)
-    expect(tools).toMatch(new RegExp(`<a href="#get" class="sv-tool sv-tool--download"><svg[\\s\\S]*?</svg>${c.header.download}</a>`))
+    // The filled tool draws Meridian's code glyph (no download arrow: there is nothing to download), then its label.
+    expect(tools).toMatch(new RegExp(`<a href="#get" class="sv-tool sv-tool--download"><span[^>]*data-slot="icon"[^>]*><svg[\\s\\S]*?</svg>\\s*</span>${c.header.download}</a>`))
+    expect(tools).not.toContain("M12 4v11M7 10l5 5 5-5M5 20h14")
     // The menu of a phone holds the same links, then Download, then the three tools.
     const panel = /<div id="[^"]*" class="sv-menu__panel" hidden="">([\s\S]*)<\/div><\/div><\/header>/.exec(markup)?.[1] ?? ""
     expect(attrs(panel, "href")).toEqual(["#top", "#pricing", DOCS_URL, "#get", other.lang === "id" ? "/id" : "/", REPO_URL])
@@ -232,6 +238,17 @@ describe("the landing page", () => {
     expect(visual).toMatch(/^<figure class="sv-hero-figure">/)
     expect(decode(visual.replace(/<[^>]*>/g, ""))).toContain(COPY[lang].hero.thread.caption.replace(/`/g, ""))
     expect(visual).toMatch(/<figcaption class="sv-hero-cap">[\s\S]*<\/figcaption>$/)
+  })
+
+  it.each(LANGS)("says where the guestbook answers right under the box that runs it, not in the column beside (%s)", (lang) => {
+    const get = /<section id="get"[^>]*>([\s\S]*?)<\/section>/.exec(html(lang))?.[1] ?? ""
+    const boxes = /<div class="sv-get__boxes">([\s\S]*?)<div class="sv-get__notes">/.exec(get)?.[1] ?? ""
+    const run = boxes.indexOf(`aria-label="${COPY[lang].get.nextLabel}"`)
+    const note = boxes.indexOf('<p class="sv-note sv-note--after">')
+    expect(run).toBeGreaterThan(0)
+    expect(note).toBeGreaterThan(run)
+    expect(note).toBeLessThan(boxes.indexOf('<h3 class="sv-get__title">'))
+    expect(get.split("127.0.0.1:7378").length - 1).toBe(1)
   })
 
   it.each(LANGS)("sets up a local chain as numbered steps in their order, the first with the Foundry link, then the chain block (%s)", (lang) => {
