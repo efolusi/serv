@@ -23,6 +23,8 @@ const HOSTS = new Set([
 // The address of the user's own computer, in a command or a sample: 127.0.0.1, or a name under .localhost
 // (`serv host` serves the app shop at shop.localhost), which always means this computer (RFC 6761). It is never a link.
 const isOwnComputer = (host: string) => host === "127.0.0.1" || host.endsWith(".localhost")
+// An address as it stands in text can carry the punctuation after it: serv prints `http://127.0.0.1:7378, app …`.
+const isOwnAddress = (url: string) => url.startsWith("http://") && isOwnComputer(new URL(url.replace(/[,.;:)\]']+$/, "")).hostname)
 // Hosts the product does not have, or never had, that lead a visitor nowhere: an app host and a sign-in
 // host (serv has no app and no account on this site), a wallet or token site, and an old domain.
 const NO_HOSTS = /app\.serv\.|my\.efolusi\.com|sso\.efolusi\.com|serv\.xyz|efolusi\.dev|uniswap|opensea|coinmarketcap|coingecko|etherscan/i
@@ -93,7 +95,12 @@ describe("addresses", () => {
     // copy.ts spells the clone address a person types and nothing else of the kind.
     expect(spelled).toEqual(["lib/landing/copy.ts"])
     const written = readFileSync("lib/landing/copy.ts", "utf8").match(/https?:\/\/[^\s"`')]+/g)
-    expect(written?.filter((url) => !(url.startsWith("http://") && isOwnComputer(new URL(url).hostname)))).toEqual(["https://github.com/sgnd/serv.git"])
+    expect(written?.filter((url) => !isOwnAddress(url))).toEqual(["https://github.com/sgnd/serv.git"])
+  })
+
+  it("reads an address of this computer with the punctuation after it, and no other host as one", () => {
+    for (const url of ["http://127.0.0.1:7378,", "http://shop.localhost:7378/.", "http://127.0.0.1);"]) expect(isOwnAddress(url), url).toBe(true)
+    for (const url of ["http://127.0.0.1.example.com,", "http://shop.localhost.example.com/", "https://github.com,"]) expect(isOwnAddress(url), url).toBe(false)
   })
 
   it("shows hi@efolusi.com as the one contact address", () => {
