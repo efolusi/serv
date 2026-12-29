@@ -5,7 +5,7 @@ import { PATHS } from "../../lib/landing/copy"
 import { Chrome, type Tab } from "./chrome"
 
 // Pictures of the parts a reviewer looks at, made in CI so a change can be seen without a browser on a laptop: the
-// header, the hero, the cards and How it works, and the open phone menu at 390 px; English, light and dark, at 1440
+// header, the hero, the cards, How it works, What runs today and Download, and the open phone menu at 390 px; English, light and dark, at 1440
 // and 390 px, at rest (reduced motion), at device scale factor 2. They are written to PICTURES_DIR, which CI keeps as an artifact of the run.
 // Without PICTURES_DIR this file does nothing, so `pnpm test:browser` stays a run of checks only.
 
@@ -17,6 +17,8 @@ const PARTS = [
   ["hero", ".sv-hero-band"],
   ["cards", ".sv-cards"],
   ["how", "#how"],
+  ["runs", "#runs"],
+  ["get", "#get"],
 ] as const
 
 /** The box of the elements on the page, in CSS px from the top of the document. */
