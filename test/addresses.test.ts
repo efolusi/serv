@@ -20,8 +20,9 @@ const HOSTS = new Set([
   "static.cloudflareinsights.com", // Cloudflare Web Analytics beacon, allowed by the CSP
   "cloudflareinsights.com", // where the beacon posts, allowed by the CSP
 ])
-// The address of the user's own computer, in a command or a sample. It is never a link.
-const OWN_COMPUTER = "127.0.0.1"
+// The address of the user's own computer, in a command or a sample: 127.0.0.1, or a name under .localhost
+// (`serv host` serves the app shop at shop.localhost), which always means this computer (RFC 6761). It is never a link.
+const isOwnComputer = (host: string) => host === "127.0.0.1" || host.endsWith(".localhost")
 // Hosts the product does not have, or never had, that lead a visitor nowhere: an app host and a sign-in
 // host (serv has no app and no account on this site), a wallet or token site, and an old domain.
 const NO_HOSTS = /app\.serv\.|my\.efolusi\.com|sso\.efolusi\.com|serv\.xyz|efolusi\.dev|uniswap|opensea|coinmarketcap|coingecko|etherscan/i
@@ -48,7 +49,7 @@ describe("addresses", () => {
   it("sends every address of the copy to a host that answers, or to this computer inside a command", () => {
     for (const lang of LANGS) {
       for (const [path, value] of leaves(COPY[lang])) {
-        for (const host of hostsIn(value)) expect(HOSTS.has(host) || host === OWN_COMPUTER, `${lang} ${path}: ${host}`).toBe(true)
+        for (const host of hostsIn(value)) expect(HOSTS.has(host) || isOwnComputer(host), `${lang} ${path}: ${host}`).toBe(true)
       }
     }
   })
@@ -63,7 +64,7 @@ describe("addresses", () => {
       expect(HOSTS.has(new URL(href).hostname), href).toBe(true)
     }
     // A link to this computer is a command, never an anchor.
-    expect(hrefs.some((href) => href.includes(OWN_COMPUTER))).toBe(false)
+    expect(hrefs.flatMap(hostsIn).filter(isOwnComputer)).toEqual([])
   })
 
   it("sends every address the source names to a host on the list", () => {
@@ -72,7 +73,7 @@ describe("addresses", () => {
         // The xmlns of an SVG, the schema of a config file, the vocabulary of the JSON-LD and the schema of the
         // agent skills index name a standard, not a link.
         .filter((host) => !["www.w3.org", "json.schemastore.org", "schema.org", "schemas.agentskills.io"].includes(host))
-        .filter((host) => !HOSTS.has(host) && host !== OWN_COMPUTER)
+        .filter((host) => !HOSTS.has(host) && !isOwnComputer(host))
         .map((host) => `${file}: ${host}`),
     )
     expect(unknown).toEqual([])
@@ -92,7 +93,7 @@ describe("addresses", () => {
     // copy.ts spells the clone address a person types and nothing else of the kind.
     expect(spelled).toEqual(["lib/landing/copy.ts"])
     const written = readFileSync("lib/landing/copy.ts", "utf8").match(/https?:\/\/[^\s"`')]+/g)
-    expect(written?.filter((url) => !url.startsWith("http://127.0.0.1"))).toEqual(["https://github.com/sgnd/serv.git"])
+    expect(written?.filter((url) => !(url.startsWith("http://") && isOwnComputer(new URL(url).hostname)))).toEqual(["https://github.com/sgnd/serv.git"])
   })
 
   it("shows hi@efolusi.com as the one contact address", () => {
