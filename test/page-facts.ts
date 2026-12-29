@@ -32,9 +32,9 @@ export const FACTS: readonly Fact[] = [
   {
     key: "headline",
     say: [
-      ["Run an app and its database from a chain instead of a server you keep alive.", "Jalankan aplikasi dan basis datanya dari blockchain tanpa peladen yang harus dijaga."],
-      ["Serv · Run apps from a chain instead of a server", "Serv · Jalankan aplikasi dari blockchain tanpa peladen"],
-      ["Run apps from a chain instead of a server", "Jalankan aplikasi dari blockchain tanpa peladen"],
+      ["Run an app and its database from a chain instead of a server you keep alive.", "Jalankan aplikasi dan database-nya dari blockchain tanpa server yang harus dijaga."],
+      ["Serv · Run apps from a chain instead of a server", "Serv · Jalankan aplikasi dari blockchain tanpa server"],
+      ["Run apps from a chain instead of a server", "Jalankan aplikasi dari blockchain tanpa server"],
     ],
     src: [
       ["README.md", "with a blockchain as their home instead of a server you keep alive"],
@@ -44,7 +44,7 @@ export const FACTS: readonly Fact[] = [
     key: "ordered-log-on-evm-chain",
     say: [
       ["Every write goes into an ordered log on an EVM chain.", "Setiap penulisan masuk ke log berurutan di blockchain EVM."],
-      ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi, basis datanya, dan berkasnya dari log berurutan di blockchain EVM."],
+      ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi, database-nya, dan berkasnya dari log berurutan di blockchain EVM."],
     ],
     src: [
       ["README.md", "Serv keeps one ordered log of writes per app on the chain"],
@@ -57,7 +57,7 @@ export const FACTS: readonly Fact[] = [
   {
     key: "any-computer-replays",
     say: [
-      ["Any computer that runs Serv replays that log into the same app, the same database and the same files.", "Komputer mana pun yang menjalankan Serv memutar ulang log itu menjadi aplikasi, basis data, dan berkas yang sama."],
+      ["Any computer that runs Serv replays that log into the same app, the same database and the same files.", "Komputer mana pun yang menjalankan Serv memutar ulang log itu menjadi aplikasi, database, dan berkas yang sama."],
       ["A node, any computer that runs Serv, reads the list from the start and works out the state of the app and its services.", "Node, yaitu komputer mana pun yang menjalankan Serv, membaca daftar itu dari awal dan menghitung keadaan aplikasi beserta layanannya."],
     ],
     src: [
@@ -103,7 +103,7 @@ export const FACTS: readonly Fact[] = [
       ["A tagged release and an installer", "Rilis bertag dan pemasang"],
     ],
     src: [],
-    by: "absence: no git tag in the repository at 36d85b0 (`git ls-remote --tags` empty, 2026-12-26) and no file of a dashboard, a price, a token or an installer in its tree",
+    by: "absence: no git tag in the repository at 5b80134 (`git ls-remote --tags` empty, 2026-12-30) and no file of a dashboard, a price, a token or an installer in its tree",
     none: ["dashboard","pricing|billing|checkout|invoice","^contracts/[^/]*Token\\.sol$","(^|/)install(er)?\\.(sh|ps1)$|goreleaser"],
   },
   {
@@ -212,7 +212,7 @@ export const FACTS: readonly Fact[] = [
   {
     key: "card-no-server",
     say: [
-      ["No server to keep alive", "Tanpa peladen yang harus dijaga"],
+      ["No server to keep alive", "Tanpa server yang harus dijaga"],
       ["The app, its code and its data live in one ordered log on the chain.", "Aplikasi, kodenya, dan datanya tinggal di satu log berurutan di blockchain."],
       ["Any computer that runs Serv can serve it.", "Komputer mana pun yang menjalankan Serv bisa melayaninya."],
     ],
@@ -344,7 +344,7 @@ export const FACTS: readonly Fact[] = [
     key: "linux-program",
     say: [
       ["A Linux program", "Program Linux"],
-      ["A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`.", "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`."],
+      ["A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`.", "Program RISC-V 64-bit yang ditautkan secara statis, misalnya server Go berbasis `net/http`."],
       [
         "Go programs run today; Python and Node.js run from a container image, below; programs in Rust, C, PHP, Ruby, Java and .NET are coming soon.",
         "Program Go sudah berjalan; Python dan Node.js berjalan dari image kontainer, di bawah; program Rust, C, PHP, Ruby, Java, dan .NET segera hadir.",
@@ -415,8 +415,8 @@ export const FACTS: readonly Fact[] = [
     key: "sql-and-the-rest-over-http",
     say: [
       ["SQL, key-value, cache, queue and files", "SQL, key-value, cache, antrean, dan berkas"],
-      ["A SQLite database inside the state machine, over HTTP, and the rest on the same address, `127.0.0.1:7377` by default in `serv dev`.", "Basis data SQLite di dalam mesin keadaan, lewat HTTP, dan sisanya di alamat yang sama, secara bawaan `127.0.0.1:7377` pada `serv dev`."],
-      ["Every node ends with the same database file, byte for byte.", "Setiap node berakhir dengan berkas basis data yang sama, byte demi byte."],
+      ["A SQLite database inside the state machine, over HTTP, and the rest on the same address, `127.0.0.1:7377` by default in `serv dev`.", "Database SQLite di dalam mesin keadaan, lewat HTTP, dan sisanya di alamat yang sama, secara bawaan `127.0.0.1:7377` pada `serv dev`."],
+      ["Every node ends with the same database file, byte for byte.", "Setiap node berakhir dengan berkas database yang sama, byte demi byte."],
       ["SQL whose result could differ between nodes is refused: `random()`, the date and time functions, `PRAGMA`, `ATTACH`.", "SQL yang hasilnya bisa berbeda antarnode ditolak: `random()`, fungsi tanggal dan waktu, `PRAGMA`, `ATTACH`."],
     ],
     src: [
@@ -437,7 +437,7 @@ export const FACTS: readonly Fact[] = [
       ["Neither asks for a password.", "Keduanya tidak meminta kata sandi."],
       ["Strings, hashes, sets, sorted sets, lists, counters, expiry and transactions work in Redis; streams, publish and subscribe, scripts and `BLPOP` do not yet.", "String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum."],
       ["The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client from outside has no transaction that spans more than one statement.", "SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien dari luar tidak punya transaksi yang mencakup lebih dari satu pernyataan."],
-      ["For the real server, use the official `postgres` image in a compose file.", "Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose."],
+      ["For the real server, use the official `postgres` image in a compose file.", "Untuk server Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose."],
     ],
     src: [
       ["docs/compatibility.md", "a node started with `-redis 127.0.0.1:6379`"],
@@ -633,11 +633,13 @@ export const FACTS: readonly Fact[] = [
     key: "limit-slow-and-gas",
     say: [
       ["Slow computing, writes that cost gas", "Komputasi lambat, penulisan memakan gas"],
-      ["A program runs in Serv's own RISC-V machine at about 10 million steps a second, far slower than a real processor.", "Program berjalan di mesin RISC-V milik Serv dengan sekitar 10 juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan."],
+      ["A program runs in Serv's own RISC-V machine, far slower than a real processor: 500 million instructions take about 10 to 20 seconds.", "Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: 500 juta instruksi perlu sekitar 10 sampai 20 detik."],
       ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok."],
     ],
     src: [
-      ["README.md", "About 10 million steps a second: far slower than a real processor."],
+      ["README.md", "A step of the machine is one instruction"],
+      ["README.md", "500 million of them take about ten to twenty seconds."],
+      ["README.md", "The machine is far slower than a real processor"],
       ["docs/design.md", "Serv's own RISC-V machine"],
       ["docs/design.md", "**Every write is a transaction.** Gas and one block of waiting"],
       ["docs/design.md", "A busy write path does not fit."],

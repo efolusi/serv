@@ -423,7 +423,6 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
   border-bottom: 1px solid var(--border-default);
 }
 .sv-entry > * { min-width: 0; }
-.sv-entry--plain { grid-template-columns: minmax(0, 62ch); }
 .sv-entry p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
 .sv-entry__boxes { display: grid; gap: 12px; }
 .sv-entry__boxes > * { min-width: 0; }
@@ -541,7 +540,6 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
 @media (max-width: 1020px) {
   .sv-split, .sv-entry, .sv-seal, .sv-private__key, .sv-get, .sv-limits, .sv-pricing { grid-template-columns: minmax(0, 1fr); }
   .sv-cards .ef-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sv-entry--plain { grid-template-columns: minmax(0, 1fr); }
   .sv-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (max-width: 859.98px) {

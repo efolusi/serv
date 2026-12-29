@@ -16,7 +16,8 @@ import {
   S3_OBJECT_MIB,
   S3_PARTS_MIB,
   SIZE_COUNT,
-  STEPS_PER_SECOND,
+  REQUEST_SECONDS,
+  REQUEST_STEPS_MILLIONS,
 } from "../lib/landing/copy"
 import { BOX_STEPS, leaves, servCommand, servCommandsIn, shape } from "./support"
 
@@ -419,7 +420,8 @@ describe("the numbers on the page", () => {
   const ALLOWED_NUMBERS = new Set([
     GO_VERSION,
     String(SIZE_COUNT),
-    String(STEPS_PER_SECOND),
+    String(REQUEST_STEPS_MILLIONS), // the steps a request may take
+    ...REQUEST_SECONDS.map(String), // and about how long they take
     String(S3_OBJECT_MIB), // the largest object of the S3 API
     String(S3_PARTS_MIB), // the size above which the aws command sends a file in parts
     "3.13", // Python 3.13
@@ -442,7 +444,7 @@ describe("the numbers on the page", () => {
       }
     }
     expect(seen.has(String(SIZE_COUNT))).toBe(true)
-    expect(seen.has(String(STEPS_PER_SECOND))).toBe(true)
+    expect(seen.has(String(REQUEST_STEPS_MILLIONS))).toBe(true)
   })
 })
 
@@ -460,6 +462,10 @@ describe("the voice of every page", () => {
       expect(value, `${lang} ${path}`).not.toMatch(REPORT)
       expect(value, `${lang} ${path}`).not.toMatch(HASH)
     }
+  })
+
+  it("says server and database in Indonesian, as the shared glossary does", () => {
+    for (const [path, value] of leaves(COPY.id)) expect(value, `id ${path}`).not.toMatch(/peladen|basis[ -]?data|pangkalan data/i)
   })
 
   it("catches each word it is for", () => {
@@ -500,7 +506,7 @@ describe("links to files in English", () => {
 describe("the meta description", () => {
   it("says the same in both languages: an app, its database and its files", () => {
     expect(COPY.en.meta.description).toContain("an app, its database and its files")
-    expect(COPY.id.meta.description).toContain("aplikasi, basis datanya, dan berkasnya")
+    expect(COPY.id.meta.description).toContain("aplikasi, database-nya, dan berkasnya")
   })
 })
 

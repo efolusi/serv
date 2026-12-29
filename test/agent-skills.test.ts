@@ -7,7 +7,7 @@ import { haveCli, source } from "./cli-checkout"
 
 // The agent skills index and the skill it names answer as the routes do on the site. The digest is checked
 // against the bytes the skill route serves, and against a literal taken by hand from skills/serv/SKILL.md of
-// sgnd/serv at the checked commit (`git show 36d85b0:skills/serv/SKILL.md | shasum -a 256`).
+// sgnd/serv at the checked commit (`git show 5b80134:skills/serv/SKILL.md | shasum -a 256`).
 const DIGEST_AT_CHECKED_COMMIT = "sha256:5e97a390eb54d6ff85cd7c60b8c8bdc839f4b15f4ebfcc9f1e7e82c59d71d2a3"
 const DESCRIPTION =
   "Run apps, databases, caches, queues and files on an EVM blockchain with serv. Use when a project has a docker-compose.yml, a Dockerfile, a Go, Python or Node.js web app or a static site that should run on serv, or when the user names serv, serv.yaml or serv up."

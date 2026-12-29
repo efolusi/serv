@@ -42,7 +42,7 @@ export const LANGS: readonly Lang[] = ["en", "id"]
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
 
 /** The commit of serv whose source, docs and output the page was checked against. */
-export const CHECKED_COMMIT = "36d85b0"
+export const CHECKED_COMMIT = "5b80134"
 
 /**
  * Numbers the page states in its sentences. test/cli-source.test.ts reads each from the source or the
@@ -50,7 +50,9 @@ export const CHECKED_COMMIT = "36d85b0"
  */
 export const GO_VERSION = "1.27.5"
 export const SIZE_COUNT = 130
-export const STEPS_PER_SECOND = 10
+/** How long a request of a Linux program may take: so many million steps, in about so many to so many seconds. */
+export const REQUEST_STEPS_MILLIONS = 500
+export const REQUEST_SECONDS = [10, 20] as const
 /** The largest object the S3 API of a node takes, and the size above which the `aws` command sends a file in parts. */
 export const S3_OBJECT_MIB = 16
 export const S3_PARTS_MIB = 8
@@ -170,14 +172,17 @@ export const HOST_STEPS: readonly Step[] = [
  */
 export type BoxSpec = { steps: readonly Step[]; keeps?: boolean } | { file: readonly string[] }
 
-/** The boxes of each entry of "What runs today", in the order of `runs.entries`. Entries without one are lists. */
+/** From the README, "The services of an app": one object put into a bucket over the S3 API. */
+export const S3_STEPS: readonly Step[] = [step("curl -X PUT -d 'meow' http://127.0.0.1:7377/_serv/s3/photos/cat.txt")]
+
+/** The boxes of each entry of "What runs today", in the order of `runs.entries`. */
 export const ENTRY_BOXES: readonly (readonly BoxSpec[])[] = [
   [{ file: FILE_LINES }, { steps: FILE_STEPS }],
   [{ steps: LINUX_STEPS }],
   [{ steps: COMPOSE_STEPS }],
   [{ steps: SQL_STEPS, keeps: true }, { steps: KV_STEPS }],
   [{ steps: REDIS_STEPS, keeps: true }, { steps: POSTGRES_STEPS, keeps: true }],
-  [],
+  [{ steps: S3_STEPS }],
   [{ steps: HOST_STEPS, keeps: true }],
 ]
 /** The boxes of "Naming a reader". */
@@ -457,7 +462,7 @@ const en: Copy = {
       {
         title: "The S3 API",
         body: `A node also answers the S3 API, at \`/_serv/s3\` of its services address, in path style. The \`aws\` command makes a bucket, uploads and downloads files, lists them and removes them. An object holds up to ${S3_OBJECT_MIB} MiB, and putting the same object again writes nothing. Uploads in parts do not work yet, so raise the \`multipart_threshold\` of the \`aws\` command for a file above ${S3_PARTS_MIB} MiB. Copies, tags, versions, access keys and private objects do not work yet, and \`aws s3 sync\` sends every file each time.`,
-        labels: [],
+        labels: ["Command: put one object in a bucket"],
       },
       {
         title: "Many apps in one node",
@@ -503,7 +508,7 @@ const en: Copy = {
       },
       {
         title: "Slow computing, writes that cost gas",
-        body: `A program runs in Serv's own RISC-V machine at about ${STEPS_PER_SECOND} million steps a second, far slower than a real processor. Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.`,
+        body: `A program runs in Serv's own RISC-V machine, far slower than a real processor: ${REQUEST_STEPS_MILLIONS} million instructions take about ${REQUEST_SECONDS[0]} to ${REQUEST_SECONDS[1]} seconds. Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.`,
       },
       {
         title: "Disputes",
@@ -627,10 +632,10 @@ const id: Copy = {
   htmlLang: "id",
   ogLocale: "id_ID",
   meta: {
-    title: "Serv · Jalankan aplikasi dari blockchain tanpa peladen",
+    title: "Serv · Jalankan aplikasi dari blockchain tanpa server",
     description:
-      "Perangkat lunak sumber terbuka yang menjalankan aplikasi, basis datanya, dan berkasnya dari log berurutan di blockchain EVM. Diperiksa di blockchain lokal saja.",
-    card: "Jalankan aplikasi dari blockchain tanpa peladen",
+      "Perangkat lunak sumber terbuka yang menjalankan aplikasi, database-nya, dan berkasnya dari log berurutan di blockchain EVM. Diperiksa di blockchain lokal saja.",
+    card: "Jalankan aplikasi dari blockchain tanpa server",
   },
   header: {
     homeLabel: "Beranda Serv",
@@ -648,10 +653,10 @@ const id: Copy = {
     closeMenu: "Tutup menu",
   },
   hero: {
-    before: "Jalankan aplikasi dan basis datanya dari ",
+    before: "Jalankan aplikasi dan database-nya dari ",
     accent: "blockchain",
-    after: " tanpa peladen yang harus dijaga.",
-    sub: "Setiap penulisan masuk ke log berurutan di blockchain EVM. Komputer mana pun yang menjalankan Serv memutar ulang log itu menjadi aplikasi, basis data, dan berkas yang sama.",
+    after: " tanpa server yang harus dijaga.",
+    sub: "Setiap penulisan masuk ke log berurutan di blockchain EVM. Komputer mana pun yang menjalankan Serv memutar ulang log itu menjadi aplikasi, database, dan berkas yang sama.",
     build: "Bangun dari kode sumber",
     github: "Lihat kode sumber di GitHub",
     proof: "Serv diperiksa di blockchain lokal saja. Jangan taruh apa pun yang berharga di dalamnya.",
@@ -674,7 +679,7 @@ const id: Copy = {
   },
   cards: [
     {
-      title: "Tanpa peladen yang harus dijaga",
+      title: "Tanpa server yang harus dijaga",
       body: "Aplikasi, kodenya, dan datanya tinggal di satu log berurutan di blockchain. Komputer mana pun yang menjalankan Serv bisa melayaninya.",
       href: "#how",
     },
@@ -733,7 +738,7 @@ const id: Copy = {
       },
       {
         title: "Program Linux",
-        body: "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`. Program Go sudah berjalan; Python dan Node.js berjalan dari image kontainer, di bawah; program Rust, C, PHP, Ruby, Java, dan .NET segera hadir. Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya. Program bisa membawa berkasnya sendiri: aplikasinya lalu menjadi paket, berisi program beserta berkas dan folder yang ditemukannya saat berjalan. Di `serv.yaml`, `files:` menyebut foldernya dan `serv up` mengemasnya bersama kode; arsip yang dibuat dengan `tar` juga bisa dipakai. Apa yang ditulis program disimpan untuk aplikasinya dan berada di atas berkas paket.",
+        body: "Program RISC-V 64-bit yang ditautkan secara statis, misalnya server Go berbasis `net/http`. Program Go sudah berjalan; Python dan Node.js berjalan dari image kontainer, di bawah; program Rust, C, PHP, Ruby, Java, dan .NET segera hadir. Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya. Program bisa membawa berkasnya sendiri: aplikasinya lalu menjadi paket, berisi program beserta berkas dan folder yang ditemukannya saat berjalan. Di `serv.yaml`, `files:` menyebut foldernya dan `serv up` mengemasnya bersama kode; arsip yang dibuat dengan `tar` juga bisa dipakai. Apa yang ditulis program disimpan untuk aplikasinya dan berada di atas berkas paket.",
         labels: ["Perintah: bangun program Go untuk Linux di RISC-V, lalu jalankan di mesin Serv"],
       },
       {
@@ -744,18 +749,18 @@ const id: Copy = {
       },
       {
         title: "SQL, key-value, cache, antrean, dan berkas",
-        body: "Basis data SQLite di dalam mesin keadaan, lewat HTTP, dan sisanya di alamat yang sama, secara bawaan `127.0.0.1:7377` pada `serv dev`. Setiap node berakhir dengan berkas basis data yang sama, byte demi byte. SQL yang hasilnya bisa berbeda antarnode ditolak: `random()`, fungsi tanggal dan waktu, `PRAGMA`, `ATTACH`.",
+        body: "Database SQLite di dalam mesin keadaan, lewat HTTP, dan sisanya di alamat yang sama, secara bawaan `127.0.0.1:7377` pada `serv dev`. Setiap node berakhir dengan berkas database yang sama, byte demi byte. SQL yang hasilnya bisa berbeda antarnode ditolak: `random()`, fungsi tanggal dan waktu, `PRAGMA`, `ATTACH`.",
         labels: ["Perintah: mulai node, buat tabel, tambah baris, baca kembali", "Perintah: tulis nilai, baca kembali"],
       },
       {
         title: "Klien Redis dan Postgres",
-        body: "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal. Keduanya tidak meminta kata sandi. Program Linux di dalam aplikasi menjangkau keduanya dengan klien atau driver yang sudah dipakainya, di `DATABASE_URL` dan `REDIS_URL`. Di dalam aplikasi, driver Postgres punya transaksi sungguhan dengan `BEGIN`, `COMMIT`, `ROLLBACK`, dan savepoint; jika koneksi lain menulis di antaranya, `COMMIT` gagal dengan `40001` dan program mengulanginya. String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum. SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien dari luar tidak punya transaksi yang mencakup lebih dari satu pernyataan. Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose.",
+        body: "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal. Keduanya tidak meminta kata sandi. Program Linux di dalam aplikasi menjangkau keduanya dengan klien atau driver yang sudah dipakainya, di `DATABASE_URL` dan `REDIS_URL`. Di dalam aplikasi, driver Postgres punya transaksi sungguhan dengan `BEGIN`, `COMMIT`, `ROLLBACK`, dan savepoint; jika koneksi lain menulis di antaranya, `COMMIT` gagal dengan `40001` dan program mengulanginya. String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum. SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien dari luar tidak punya transaksi yang mencakup lebih dari satu pernyataan. Untuk server Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose.",
         labels: ["Perintah: mulai node dengan Redis, simpan dan ambil nilai", "Perintah: mulai node dengan Postgres, buat tabel dengan psql"],
       },
       {
         title: "API S3",
         body: `Node juga menjawab API S3, di \`/_serv/s3\` pada alamat layanannya, dengan gaya path. Perintah \`aws\` membuat bucket, mengunggah dan mengunduh berkas, menampilkan daftarnya, dan menghapusnya. Objek berisi paling banyak ${S3_OBJECT_MIB} MiB, dan menaruh objek yang sama lagi tidak menulis apa pun. Unggahan per bagian belum berfungsi, jadi naikkan \`multipart_threshold\` perintah \`aws\` untuk berkas di atas ${S3_PARTS_MIB} MiB. Salinan, tag, versi, kunci akses, dan objek privat belum berfungsi, dan \`aws s3 sync\` mengirim setiap berkas setiap kali.`,
-        labels: [],
+        labels: ["Perintah: taruh satu objek di bucket"],
       },
       {
         title: "Banyak aplikasi dalam satu node",
@@ -801,7 +806,7 @@ const id: Copy = {
       },
       {
         title: "Komputasi lambat, penulisan memakan gas",
-        body: `Program berjalan di mesin RISC-V milik Serv dengan sekitar ${STEPS_PER_SECOND} juta langkah per detik, jauh lebih lambat daripada prosesor sungguhan. Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok.`,
+        body: `Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: ${REQUEST_STEPS_MILLIONS} juta instruksi perlu sekitar ${REQUEST_SECONDS[0]} sampai ${REQUEST_SECONDS[1]} detik. Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok.`,
       },
       {
         title: "Sengketa",
