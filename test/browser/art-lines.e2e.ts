@@ -34,11 +34,17 @@ type Link = {
   scale: number
 }
 
+// After each scroll the page is read after two frames. A frame that does not come fails the test at once with the
+// picture it waited on, instead of hanging until the test's own ten minutes are over.
 const MEASURE = `(async () => {
   const out = [];
-  for (const svg of document.querySelectorAll('svg.sv-art')) {
+  const pictures = [...document.querySelectorAll('svg.sv-art')];
+  for (const [at, svg] of pictures.entries()) {
     svg.scrollIntoView({ block: 'center' });
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await Promise.race([
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('no animation frame in 5 s after scrolling to picture ' + (at + 1) + ' of ' + pictures.length + ' (' + (svg.closest('section')?.id || svg.closest('footer')?.className || 'no section') + ')')), 5000)),
+    ]);
     const m = svg.getScreenCTM();
     const toScreen = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y] };
     const centreOf = (id) => {
