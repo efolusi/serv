@@ -14,7 +14,6 @@ import {
   HOST_STEPS,
   LINUX_STEPS,
   READERS_LINES,
-  REQUEST_SECONDS,
   REQUEST_STEPS_MILLIONS,
   S3_OBJECT_MIB,
   S3_PARTS_MIB,
@@ -98,7 +97,6 @@ run("the commands and flags on the page exist in serv", () => {
     // this reads the constants themselves, so a change of the number alone fails here.
     expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`(filled up to about ${SIZE_COUNT} sizes)`)
     expect(source("README.md").replace(/\s+/g, " ")).toContain(`${REQUEST_STEPS_MILLIONS} million of them take about ten to twenty seconds.`)
-    expect(REQUEST_SECONDS).toEqual([10, 20])
     expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`Objects up to ${S3_OBJECT_MIB} MiB; the \`aws\` command sends a file above ${S3_PARTS_MIB} MiB in parts`)
   })
 

@@ -633,7 +633,7 @@ export const FACTS: readonly Fact[] = [
     key: "limit-slow-and-gas",
     say: [
       ["Slow computing, writes that cost gas", "Komputasi lambat, penulisan memakan gas"],
-      ["A program runs in Serv's own RISC-V machine, far slower than a real processor: 500 million instructions take about 10 to 20 seconds.", "Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: 500 juta instruksi perlu sekitar 10 sampai 20 detik."],
+      ["A program runs in Serv's own RISC-V machine, far slower than a real processor: 500 million instructions take about ten to twenty seconds.", "Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: 500 juta instruksi perlu sekitar sepuluh sampai dua puluh detik."],
       ["Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.", "Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok."],
     ],
     src: [

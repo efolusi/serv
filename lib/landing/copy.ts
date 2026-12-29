@@ -50,9 +50,8 @@ export const CHECKED_COMMIT = "5b80134"
  */
 export const GO_VERSION = "1.27.5"
 export const SIZE_COUNT = 130
-/** How long a request of a Linux program may take: so many million steps, in about so many to so many seconds. */
+/** The steps a request of a Linux program may take, in millions. */
 export const REQUEST_STEPS_MILLIONS = 500
-export const REQUEST_SECONDS = [10, 20] as const
 /** The largest object the S3 API of a node takes, and the size above which the `aws` command sends a file in parts. */
 export const S3_OBJECT_MIB = 16
 export const S3_PARTS_MIB = 8
@@ -508,7 +507,7 @@ const en: Copy = {
       },
       {
         title: "Slow computing, writes that cost gas",
-        body: `A program runs in Serv's own RISC-V machine, far slower than a real processor: ${REQUEST_STEPS_MILLIONS} million instructions take about ${REQUEST_SECONDS[0]} to ${REQUEST_SECONDS[1]} seconds. Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.`,
+        body: `A program runs in Serv's own RISC-V machine, far slower than a real processor: ${REQUEST_STEPS_MILLIONS} million instructions take about ten to twenty seconds. Every write is a transaction that costs gas and waits for a block, so a busy write path does not fit.`,
       },
       {
         title: "Disputes",
@@ -806,7 +805,7 @@ const id: Copy = {
       },
       {
         title: "Komputasi lambat, penulisan memakan gas",
-        body: `Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: ${REQUEST_STEPS_MILLIONS} juta instruksi perlu sekitar ${REQUEST_SECONDS[0]} sampai ${REQUEST_SECONDS[1]} detik. Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok.`,
+        body: `Program berjalan di mesin RISC-V milik Serv, jauh lebih lambat daripada prosesor sungguhan: ${REQUEST_STEPS_MILLIONS} juta instruksi perlu sekitar sepuluh sampai dua puluh detik. Setiap penulisan adalah transaksi yang memakan gas dan menunggu sebuah blok, jadi jalur tulis yang sibuk tidak cocok.`,
       },
       {
         title: "Sengketa",

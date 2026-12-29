@@ -16,7 +16,6 @@ import {
   S3_OBJECT_MIB,
   S3_PARTS_MIB,
   SIZE_COUNT,
-  REQUEST_SECONDS,
   REQUEST_STEPS_MILLIONS,
 } from "../lib/landing/copy"
 import { BOX_STEPS, leaves, servCommand, servCommandsIn, shape } from "./support"
@@ -421,7 +420,6 @@ describe("the numbers on the page", () => {
     GO_VERSION,
     String(SIZE_COUNT),
     String(REQUEST_STEPS_MILLIONS), // the steps a request may take
-    ...REQUEST_SECONDS.map(String), // and about how long they take
     String(S3_OBJECT_MIB), // the largest object of the S3 API
     String(S3_PARTS_MIB), // the size above which the aws command sends a file in parts
     "3.13", // Python 3.13
