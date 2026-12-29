@@ -10,6 +10,8 @@ import {
   GUESTBOOK_ENTRIES,
   HERO_UP,
   LANGS,
+  S3_OBJECT_MIB,
+  S3_PARTS_MIB,
   SIZE_COUNT,
   STEPS_PER_SECOND,
 } from "../lib/landing/copy"
@@ -17,7 +19,7 @@ import { BOX_STEPS, leaves, servCommand, servCommandsIn, shape } from "./support
 
 // The commands of serv that the page shows, and the flags of the two it gives flags to. test/cli-source.test.ts
 // reads the Go source and fails when either list here is wrong, so these lists are not trusted on their own.
-const COMMANDS = ["up", "dev", "run", "key", "version"]
+const COMMANDS = ["up", "dev", "run", "key", "host", "deploy", "version"]
 const FLAGS: Record<string, string[]> = { dev: ["-redis", "-postgres"] }
 
 describe("copy", () => {
@@ -306,6 +308,8 @@ describe("the numbers on the page", () => {
     GO_VERSION,
     String(SIZE_COUNT),
     String(STEPS_PER_SECOND),
+    String(S3_OBJECT_MIB), // the largest object of the S3 API
+    String(S3_PARTS_MIB), // the size above which the aws command sends a file in parts
     "3.13", // Python 3.13
     "22", // Node.js 22
     "3", // version 3 of the licence

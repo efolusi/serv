@@ -54,7 +54,8 @@ import "./landing.css"
  *
  * Rhythm: the band with the thread; one row of four toned cards, each leading to its section; the log and
  * its two nodes beside an isometric picture that deals the entries in, and three facts; the head of What
- * runs today beside the four kinds of app dealt around the log, then each with its real commands; the head
+ * runs today beside the four kinds of app dealt around the log, with the S3 bucket and the node of many apps hung
+ * off them, then each with its real commands or its plain facts; the head
  * of Private beside its picture of sealed against visible (the lock drops shut), then the two lists and the
  * way to name a reader; the head of the limits beside what is checked (solid) and what is coming soon
  * (dashed), then the tinted list; the money facts beside the licence linked to home and work; the build
@@ -359,6 +360,9 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <div className="sv-get__notes">
                 <p className="sv-note">
                   <Inline text={c.get.note} />
+                </p>
+                <p className="sv-note">
+                  <Inline text={c.get.deploy} />
                 </p>
                 <p className="sv-note">
                   <Inline text={c.get.licence} />

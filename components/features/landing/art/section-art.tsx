@@ -48,7 +48,10 @@ function Lines({ box, top, count, inset = 0.3 }: { box: BoxSpec; top: number; co
 /**
  * What runs today: the log of an app in the middle, and the four kinds of app around it, each linked to the log:
  * Go compiled to WebAssembly (the accent module), a Linux program (a computer), container images (three stacked
- * layers) and the services (a box of three drawers). The four are dealt in, one after the other.
+ * layers) and the services (a box of three drawers). Two parts hang off them, each on the one ground axis left
+ * free there: the S3 bucket off the services it speaks for (an object in the accent on an open box), and the node of
+ * many apps off the computer (a computer with three apps in the accent on its top). The six are dealt in, one
+ * after the other.
  */
 const RUN_LOG: BoxSpec = { gx: [5, 8], gy: [5, 8], z: [0, 0.5] }
 const RUN_ENTRY: BoxSpec = { gx: [5.8, 7.2], gy: [5.8, 7.2], z: [0.5, 1.1] }
@@ -56,20 +59,36 @@ const RUN_WASM: BoxSpec = { gx: [5.5, 7.5], gy: [0, 2], z: [0, 1.6] }
 const RUN_LINUX: BoxSpec = { gx: [12, 14], gy: [5.5, 7.5], z: [0, 2.2] }
 const RUN_LAYERS: readonly BoxSpec[] = [0, 0.6, 1.2].map((z) => ({ gx: [5.5, 7.5], gy: [12, 14], z: [z, z + 0.5] }))
 const RUN_SERVICES: BoxSpec = { gx: [0, 2], gy: [5.5, 7.5], z: [0, 1.8] }
+const RUN_S3: BoxSpec = { gx: [0, 2], gy: [0, 2], z: [0, 1.1] }
+const RUN_OBJECT: BoxSpec = { gx: [0.5, 1.5], gy: [0.5, 1.5], z: [1.1, 1.7] }
+const RUN_HOST: BoxSpec = { gx: [12, 14], gy: [12, 14], z: [0, 2.2] }
+const RUN_HOST_APPS: readonly BoxSpec[] = [12.2, 12.8, 13.4].map((x) => ({ gx: [x, x + 0.45], gy: [12.75, 13.25], z: [2.2, 2.6] }))
 
 export function RunsArt() {
   const log = { id: "log", box: RUN_LOG }
+  const services = { id: "services", box: RUN_SERVICES }
+  const linux = { id: "linux", box: RUN_LINUX }
   return (
-    <Picture fit={[RUN_LOG, RUN_WASM, RUN_LINUX, ...RUN_LAYERS, RUN_SERVICES]}>
+    <Picture fit={[RUN_LOG, RUN_WASM, RUN_LINUX, ...RUN_LAYERS, RUN_SERVICES, RUN_S3, RUN_OBJECT, RUN_HOST, ...RUN_HOST_APPS]}>
       <Foot id="log" box={RUN_LOG} />
       <Foot id="wasm" box={RUN_WASM} />
       <Foot id="linux" box={RUN_LINUX} />
       <Foot id="container" box={RUN_LAYERS[0]} />
       <Foot id="services" box={RUN_SERVICES} />
+      <Foot id="s3" box={RUN_S3} />
+      <Foot id="host" box={RUN_HOST} />
       <Link from={log} to={{ id: "wasm", box: RUN_WASM }} />
-      <Link from={log} to={{ id: "linux", box: RUN_LINUX }} />
+      <Link from={log} to={linux} />
       <Link from={log} to={{ id: "container", box: RUN_LAYERS[0] }} />
-      <Link from={log} to={{ id: "services", box: RUN_SERVICES }} />
+      <Link from={log} to={services} />
+      <Link from={services} to={{ id: "s3", box: RUN_S3 }} />
+      <Link from={linux} to={{ id: "host", box: RUN_HOST }} />
+      <g data-part="s3">
+        <Dealt at="5">
+          <Box box={RUN_S3} />
+          <Box box={RUN_OBJECT} tone="accent" />
+        </Dealt>
+      </g>
       <g data-part="services">
         <Dealt at="4">
           <Box box={RUN_SERVICES}>
@@ -95,6 +114,14 @@ export function RunsArt() {
         <Dealt at="3">
           {RUN_LAYERS.map((layer, at) => (
             <Box key={at} box={layer} />
+          ))}
+        </Dealt>
+      </g>
+      <g data-part="host">
+        <Dealt at="6">
+          <Computer box={RUN_HOST} />
+          {RUN_HOST_APPS.map((app, at) => (
+            <Box key={at} box={app} tone="accent" />
           ))}
         </Dealt>
       </g>

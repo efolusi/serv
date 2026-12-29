@@ -11,6 +11,8 @@ import {
   GUESTBOOK_ENTRIES,
   LINUX_STEPS,
   READERS_LINES,
+  S3_OBJECT_MIB,
+  S3_PARTS_MIB,
   SIZE_COUNT,
   STEPS_PER_SECOND,
 } from "../lib/landing/copy"
@@ -80,11 +82,12 @@ run("the commands and flags on the page exist in serv", () => {
     expect(existsSync(join(cliDir, "cmd/serv/main.go"))).toBe(true)
   })
 
-  it("state the two numbers of its sentences as the docs and the README do", () => {
+  it("state the numbers of its sentences as the docs and the README do", () => {
     // The sentences that carry these numbers are also tied to their phrases by test/page-facts.test.ts;
     // this reads the constants themselves, so a change of the number alone fails here.
     expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`(filled up to about ${SIZE_COUNT} sizes)`)
     expect(source("README.md").replace(/\s+/g, " ")).toContain(`About ${STEPS_PER_SECOND} million steps a second: far slower than a real processor.`)
+    expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`Objects up to ${S3_OBJECT_MIB} MiB; the \`aws\` command sends a file above ${S3_PARTS_MIB} MiB in parts`)
   })
 
   it("name examples that are in the repository, and no tag or release", () => {

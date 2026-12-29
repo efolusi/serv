@@ -56,9 +56,10 @@ describe("the page with motion allowed", () => {
           await sleep(5000)
           expect(await tab.ev<number>(RUNNING), `${at}: the picture still moves 5 s after it came into view`).toBe(0)
           const dealt = await tab.ev<string[]>("[...document.querySelectorAll('.sv-art__deal')].map((g) => g.getAttribute('data-reveal'))")
-          // Nine in How it works (three entries, three on each node), the shackle of the lock in Private, the four kinds
-          // of app in What runs today and the program that drops onto the computer in Download.
-          expect(dealt.length, at).toBe(15)
+          // Nine in How it works (three entries, three on each node), the shackle of the lock in Private, the six parts
+          // of What runs today (the four kinds of app, the S3 bucket, the node of many apps) and the program that drops
+          // onto the computer in Download.
+          expect(dealt.length, at).toBe(17)
           expect(new Set(dealt), at).toEqual(new Set(["shown"]))
         } finally {
           await tab.close()
