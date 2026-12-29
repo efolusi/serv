@@ -97,10 +97,14 @@ describe("the links of the pictures", () => {
           const tab = await chrome.open(SITE + PATHS[lang], { width, theme })
           try {
             const links = await tab.ev<Link[]>(MEASURE)
-            // How it works 2 (the chain to each node), Private 2 (to each reader), What runs today 4 (the log to each
-            // kind of app), Limits 1 (the local chain to its node), Pricing 2 (the licence to home and work),
-            // Download 1 (the source to the computer), the band 2 (the log to each node); the footer's mark has none.
-            expect(links, `${PATHS[lang]} ${width} ${theme}`).toHaveLength(14)
+            // How it works 2 (the chain to each node), Private 2 (to each reader), What runs today 6 (the log to each
+            // kind of app, the services to the S3 bucket, the computer to the node of many apps), Limits 1 (the local
+            // chain to its node), Pricing 2 (the licence to home and work), Download 1 (the source to the computer),
+            // the band 2 (the log to each node); the footer's mark has none.
+            expect(links, `${PATHS[lang]} ${width} ${theme}`).toHaveLength(16)
+            // The two parts that hang off a kind of app in What runs today, each joined to the part it belongs to.
+            const pairs = links.map((link) => `${link.from}>${link.to}`)
+            expect(pairs, `${PATHS[lang]} ${width} ${theme}`).toEqual(expect.arrayContaining(["services>s3", "linux>host"]))
             for (const link of links) {
               const at = `${PATHS[lang]} ${width} ${theme} ${link.id}`
               expect(near(link.start, link.fromCentre), `${at}: starts at ${link.start}, centre of ${link.from} at ${link.fromCentre}`).toBe(true)

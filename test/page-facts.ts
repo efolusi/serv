@@ -274,8 +274,10 @@ export const FACTS: readonly Fact[] = [
     key: "four-kinds-and-the-services",
     say: [
       ["Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
+      ["One node can also serve many apps that are on the chain.", "Satu node juga bisa melayani banyak aplikasi yang ada di blockchain."],
     ],
     src: [
+      ["README.md", "Put the apps that are on the chain in a file, one on a line, and one node serves them all, each at its own name."],
       ["docs/compatibility.md", "| Go program compiled to WebAssembly with the Serv SDK | works |"],
       ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works |"],
       ["docs/compatibility.md", "| Container image (Dockerfile, OCI image) | works, in part |"],
@@ -317,6 +319,25 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
       ["docs/design.md", "Serv's own RISC-V machine answers Linux system calls itself"],
       ["docs/design.md", "statically linked ELF file for 64-bit RISC-V"],
+    ],
+  },
+  {
+    key: "linux-program-with-its-files",
+    say: [
+      [
+        "A program can bring its files along: the app is then a package, the program with the files and folders it finds when it runs.",
+        "Program bisa membawa berkasnya sendiri: aplikasinya lalu menjadi paket, berisi program beserta berkas dan folder yang ditemukannya saat berjalan.",
+      ],
+      [
+        "In `serv.yaml`, `files:` names the folder and `serv up` packs it with the code; an archive made with `tar` works the same.",
+        "Di `serv.yaml`, `files:` menyebut foldernya dan `serv up` mengemasnya bersama kode; arsip yang dibuat dengan `tar` juga bisa dipakai.",
+      ],
+      ["What the program writes is stored for the app and lies over the files of the package.", "Apa yang ditulis program disimpan untuk aplikasinya dan berada di atas berkas paket."],
+    ],
+    src: [
+      ["README.md", "A program can bring files along, as a program in a container image does: the app is then a package, a tar archive with the program as the file `app` at its top and beside it the files and folders it finds when it runs"],
+      ["README.md", "In `serv.yaml`, `files:` names the folder and `serv up` packs it with the code; an archive made with `tar` works the same."],
+      ["README.md", "What the program writes is stored for the app and lies over the files of the package"],
     ],
   },
   {
@@ -371,7 +392,7 @@ export const FACTS: readonly Fact[] = [
       ["A node started with `-redis` or `-postgres` answers Redis clients or Postgres drivers on a local address.", "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal."],
       ["Neither asks for a password.", "Keduanya tidak meminta kata sandi."],
       ["Strings, hashes, sets, sorted sets, lists, counters, expiry and transactions work in Redis; streams, publish and subscribe, scripts and `BLPOP` do not yet.", "String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum."],
-      ["The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client has no transaction that spans more than one statement.", "SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien tidak punya transaksi yang mencakup lebih dari satu pernyataan."],
+      ["The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client from outside has no transaction that spans more than one statement.", "SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien dari luar tidak punya transaksi yang mencakup lebih dari satu pernyataan."],
       ["For the real server, use the official `postgres` image in a compose file.", "Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose."],
     ],
     src: [
@@ -388,6 +409,76 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "**The SQL is that of the SQL service (SQLite), not that of Postgres**: no `pg_catalog` (so `\\d` fails)"],
       ["docs/compatibility.md", "**From outside, no transactions over more than one statement**"],
       ["docs/compatibility.md", "The official image, in a `docker-compose.yml`: `image: postgres:17-alpine`. It is the real server"],
+    ],
+  },
+  {
+    key: "redis-and-postgres-inside-an-app",
+    say: [
+      ["A Linux program inside an app reaches both with the client or the driver it already uses, at `DATABASE_URL` and `REDIS_URL`.", "Program Linux di dalam aplikasi menjangkau keduanya dengan klien atau driver yang sudah dipakainya, di `DATABASE_URL` dan `REDIS_URL`."],
+      [
+        "Inside an app, the Postgres driver has real transactions with `BEGIN`, `COMMIT`, `ROLLBACK` and savepoints; when another connection wrote in between, `COMMIT` fails with `40001` and the program tries again.",
+        "Di dalam aplikasi, driver Postgres punya transaksi sungguhan dengan `BEGIN`, `COMMIT`, `ROLLBACK`, dan savepoint; jika koneksi lain menulis di antaranya, `COMMIT` gagal dengan `40001` dan program mengulanginya.",
+      ],
+    ],
+    src: [
+      ["README.md", "A Linux program finds the services of its app where it finds them on any server, with the client or the driver it already uses"],
+      ["docs/compatibility.md", "**From inside an app**: a Linux program connects to port 5432 of its own computer (`DATABASE_URL`"],
+      ["docs/compatibility.md", "From inside an app: a Linux program connects to port 6379 of its own computer (`REDIS_URL`"],
+      ["docs/compatibility.md", "with real transactions: `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`."],
+      ["README.md", "`BEGIN`, `COMMIT`, `ROLLBACK` and savepoints work here; when another connection wrote to the database in between, `COMMIT` fails with the code 40001 and the program tries again."],
+    ],
+  },
+  {
+    key: "s3-api",
+    say: [
+      ["The S3 API", "API S3"],
+      ["A node also answers the S3 API, at `/_serv/s3` of its services address, in path style.", "Node juga menjawab API S3, di `/_serv/s3` pada alamat layanannya, dengan gaya path."],
+      ["The `aws` command makes a bucket, uploads and downloads files, lists them and removes them.", "Perintah `aws` membuat bucket, mengunggah dan mengunduh berkas, menampilkan daftarnya, dan menghapusnya."],
+      ["An object holds up to 16 MiB, and putting the same object again writes nothing.", "Objek berisi paling banyak 16 MiB, dan menaruh objek yang sama lagi tidak menulis apa pun."],
+      [
+        "Uploads in parts do not work yet, so raise the `multipart_threshold` of the `aws` command for a file above 8 MiB.",
+        "Unggahan per bagian belum berfungsi, jadi naikkan `multipart_threshold` perintah `aws` untuk berkas di atas 8 MiB.",
+      ],
+      [
+        "Copies, tags, versions, access keys and private objects do not work yet, and `aws s3 sync` sends every file each time.",
+        "Salinan, tag, versi, kunci akses, dan objek privat belum berfungsi, dan `aws s3 sync` mengirim setiap berkas setiap kali.",
+      ],
+    ],
+    src: [
+      ["docs/compatibility.md", "| S3 API | works, in part | At `/_serv/s3` of the `services` address of a node (path style)."],
+      ["docs/compatibility.md", "Tried with the `aws` command (2.39): make a bucket, copy up and down, list, remove."],
+      ["docs/compatibility.md", "Objects up to 16 MiB; the `aws` command sends a file above 8 MiB in parts unless its `multipart_threshold` is raised."],
+      ["docs/compatibility.md", "the same object put again writes nothing."],
+      ["docs/compatibility.md", "Not yet: multipart uploads (larger files), copies, tags, versions, access keys and private objects, times of change (so `aws s3 sync` sends every file each time"],
+    ],
+  },
+  {
+    key: "many-apps-in-one-node",
+    say: [
+      ["Many apps in one node", "Banyak aplikasi dalam satu node"],
+      ["`serv host` runs one node for many apps that are on the chain, each at its own name.", "`serv host` menjalankan satu node untuk banyak aplikasi yang sudah ada di blockchain, masing-masing di namanya sendiri."],
+      [
+        "The apps are listed in a file, one on a line, with the account each belongs to when that is not the account of the node.",
+        "Aplikasinya ditulis dalam sebuah berkas, satu per baris, beserta akun pemiliknya jika itu bukan akun node tersebut.",
+      ],
+      [
+        "Add a line and that app starts; take one out and it stops, and the other apps go on.",
+        "Tambahkan satu baris dan aplikasi itu mulai; hapus satu baris dan aplikasi itu berhenti, sementara aplikasi lain terus berjalan.",
+      ],
+      ["While the chain does not answer, reading goes on and writing waits.", "Selama blockchain tidak menjawab, pembacaan tetap berjalan dan penulisan menunggu."],
+      ["All apps of a node write with one account, one transaction after the other.", "Semua aplikasi di sebuah node menulis dengan satu akun, transaksinya satu per satu, bergantian."],
+    ],
+    src: [
+      ["docs/compatibility.md", "| Many apps in one node, `serv host` | works | Each at its own name; the list of apps is a file, read again when it changes."],
+      ["cmd/serv/main.go", "Run one node for many apps that are on the chain already"],
+      ["README.md", "Put the apps that are on the chain in a file, one on a line, and one node serves them all, each at its own name."],
+      ["README.md", "after it the account the app belongs to when that is not the account of the node"],
+      ["README.md", "Add a line and that app starts; take one out and it stops;"],
+      ["README.md", "An app of another account than its line says is not served, and the node says what to write; the other apps go on."],
+      // That the others go on when a line is taken out: only an app that is no longer listed is stopped.
+      ["internal/node/host.go", "if !slices.Contains(apps, c.app) { c.stop()"],
+      ["README.md", "While the chain does not answer, reading goes on and writing waits."],
+      ["docs/compatibility.md", "All apps of a node write with one account, one transaction after the other"],
     ],
   },
   {
@@ -607,6 +698,26 @@ export const FACTS: readonly Fact[] = [
       ["README.md", "Start a local chain (`anvil`, from Foundry) and add it to `serv.yaml`:"],
       ["README.md", "chain:\n  rpc: http://127.0.0.1:8545"],
       ["README.md", "The private key of the account that pays for writes is read from `SERV_KEY`"],
+    ],
+  },
+  {
+    key: "deploy-to-a-running-node",
+    say: [
+      [
+        "`serv deploy` gives a running node, at its services address, new code for its app: WebAssembly, a Linux program for RISC-V, a package or the archive of a container image.",
+        "`serv deploy` memberi node yang sedang berjalan, di alamat layanannya, kode baru untuk aplikasinya: WebAssembly, program Linux untuk RISC-V, paket, atau arsip image kontainer.",
+      ],
+      ["The node writes it to the chain, and every node of the app then runs it.", "Node itu menulisnya ke blockchain, lalu setiap node aplikasi itu menjalankannya."],
+      [
+        "Code that the check of a node refuses is refused first, with the reason, and the node gets nothing.",
+        "Kode yang ditolak pemeriksaan node sudah ditolak lebih dulu, beserta alasannya, dan node tidak menerima apa pun.",
+      ],
+    ],
+    src: [
+      ["cmd/serv/main.go", "serv deploy [-node url] file"],
+      ["cmd/serv/main.go", "Give a running node, at its -services address, the code of the app: WebAssembly, a Linux program for RISC-V, a package, or the archive of a container image."],
+      ["cmd/serv/main.go", "The node writes it to the chain; every node of the app then runs it."],
+      ["cmd/serv/main.go", "Code the check of a node refuses is refused first, with the reason, and the node gets nothing."],
     ],
   },
   {

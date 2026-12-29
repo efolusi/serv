@@ -51,6 +51,9 @@ export const CHECKED_VERSION = "v0.22.0"
 export const GO_VERSION = "1.27.5"
 export const SIZE_COUNT = 130
 export const STEPS_PER_SECOND = 10
+/** The largest object the S3 API of a node takes, and the size above which the `aws` command sends a file in parts. */
+export const S3_OBJECT_MIB = 16
+export const S3_PARTS_MIB = 8
 
 type Step = { command: string; output?: readonly string[] }
 export type { Step }
@@ -135,9 +138,16 @@ export const POSTGRES_STEPS: readonly Step[] = [
 export const KEY_STEPS: readonly Step[] = [step("serv key")]
 export const READERS_LINES = ["apps:", "  shop:", "    readers: [node-of-a-friend.pub]"] as const
 
+/** From the README, "Many apps in one node". Not run for the page. */
+export const HOST_STEPS: readonly Step[] = [
+  step("printf 'shop\\nblog 0x...\\n' > apps.txt"),
+  step("serv host -rpc <url> -contract 0x... -apps apps.txt"),
+  step("curl http://shop.localhost:7378/"),
+]
+
 /**
- * A box on the page: a typed session or the lines of a file. `keeps`: the first command runs on and
- * the next lines of the box go in a second terminal; that is said under the box. Boxes whose lines come
+ * A box on the page: a typed session or the lines of a file. `keeps`: a command of the box runs on and
+ * the lines after it go in a second terminal; that is said under the box. Boxes whose lines come
  * from the README are named so in a comment beside their steps.
  */
 export type BoxSpec = { steps: readonly Step[]; keeps?: boolean } | { file: readonly string[] }
@@ -149,6 +159,8 @@ export const ENTRY_BOXES: readonly (readonly BoxSpec[])[] = [
   [{ steps: COMPOSE_STEPS }],
   [{ steps: SQL_STEPS, keeps: true }, { steps: KV_STEPS }],
   [{ steps: REDIS_STEPS, keeps: true }, { steps: POSTGRES_STEPS, keeps: true }],
+  [],
+  [{ steps: HOST_STEPS, keeps: true }],
 ]
 /** The boxes of "Naming a reader". */
 export const PRIVATE_BOXES: readonly BoxSpec[] = [{ steps: KEY_STEPS }, { file: READERS_LINES }]
@@ -245,7 +257,8 @@ export type Copy = {
   /** `licence` says the commercial licence of the source exists; `licenceLink` names the link to it. */
   pricing: { title: string; lede: string; licence: string; licenceLink: string; items: readonly string[] }
   /** `releases` names the release mark beside the Coming soon badge: Serv is built from source until there is one. */
-  get: { title: string; lede: string; releases: string; label: string; next: string; nextLabel: string; note: string; licence: string; agentLead: string; agentLink: string }
+  /** `deploy` says how a running node takes new code (`serv deploy`). */
+  get: { title: string; lede: string; releases: string; label: string; next: string; nextLabel: string; note: string; deploy: string; licence: string; agentLead: string; agentLink: string }
   /** What is said under a box: see BoxSpec. */
   session: { keeps: string }
   errors: { title: string; body: string; retry: string; reload: string }
@@ -361,7 +374,7 @@ const en: Copy = {
   },
   runs: {
     title: "What runs today",
-    lede: "Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.",
+    lede: "Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log. One node can also serve many apps that are on the chain.",
     entries: [
       {
         title: "Go compiled to WebAssembly",
@@ -370,7 +383,7 @@ const en: Copy = {
       },
       {
         title: "A Linux program",
-        body: "A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`. Go programs run today; other languages are coming soon. It runs in Serv's own machine, which answers the system calls itself.",
+        body: "A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`. Go programs run today; other languages are coming soon. It runs in Serv's own machine, which answers the system calls itself. A program can bring its files along: the app is then a package, the program with the files and folders it finds when it runs. In `serv.yaml`, `files:` names the folder and `serv up` packs it with the code; an archive made with `tar` works the same. What the program writes is stored for the app and lies over the files of the package.",
         labels: ["Commands: build a Go program for Linux on RISC-V, then run it in Serv's machine"],
       },
       {
@@ -386,8 +399,18 @@ const en: Copy = {
       },
       {
         title: "Redis and Postgres clients",
-        body: "A node started with `-redis` or `-postgres` answers Redis clients or Postgres drivers on a local address. Neither asks for a password. Strings, hashes, sets, sorted sets, lists, counters, expiry and transactions work in Redis; streams, publish and subscribe, scripts and `BLPOP` do not yet. The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client has no transaction that spans more than one statement. For the real server, use the official `postgres` image in a compose file.",
+        body: "A node started with `-redis` or `-postgres` answers Redis clients or Postgres drivers on a local address. Neither asks for a password. A Linux program inside an app reaches both with the client or the driver it already uses, at `DATABASE_URL` and `REDIS_URL`. Inside an app, the Postgres driver has real transactions with `BEGIN`, `COMMIT`, `ROLLBACK` and savepoints; when another connection wrote in between, `COMMIT` fails with `40001` and the program tries again. Strings, hashes, sets, sorted sets, lists, counters, expiry and transactions work in Redis; streams, publish and subscribe, scripts and `BLPOP` do not yet. The Postgres SQL is SQLite's, so `\\d` and the Postgres catalogs are not there, and a client from outside has no transaction that spans more than one statement. For the real server, use the official `postgres` image in a compose file.",
         labels: ["Commands: start a node with Redis, set and get a value", "Commands: start a node with Postgres, create a table with psql"],
+      },
+      {
+        title: "The S3 API",
+        body: `A node also answers the S3 API, at \`/_serv/s3\` of its services address, in path style. The \`aws\` command makes a bucket, uploads and downloads files, lists them and removes them. An object holds up to ${S3_OBJECT_MIB} MiB, and putting the same object again writes nothing. Uploads in parts do not work yet, so raise the \`multipart_threshold\` of the \`aws\` command for a file above ${S3_PARTS_MIB} MiB. Copies, tags, versions, access keys and private objects do not work yet, and \`aws s3 sync\` sends every file each time.`,
+        labels: [],
+      },
+      {
+        title: "Many apps in one node",
+        body: "`serv host` runs one node for many apps that are on the chain, each at its own name. The apps are listed in a file, one on a line, with the account each belongs to when that is not the account of the node. Add a line and that app starts; take one out and it stops, and the other apps go on. While the chain does not answer, reading goes on and writing waits. All apps of a node write with one account, one transaction after the other.",
+        labels: ["Commands: list two apps in a file, run one node for them, open one of them"],
       },
     ],
   },
@@ -465,6 +488,7 @@ const en: Copy = {
     next: "Then run the guestbook:",
     nextLabel: "Commands: run the guestbook example",
     note: "Its page opens at `http://127.0.0.1:7378`. To use a chain, start a local chain with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.",
+    deploy: "`serv deploy` gives a running node, at its services address, new code for its app: WebAssembly, a Linux program for RISC-V, a package or the archive of a container image. The node writes it to the chain, and every node of the app then runs it. Code that the check of a node refuses is refused first, with the reason, and the node gets nothing.",
     licence: "The source is on GitHub, and the `LICENSE` file in the repository is the GNU Affero General Public License, version 3.",
     agentLead: "For AI agents:",
     agentLink: "the Serv skill in the repository",
@@ -624,7 +648,7 @@ const id: Copy = {
   },
   runs: {
     title: "Yang sudah berjalan",
-    lede: "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log.",
+    lede: "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log. Satu node juga bisa melayani banyak aplikasi yang ada di blockchain.",
     entries: [
       {
         title: "Go yang dikompilasi ke WebAssembly",
@@ -633,7 +657,7 @@ const id: Copy = {
       },
       {
         title: "Program Linux",
-        body: "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`. Program Go sudah berjalan; bahasa lain segera hadir. Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya.",
+        body: "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`. Program Go sudah berjalan; bahasa lain segera hadir. Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya. Program bisa membawa berkasnya sendiri: aplikasinya lalu menjadi paket, berisi program beserta berkas dan folder yang ditemukannya saat berjalan. Di `serv.yaml`, `files:` menyebut foldernya dan `serv up` mengemasnya bersama kode; arsip yang dibuat dengan `tar` juga bisa dipakai. Apa yang ditulis program disimpan untuk aplikasinya dan berada di atas berkas paket.",
         labels: ["Perintah: bangun program Go untuk Linux di RISC-V, lalu jalankan di mesin Serv"],
       },
       {
@@ -649,8 +673,18 @@ const id: Copy = {
       },
       {
         title: "Klien Redis dan Postgres",
-        body: "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal. Keduanya tidak meminta kata sandi. String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum. SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien tidak punya transaksi yang mencakup lebih dari satu pernyataan. Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose.",
+        body: "Node yang dimulai dengan `-redis` atau `-postgres` menjawab klien Redis atau driver Postgres di alamat lokal. Keduanya tidak meminta kata sandi. Program Linux di dalam aplikasi menjangkau keduanya dengan klien atau driver yang sudah dipakainya, di `DATABASE_URL` dan `REDIS_URL`. Di dalam aplikasi, driver Postgres punya transaksi sungguhan dengan `BEGIN`, `COMMIT`, `ROLLBACK`, dan savepoint; jika koneksi lain menulis di antaranya, `COMMIT` gagal dengan `40001` dan program mengulanginya. String, hash, set, sorted set, list, penghitung, masa berlaku, dan transaksi berfungsi di Redis; stream, publish dan subscribe, skrip, dan `BLPOP` belum. SQL Postgres-nya adalah SQL SQLite, jadi `\\d` dan katalog Postgres tidak ada, dan klien dari luar tidak punya transaksi yang mencakup lebih dari satu pernyataan. Untuk peladen Postgres sungguhan, pakai image resmi `postgres` dalam berkas compose.",
         labels: ["Perintah: mulai node dengan Redis, simpan dan ambil nilai", "Perintah: mulai node dengan Postgres, buat tabel dengan psql"],
+      },
+      {
+        title: "API S3",
+        body: `Node juga menjawab API S3, di \`/_serv/s3\` pada alamat layanannya, dengan gaya path. Perintah \`aws\` membuat bucket, mengunggah dan mengunduh berkas, menampilkan daftarnya, dan menghapusnya. Objek berisi paling banyak ${S3_OBJECT_MIB} MiB, dan menaruh objek yang sama lagi tidak menulis apa pun. Unggahan per bagian belum berfungsi, jadi naikkan \`multipart_threshold\` perintah \`aws\` untuk berkas di atas ${S3_PARTS_MIB} MiB. Salinan, tag, versi, kunci akses, dan objek privat belum berfungsi, dan \`aws s3 sync\` mengirim setiap berkas setiap kali.`,
+        labels: [],
+      },
+      {
+        title: "Banyak aplikasi dalam satu node",
+        body: "`serv host` menjalankan satu node untuk banyak aplikasi yang sudah ada di blockchain, masing-masing di namanya sendiri. Aplikasinya ditulis dalam sebuah berkas, satu per baris, beserta akun pemiliknya jika itu bukan akun node tersebut. Tambahkan satu baris dan aplikasi itu mulai; hapus satu baris dan aplikasi itu berhenti, sementara aplikasi lain terus berjalan. Selama blockchain tidak menjawab, pembacaan tetap berjalan dan penulisan menunggu. Semua aplikasi di sebuah node menulis dengan satu akun, transaksinya satu per satu, bergantian.",
+        labels: ["Perintah: tulis dua aplikasi dalam berkas, jalankan satu node untuk keduanya, buka salah satunya"],
       },
     ],
   },
@@ -728,6 +762,7 @@ const id: Copy = {
     next: "Lalu jalankan guestbook:",
     nextLabel: "Perintah: jalankan contoh guestbook",
     note: "Halamannya terbuka di `http://127.0.0.1:7378`. Untuk memakai blockchain, jalankan blockchain lokal dengan `anvil` dari Foundry dan sebut di bawah `chain:` pada `serv.yaml`; kunci privat akun yang membayar penulisan dibaca dari `SERV_KEY`.",
+    deploy: "`serv deploy` memberi node yang sedang berjalan, di alamat layanannya, kode baru untuk aplikasinya: WebAssembly, program Linux untuk RISC-V, paket, atau arsip image kontainer. Node itu menulisnya ke blockchain, lalu setiap node aplikasi itu menjalankannya. Kode yang ditolak pemeriksaan node sudah ditolak lebih dulu, beserta alasannya, dan node tidak menerima apa pun.",
     licence: "Kode sumbernya ada di GitHub, dan berkas `LICENSE` di repositori adalah GNU Affero General Public License versi 3.",
     agentLead: "Untuk agen AI:",
     agentLink: "skill Serv di repositori",

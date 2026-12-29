@@ -154,6 +154,7 @@ export function buildLlmsFull(): string {
       c.get.next,
       commands(RUN_COMMANDS, c.get.nextLabel),
       c.get.note,
+      c.get.deploy,
       c.get.licence,
       `${c.get.agentLead} [${c.get.agentLink}](${SKILL_URL}).`,
     ),
