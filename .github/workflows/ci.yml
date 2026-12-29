@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/serv
-          ref: 36d85b0fff70276ae3e832d1cd77f4da2b07dcdc
+          ref: 5b801340280eb02a512cf6e366e100b8047e3c31
           path: serv-cli
           persist-credentials: false
       - run: pnpm test

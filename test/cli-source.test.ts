@@ -14,10 +14,11 @@ import {
   HOST_STEPS,
   LINUX_STEPS,
   READERS_LINES,
+  REQUEST_STEPS_MILLIONS,
   S3_OBJECT_MIB,
   S3_PARTS_MIB,
+  S3_STEPS,
   SIZE_COUNT,
-  STEPS_PER_SECOND,
 } from "../lib/landing/copy"
 import { cliDir, haveCli, source } from "./cli-checkout"
 import { servCommandsIn } from "./support"
@@ -95,7 +96,7 @@ run("the commands and flags on the page exist in serv", () => {
     // The sentences that carry these numbers are also tied to their phrases by test/page-facts.test.ts;
     // this reads the constants themselves, so a change of the number alone fails here.
     expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`(filled up to about ${SIZE_COUNT} sizes)`)
-    expect(source("README.md").replace(/\s+/g, " ")).toContain(`About ${STEPS_PER_SECOND} million steps a second: far slower than a real processor.`)
+    expect(source("README.md").replace(/\s+/g, " ")).toContain(`${REQUEST_STEPS_MILLIONS} million of them take about ten to twenty seconds.`)
     expect(source("docs/compatibility.md").replace(/\s+/g, " ")).toContain(`Objects up to ${S3_OBJECT_MIB} MiB; the \`aws\` command sends a file above ${S3_PARTS_MIB} MiB in parts`)
   })
 
@@ -164,6 +165,11 @@ run("the file and the sample on the page are the example's own", () => {
     expect(run.output?.[3]).toBe("state: exited with code 0")
     expect(LINUX_STEPS[0].command).toBe("GOOS=linux GOARCH=riscv64 CGO_ENABLED=0 go build -o app .")
     expect(source("README.md")).toContain("GOOS=linux GOARCH=riscv64 CGO_ENABLED=0 go build -o app .")
+  })
+
+  it("shows the S3 command as the README writes it", () => {
+    expect(S3_STEPS.map((s) => s.command)).toEqual(["curl -X PUT -d 'meow' http://127.0.0.1:7377/_serv/s3/photos/cat.txt"])
+    expect(source("README.md")).toContain(S3_STEPS[0].command)
   })
 
   it("shows the answers of the services in the shapes the node writes", () => {

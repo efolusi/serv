@@ -209,31 +209,26 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <Stage className="sv-stage" art={<RunsArt />} />
             </div>
             <ul className="sv-entries">
-              {c.runs.entries.map((entry, index) => {
-                const boxes = ENTRY_BOXES[index]
-                return (
-                  <li key={entry.title} className={boxes.length ? "sv-entry" : "sv-entry sv-entry--plain"}>
-                    <div className="sv-entry__text">
-                      <h3>{entry.title}</h3>
-                      <p>
-                        <Inline text={entry.body} />
-                      </p>
-                      {entry.more ? (
-                        <a className="sv-more" href={entry.more.href}>
-                          {entry.more.label}
-                        </a>
-                      ) : null}
-                    </div>
-                    {boxes.length ? (
-                      <div className="sv-entry__boxes">
-                        {boxes.map((spec, at) => (
-                          <Box key={at} spec={spec} label={entry.labels[at]} c={c} />
-                        ))}
-                      </div>
+              {c.runs.entries.map((entry, index) => (
+                <li key={entry.title} className="sv-entry">
+                  <div className="sv-entry__text">
+                    <h3>{entry.title}</h3>
+                    <p>
+                      <Inline text={entry.body} />
+                    </p>
+                    {entry.more ? (
+                      <a className="sv-more" href={entry.more.href}>
+                        {entry.more.label}
+                      </a>
                     ) : null}
-                  </li>
-                )
-              })}
+                  </div>
+                  <div className="sv-entry__boxes">
+                    {ENTRY_BOXES[index].map((spec, at) => (
+                      <Box key={at} spec={spec} label={entry.labels[at]} c={c} />
+                    ))}
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         </section>

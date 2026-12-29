@@ -47,7 +47,10 @@ const NUMBER_WORDS: Record<Lang, Record<string, string>> = {
 }
 /** The numbers a text states outside code: digits as written, and number words as their value. */
 function numbersOf(text: string, lang: Lang): string[] {
-  const words = wordsOf(text.replace(/`[^`]*`/g, " "))
+  let prose = text.replace(/`[^`]*`/g, " ")
+  // "dua puluh" is one number, 20: read word by word it would be a 2.
+  if (lang === "id") prose = prose.replace(/\b(\p{L}+) puluh\b/giu, (all, unit: string) => (NUMBER_WORDS.id[unit.toLowerCase()] ? `${NUMBER_WORDS.id[unit.toLowerCase()]}0` : all))
+  const words = wordsOf(prose)
   return words.flatMap((word) => {
     if (/^\d+(?:[.,]\d+)*$/.test(word)) return [word]
     const value = NUMBER_WORDS[lang][word.toLowerCase()]
