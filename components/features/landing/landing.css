@@ -134,6 +134,7 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
 /* The header standard: the nav beside the logo, links 4 px apart with 10 x 14 px padding. */
 .sv-nav { display: flex; align-items: center; gap: 4px; }
 .sv-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 10px 14px;
@@ -147,6 +148,9 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
 .sv-nav a:hover { background: var(--surface-sunken); color: var(--text-primary); }
 /* The current page: a light rounded ground only, the link's own corner; no underline, no bar. */
 .sv-nav a[aria-current="page"] { background: var(--surface-sunken); color: var(--text-primary); }
+/* Docs says where it leads, as the tools do: a tooltip on hover and on keyboard focus in the bar ("README on GitHub",
+   and on the Indonesian page that it is in English; .sv-tip below, so the link is the tooltip's box). A visible suffix
+   in the bar would push the fold of the header. */
 
 /* The tools: language, theme, GitHub, Download, 8 px apart, each 44 px high. Theme and GitHub are
    44 x 44 boxes; the language box is at least 44 wide. The edge is Meridian's --border-control (3:1
@@ -206,8 +210,10 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
 }
 @media (hover: hover) {
   .sv-tool:hover .sv-tip { opacity: 1; }
+  .sv-nav a:hover .sv-tip { opacity: 1; }
 }
 .sv-tool:focus-visible .sv-tip { opacity: 1; }
+.sv-nav a:focus-visible .sv-tip { opacity: 1; }
 /* The theme switch: its icon and its name are the pair that fits the theme on <html>, which the script in <head>
    sets before the first paint (lib/theme.ts); with no script, the device's theme decides. So the switch is right
    from the first frame, before React runs (components/features/landing/landing-theme-toggle.tsx). */
@@ -253,6 +259,10 @@ a.sv-tool--download:hover { border-color: transparent; background: var(--accent-
 .sv-hero-band .ef-hero-accent { vertical-align: top; }
 .sv-hero-band .ef-hero__proof { color: var(--tone-band-strong-muted); }
 .sv-hero-band .ef-hero__proof [data-slot="icon"] { flex: none; }
+/* The caption of the thread: what the picture shows, and that Serv needs no agent. It stands under the thread, in
+   the muted ink of the band, at the size of the proof line. */
+.sv-hero-figure { margin: 0; }
+.sv-hero-cap { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: 1.55; color: var(--tone-band-strong-muted); }
 /* The output of serv up inside the thread: every word of it, never cut. Meridian's Terminal keeps a
    long line on one line and scrolls; here, by decision, a line longer than the thread wraps with a hanging indent: its
    continuation stands 2 characters in, under its text, so a wrap never reads as a new line of output. It wraps between
@@ -368,7 +378,7 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 .sv-art__deal--6 { transition-delay: 1080ms; }
 /* The lock of Private: its shackle starts open, above the body, and drops shut. */
 .sv-art__deal--seal { transition-delay: 300ms; }
-/* The program of Download: built from the source, it drops onto the computer. */
+/* The program of the build section: built from the source, it drops onto the computer. */
 .sv-art__deal--drop { transition-delay: 300ms; }
 .sv-entry h3, .sv-seal h3, .sv-private__key h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
 .sv-log { padding: 24px; border: 1px solid var(--border-default); border-radius: 16px; background: var(--surface-card); }
@@ -430,7 +440,7 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 .sv-stack { display: grid; gap: 12px; }
 
 /* ── Pricing: the money facts, one list under the head ── */
-/* Pricing follows its sibling sections (What runs today, Private, Limits, Download): the head stands beside its
+/* Pricing follows its sibling sections (What runs today, Private, Limits, Build from source): the head stands beside its
    picture, and what the section holds runs under both across the whole width. Its three lines stand in one row of
    three, so no column ends before its neighbour and the dividers are at one height; one column on a tablet and a
    phone, where every sibling list stacks too. */
@@ -448,7 +458,7 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
    above the title it belongs to, as a block of its own, so no line box adds space under it. */
 .sv-soon { display: flex; width: fit-content; margin: 0 0 var(--space-3); }
 .sv-soon svg, .sv-release svg { flex: none; display: block; }
-/* The release mark of the Download section: the word, then the Coming soon badge, --space-4 under the lede. */
+/* The release mark of the build section: the word, then the Coming soon badge, --space-4 under the lede. */
 .sv-release { display: flex; align-items: center; gap: 8px; margin: var(--space-4) 0 0; font-size: 14px; font-weight: 600; line-height: 21px; color: var(--text-primary); }
 
 /* ── Build: under the head, the commands beside their notes ── */
@@ -456,7 +466,16 @@ a.sv-more, a.sv-more:hover { color: var(--text-primary); }
 .sv-get > * { min-width: 0; }
 .sv-get__boxes { display: grid; gap: 12px; }
 .sv-get__notes .sv-note:first-child { margin-top: 0; }
+/* The note under the guestbook's box: the grid's gap is its space. */
+.sv-get__boxes .sv-note--after { margin-top: 0; }
 .sv-next { margin-top: 12px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+/* The two parts after the guestbook, in the same column: a local chain as numbered steps, and new code for a running
+   node. A step list is a sequence, so its numbers stay. */
+.sv-get__title { margin-top: 20px; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.sv-steps { margin: 0; padding-left: 1.5em; list-style: decimal; }
+.sv-steps li { padding: 4px 0; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+.sv-steps li::marker { color: var(--text-muted); }
+.sv-steps a, .sv-steps a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Closer band: the one centred section ────────────────── */
 /* The actions of the closing band and of the 404: centred, wrapping. */
@@ -527,7 +546,7 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
 }
 @media (max-width: 859.98px) {
   /* The bar of a phone: the logo with its word, and the menu button. The bar does not stick, so it
-     never holds a slice of a small screen; the menu opens under it: the links as rows, Download at
+     never holds a slice of a small screen; the menu opens under it: the links as rows, the filled tool at
      full width, then the language, theme and GitHub in one row. */
   .sv { --sv-nav-h: 56px; }
   .sv-header { position: relative; }
@@ -561,6 +580,20 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
     line-height: 24px;
   }
   .sv-menu__nav a[aria-current="page"] { font-weight: 600; }
+  /* In a menu row, where nothing hovers, the Docs tooltip stands after the word as plain, quieter text. */
+  .sv-menu__nav .sv-tip {
+    position: static;
+    margin-left: 8px;
+    padding: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 24px;
+    white-space: normal;
+    opacity: 1;
+    transform: none;
+  }
   .sv-menu__nav a, .sv-menu__nav a:hover { color: var(--text-primary); }
   .sv-menu__panel .sv-tool--download { width: 100%; }
   .sv-menu__tools { display: flex; gap: 8px; }
@@ -570,6 +603,9 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
   .sv-footer__brand { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
+  /* Meridian's Hero shows a phone the title, the visual, the buttons, then the lead (CSS order). Here the lead, the
+     sentence that says what Serv is, comes right under the title and before the thread; the buttons stay under it. */
+  .sv-hero-band .ef-hero[data-visual] .ef-hero__sub { order: 0; }
   .sv-wrap { padding: 0 16px; }
   .sv-sec { padding-block: 32px; }
   .sv-cards { padding-top: var(--space-8); }
@@ -599,7 +635,7 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
   .sv-node h3 { font-size: 16px; }
   .sv-facts > div { padding: 14px 0; }
   .sv-entry { gap: 12px; padding: 18px 0; }
-  .sv-entry p, .sv-private__key p, .sv-list li, .sv-next { font-size: 14px; line-height: 1.55; }
+  .sv-entry p, .sv-private__key p, .sv-list li, .sv-next, .sv-steps li { font-size: 14px; line-height: 1.55; }
   .sv-entry p, .sv-private__key p { margin-top: 6px; }
   .sv-entry__boxes, .sv-get__boxes { gap: 10px; }
   .sv-list li { padding: 8px 0; }

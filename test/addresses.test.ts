@@ -16,7 +16,7 @@ import { leaves } from "./support"
 const HOSTS = new Set([
   "serv.efolusi.com", // this site
   "efolusi.com", // the company, the terms and the privacy policy
-  "github.com", // the source, the issues, the licence, the docs, the agent skill
+  "github.com", // the source, the issues, the licence, the docs, the agent skill, Foundry (answered 200 on 2026-12-30)
   "static.cloudflareinsights.com", // Cloudflare Web Analytics beacon, allowed by the CSP
   "cloudflareinsights.com", // where the beacon posts, allowed by the CSP
 ])
@@ -95,7 +95,7 @@ describe("addresses", () => {
     // copy.ts spells the clone address a person types and nothing else of the kind.
     expect(spelled).toEqual(["lib/landing/copy.ts"])
     const written = readFileSync("lib/landing/copy.ts", "utf8").match(/https?:\/\/[^\s"`')]+/g)
-    expect(written?.filter((url) => !isOwnAddress(url))).toEqual(["https://github.com/sgnd/serv.git"])
+    expect(written?.filter((url) => !isOwnAddress(url))).toEqual(["https://github.com/sgnd/serv"])
   })
 
   it("reads an address of this computer with the punctuation after it, and no other host as one", () => {

@@ -1,14 +1,16 @@
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   BUILD_COMMANDS,
-  CHECKED_VERSION,
+  CHAIN_LINES,
   COMPOSE_STEPS,
+  DEPLOY_STEPS,
   FILE_LINES,
   GO_VERSION,
   HERO_UP,
   GUESTBOOK_ENTRIES,
+  GUESTBOOK_SITE_FILES,
   HOST_STEPS,
   LINUX_STEPS,
   READERS_LINES,
@@ -52,6 +54,12 @@ run("the commands and flags on the page exist in serv", () => {
   it("only name flags that those commands read, and the defaults the page leans on", () => {
     expect(flagsOf("cmd/serv/main.go", "dev").sort()).toEqual(["addr", "app", "postgres", "redis", "services"])
     expect(flagsOf("cmd/serv/main.go", "up")).toEqual(["f"])
+    // `serv deploy` reads one flag, -node, whose default is the services address of `serv dev`; the file is the one the
+    // command's own message names.
+    expect(flagsOf("cmd/serv/main.go", "deploy")).toEqual(["node"])
+    expect(source("cmd/serv/main.go")).toContain('fs.String("node", "http://127.0.0.1:7377", "address of the services of a running node")')
+    expect(source("cmd/serv/main.go")).toContain('"give one file: serv deploy app.wasm, or image.tar"')
+    expect(DEPLOY_STEPS[0].command).toBe("serv deploy -node http://127.0.0.1:7377 app.wasm")
     const main = source("cmd/serv/main.go")
     // `serv dev` serves visitors at 7378 and the services at 7377: the addresses of the commands on the page.
     expect(main).toContain('fs.String("addr", "127.0.0.1:7378", "address to listen on")')
@@ -68,18 +76,18 @@ run("the commands and flags on the page exist in serv", () => {
     }
   })
 
-  it("print the version the page names, and build with the Go the module asks for", () => {
-    expect(source("cmd/serv/main.go")).toContain(`const version = "${CHECKED_VERSION.slice(1)}"`)
+  it("build as the README does, with the Go the module asks for, and print a version", () => {
     expect(source("cmd/serv/main.go")).toContain('fmt.Fprintln(stdout, "v"+version)')
     expect(source("go.mod")).toMatch(new RegExp(`^go ${GO_VERSION.replaceAll(".", "\\.")}$`, "m"))
     expect(source("go.mod")).toMatch(/^module github\.com\/sgnd\/serv$/m)
     expect(source("README.md")).toContain(`Needs Go ${GO_VERSION} or newer.`)
-    // The README of that commit has no build line: the skill of the repository names `go build ./cmd/serv`
-    // and `serv version`, and the module path is the address that `git clone` takes.
-    expect(source("skills/serv/SKILL.md")).toContain("`serv version` tells whether it is there. From the source: `go build ./cmd/serv`.")
-    // The build command of the page is `go build` of the one `main` package, under cmd/serv.
-    expect(BUILD_COMMANDS[0]).toBe("git clone https://github.com/sgnd/serv.git")
-    expect(BUILD_COMMANDS[1]).toBe("cd serv && go build -o serv ./cmd/serv")
+    // The first three lines of the page are the README's own, in its order ("Try it").
+    expect(source("README.md")).toContain(BUILD_COMMANDS.slice(0, 3).join("\n"))
+    // `go install` of the one `main` package writes `serv` to the bin folder of GOPATH (when GOBIN is not set); the
+    // page puts that folder on the PATH, then calls `serv` bare, as the README's later examples do.
+    expect(BUILD_COMMANDS[3]).toBe('export PATH="$(go env GOPATH)/bin:$PATH"')
+    expect(BUILD_COMMANDS[4]).toBe("serv version")
+    expect(source("README.md")).toContain("serv host -rpc <url> -contract 0x... -apps apps.txt")
     expect(existsSync(join(cliDir, "cmd/serv/main.go"))).toBe(true)
   })
 
@@ -101,6 +109,10 @@ run("the commands and flags on the page exist in serv", () => {
 })
 
 run("the file and the sample on the page are the example's own", () => {
+  it("shows the chain block of serv.yaml as the README writes it", () => {
+    expect(source("README.md")).toContain(["```yaml", ...CHAIN_LINES, "```"].join("\n"))
+  })
+
   it("shows the readers of an app as the README writes them", () => {
     // The file lines keep their indentation, so they are read from the text as it is written.
     expect(source("README.md")).toContain(READERS_LINES.join("\n"))
@@ -123,9 +135,15 @@ run("the file and the sample on the page are the example's own", () => {
     expect(up.command).toBe("serv up")
     expect(up.output?.[0]).toMatch(/^serv: guestbook: code deployed, \d+ bytes, hash [0-9a-f]{8}…[0-9a-f]{8}$/)
     expect(main).toContain('"serv: %s: code deployed, %d bytes, hash %x\\n"')
-    // The thread says the count in a sentence too: it is this line's number, written by hand here.
+    // The thread says the counts in a sentence too: they are this line's numbers, written by hand here.
+    expect(GUESTBOOK_SITE_FILES).toBe(3)
     expect(GUESTBOOK_ENTRIES).toBe(6)
     expect(up.output?.[1]).toBe("serv: guestbook: site of 3 files, 6 entries written")
+    // Six entries for three files: each file is its blob and its place in the site. The code is not among them.
+    const node = source("internal/node/node.go")
+    expect(node).toContain("write(state.EncodeBlobPut(chunk))")
+    expect(node).toContain("write(state.EncodeSitePut(path, f.ContentType, parts))")
+    expect(readdirSync(join(cliDir, "examples/guestbook/site"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())).toHaveLength(GUESTBOOK_SITE_FILES)
     expect(main).toContain('"serv: %s: site of %d files, %d entries written\\n"')
     expect(up.output?.[2]).toBe('serv: http://127.0.0.1:7378, app "guestbook", chain in memory (lost on exit)')
     expect(main).toContain('"serv: http://%s, %s\\n"')

@@ -1,4 +1,5 @@
 import { Icon } from "@efolusi/meridian/icons/Icon.js"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
 import { githubGlyph } from "@efolusi/meridian/icons/github.js"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { LandingThemeToggle } from "@/components/features/landing/landing-theme-toggle"
@@ -10,13 +11,14 @@ import { PATHS, type Copy } from "@/lib/landing/copy"
  * The header of every Efolusi product site, as the one header standard draws it (2026-12-26), built by
  * hand until Meridian's SiteHeader carries the tools. In order: the logo with its word; the nav
  * (Product, Pricing, Docs; Compare waits until Serv has a page to compare it); the tools (the language,
- * the theme, GitHub as its icon alone, one filled Download). Every tool is 44 px high; theme and
+ * the theme, GitHub as its icon alone, one filled tool in the Download place, labelled with what it does: Build from
+ * source, since there is no release to download). Every tool is 44 px high; theme and
  * GitHub are 44 x 44 boxes. A tool without visible text says its name in a tooltip, shown on hover and
  * on keyboard focus. Below the fold (landing.css) the bar holds the logo and the menu button, and the menu holds the
- * links as rows, Download at full width, then the language, theme and GitHub in one row.
+ * links as rows, the filled tool at full width, then the language, theme and GitHub in one row.
  *
- * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the docs
- * folder of the repository, Download the section that builds Serv from source (there is no release).
+ * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the README of
+ * the repository (the guide, which links the two docs), the filled tool the section that builds Serv from source.
  */
 
 function GlobeIcon() {
@@ -33,12 +35,12 @@ function GitHubIcon() {
   return <Icon name={githubGlyph} size={20} />
 }
 
-function DownloadIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-    </svg>
-  )
+/**
+ * The glyph of the filled tool: Meridian's code glyph. The header standard draws a download arrow there; Serv has no
+ * download until a release exists, and its tool builds from source, so the arrow would promise what the label denies.
+ */
+function BuildIcon() {
+  return <Icon name={codeGlyph} size={20} />
 }
 
 /** The three links. On the landing page itself (no `base`), Product is the page shown: aria-current. */
@@ -51,6 +53,9 @@ function NavLinks({ c, base }: { c: Copy; base: string }) {
       <a href={`${base}#pricing`}>{c.header.nav.pricing}</a>
       <a href={DOCS_URL} aria-label={c.header.docsName}>
         {c.header.nav.docs}
+        <span className="sv-tip" aria-hidden="true">
+          {c.header.docsTip}
+        </span>
       </a>
     </>
   )
@@ -82,7 +87,7 @@ function Tools({ c }: { c: Copy }) {
 function Download({ c, base }: { c: Copy; base: string }) {
   return (
     <a href={`${base}#get`} className="sv-tool sv-tool--download">
-      <DownloadIcon />
+      <BuildIcon />
       {c.header.download}
     </a>
   )

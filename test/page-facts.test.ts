@@ -10,7 +10,7 @@ import { leaves } from "./support"
 
 /** Text of the page that makes no claim: names of controls, labels, links, errors, the footer's lists. */
 const CHROME =
-  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|cli|marks|madeIn)|hero\.(before|accent|after|build|github|thread\.(label|person|agent|upWhere|result|approved))|cards\.\d+\.href|band\.(before|accent|after)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|releases|label|nextLabel|next|agentLead|agentLink)|limits\.(title|soon)|pricing\.(title|licenceLink))/
+  /^(htmlLang|ogLocale|header\.|errors\.|notFound\.|footer\.(product|project|legal|cli|licence|marks|madeIn)|hero\.(before|accent|after|build|github|thread\.(label|person|agent|upWhere|result|approved))|cards\.\d+\.href|band\.(before|accent|after)|how\.(logTitle|replay)|runs\.title|runs\.entries\.\d+\.(labels|more)|private\.(keyTitle|keyLabel|readersLabel|sealedTitle|visibleTitle)|get\.(title|releases|label|nextLabel|next|agentLead|agentLink|chain\.(title|foundry|fileLabel)|deploy\.(title|label))|limits\.(title|soon)|pricing\.(title|licenceLink))/
 
 const sentences = (value: string) => value.split(/(?<=[.!?])\s+/)
 
@@ -69,7 +69,7 @@ describe("the claims of the page", () => {
   it("keep to a few that no phrase of the source carries", () => {
     // Each is an absence or a fact of the brand; the others are all tied to a phrase.
     const bySayingOnly = FACTS.filter((fact) => fact.src.length === 0).map((fact) => fact.key)
-    expect(bySayingOnly).toEqual(["no-release-no-service-no-token", "limits-at-the-checked-commit"])
+    expect(bySayingOnly).toEqual(["no-release-no-token-no-dashboard", "limits-lede"])
   })
 
   it.each(LANGS)("are exactly the sentences of the page, no more and no fewer (%s)", (lang) => {
@@ -119,13 +119,13 @@ const OFFER = {
  */
 const DENIALS: Record<Lang, readonly string[]> = {
   en: [
-    "There is no token to buy and no hosted service.",
-    "There is no dashboard.",
+    "There is no token to buy and no dashboard.",
+    "There is no hosted service; the commercial licence file allows PT Efolusi Dunia Teknologi to build paid products and services on Serv, such as a cloud service.",
     "Rent is paid by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.",
   ],
   id: [
-    "Tidak ada token untuk dibeli dan tidak ada layanan terkelola.",
-    "Tidak ada dasbor.",
+    "Tidak ada token untuk dibeli dan tidak ada dasbor.",
+    "Tidak ada layanan terkelola; berkas lisensi komersial mengizinkan PT Efolusi Dunia Teknologi membangun produk dan layanan berbayar di atas Serv, misalnya layanan cloud.",
     "Sewa dibayar per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan.",
   ],
 }

@@ -44,7 +44,7 @@ export const FACTS: readonly Fact[] = [
     key: "ordered-log-on-evm-chain",
     say: [
       ["Every write goes into an ordered log on an EVM chain.", "Setiap penulisan masuk ke log berurutan di blockchain EVM."],
-      ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi dan basis datanya dari log berurutan di blockchain EVM."],
+      ["Open-source software that runs an app, its database and its files from an ordered log on an EVM chain.", "Perangkat lunak sumber terbuka yang menjalankan aplikasi, basis datanya, dan berkasnya dari log berurutan di blockchain EVM."],
     ],
     src: [
       ["README.md", "Serv keeps one ordered log of writes per app on the chain"],
@@ -88,20 +88,18 @@ export const FACTS: readonly Fact[] = [
   {
     key: "checked-on-a-local-chain-only",
     say: [
-      ["Serv v0.22.0 is checked on a local chain only.", "Serv v0.22.0 diperiksa di blockchain lokal saja."],
+      ["Serv is checked on a local chain only.", "Serv diperiksa di blockchain lokal saja."],
       ["Checked on a local chain only.", "Diperiksa di blockchain lokal saja."],
     ],
     src: [
-      ["docs/compatibility.md", "State: v0.22.0, checked on a local chain only."],
-      ["cmd/serv/main.go", "const version = \"0.22.0\""],
+      ["README.md", "Checked on a local EVM chain only."],
+      ["docs/compatibility.md", "checked on a local chain only."],
     ],
-    by: "v0.22.0 is what `serv version` prints at CHECKED_COMMIT 36d85b0 (test/cli-source.test.ts), the commit CI checks out (test/ci.test.ts); the page names the version, not the commit",
   },
   {
-    key: "no-release-no-service-no-token",
+    key: "no-release-no-token-no-dashboard",
     say: [
-      ["There is no token to buy and no hosted service.", "Tidak ada token untuk dibeli dan tidak ada layanan terkelola."],
-      ["There is no dashboard.", "Tidak ada dasbor."],
+      ["There is no token to buy and no dashboard.", "Tidak ada token untuk dibeli dan tidak ada dasbor."],
       ["A tagged release and an installer", "Rilis bertag dan pemasang"],
     ],
     src: [],
@@ -109,12 +107,26 @@ export const FACTS: readonly Fact[] = [
     none: ["dashboard","pricing|billing|checkout|invoice","^contracts/[^/]*Token\\.sol$","(^|/)install(er)?\\.(sh|ps1)$|goreleaser"],
   },
   {
-    key: "limits-at-the-checked-commit",
+    key: "no-hosted-service",
     say: [
-      ["The limits of Serv v0.22.0, and the parts that are coming soon.", "Batasan Serv v0.22.0, dan bagian yang segera hadir."],
+      [
+        "There is no hosted service; the commercial licence file allows PT Efolusi Dunia Teknologi to build paid products and services on Serv, such as a cloud service.",
+        "Tidak ada layanan terkelola; berkas lisensi komersial mengizinkan PT Efolusi Dunia Teknologi membangun produk dan layanan berbayar di atas Serv, misalnya layanan cloud.",
+      ],
+    ],
+    src: [
+      ["COMMERCIAL_LICENSE.md", "PT Efolusi Dunia Teknologi may:"],
+      ["COMMERCIAL_LICENSE.md", "build serv, or part of it, into paid products and services, such as apps and a cloud service;"],
+    ],
+    by: "no hosted service: the tree has no file of one (the absence patterns of no-release-no-token-no-dashboard); the licence file names a cloud service only as a use the company may make",
+  },
+  {
+    key: "limits-lede",
+    say: [
+      ["The limits of Serv, and the parts that are coming soon.", "Batasan Serv, dan bagian yang segera hadir."],
     ],
     src: [],
-    by: "v0.22.0 is what `serv version` prints at CHECKED_COMMIT 36d85b0 (test/cli-source.test.ts), the commit CI checks out (test/ci.test.ts); the page names the version, not the commit",
+    by: "the lead of its section: what follows under it is the list of limits and of the parts coming soon",
   },
   {
     key: "nothing-of-value",
@@ -140,17 +152,36 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["I'll try it on a chain held in memory.", "Saya akan mencobanya dulu di blockchain yang disimpan di memori."],
       [
-        "Serv checked the code before it wrote anything, then wrote 6 entries to the log.",
-        "Serv memeriksa kodenya sebelum menulis apa pun, lalu menulis 6 entri ke log.",
+        "Serv checked the code before it wrote anything, then wrote the code, and the 3 files of the site in 6 entries.",
+        "Serv memeriksa kodenya sebelum menulis apa pun, lalu menulis kodenya, dan 3 berkas situsnya dalam 6 entri.",
       ],
     ],
     src: [
       ["skills/serv/SKILL.md", "Without a chain in the file everything is in memory and gone when serv stops: use that to try things."],
       ["README.md", "Absent: a chain held in memory, lost on exit"],
       ["README.md", "`serv up` checks the code of every app before it writes anything"],
+      ["cmd/serv/main.go", "code deployed, %d bytes, hash %x"],
       ["cmd/serv/main.go", "site of %d files, %d entries written"],
+      // Each file of the site is two entries, its blob and its place in the site; the code is written apart.
+      ["internal/node/node.go", "if err := write(state.EncodeBlobPut(chunk)); err != nil {"],
+      ["internal/node/node.go", "if err := write(state.EncodeSitePut(path, f.ContentType, parts)); err != nil {"],
     ],
-    by: "6 is the count `serv up` printed for examples/guestbook on a chain held in memory (HERO_UP, the ToolCall of the thread; test/cli-source.test.ts)",
+    by: "3 files and 6 entries are the counts `serv up` printed for the site of examples/guestbook on a chain held in memory (HERO_UP, the ToolCall of the thread; test/cli-source.test.ts); the code went to the log apart, in the line before",
+  },
+  {
+    key: "thread-caption",
+    say: [
+      [
+        "The picture shows an AI agent that uses the Serv skill and runs `serv up` for you.",
+        "Gambar ini menunjukkan agen AI yang memakai skill Serv dan menjalankan `serv up` untuk Anda.",
+      ],
+      ["Serv needs no agent: you can type the same commands yourself.", "Serv tidak memerlukan agen: Anda bisa mengetik sendiri perintah yang sama."],
+    ],
+    src: [
+      ["README.md", "teaches an AI agent to use Serv"],
+      ["README.md", "`serv up` reads a file that names the app, its code and its static site"],
+    ],
+    by: "the agent is optional: the build section of the page types the same commands by hand (BUILD_COMMANDS, RUN_COMMANDS), and serv runs them with no agent",
   },
   {
     key: "thread-ask-before-a-chain",
@@ -271,9 +302,13 @@ export const FACTS: readonly Fact[] = [
     ],
   },
   {
-    key: "four-kinds-and-the-services",
+    key: "three-kinds-and-the-services",
     say: [
-      ["Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
+      [
+        "Three kinds of app run today: Go compiled to WebAssembly, a Linux program, and a container image or a compose file.",
+        "Tiga jenis aplikasi sudah berjalan: Go yang dikompilasi ke WebAssembly, program Linux, serta image kontainer atau berkas compose.",
+      ],
+      ["Each gets SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Masing-masing mendapat SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
       ["One node can also serve many apps that are on the chain.", "Satu node juga bisa melayani banyak aplikasi yang ada di blockchain."],
     ],
     src: [
@@ -288,7 +323,7 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "| Files of a program | works |"],
       ["docs/compatibility.md", "| SQL: SQLite | works |"],
     ],
-    by: "four kinds: the four rows of the kinds of app above (Go to WebAssembly, a Go program, a container image, a compose file)",
+    by: "three kinds: the three headings of the kinds of app under the lead (Go compiled to WebAssembly, a Linux program, container images and compose files), each a row or two of the Apps table",
   },
   {
     key: "go-wasm-app",
@@ -310,13 +345,18 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["A Linux program", "Program Linux"],
       ["A statically linked program for 64-bit RISC-V, such as a Go server built on `net/http`.", "Program RISC-V 64-bit yang ditautkan secara statis, misalnya peladen Go berbasis `net/http`."],
-      ["Go programs run today; other languages are coming soon.", "Program Go sudah berjalan; bahasa lain segera hadir."],
+      [
+        "Go programs run today; Python and Node.js run from a container image, below; programs in Rust, C, PHP, Ruby, Java and .NET are coming soon.",
+        "Program Go sudah berjalan; Python dan Node.js berjalan dari image kontainer, di bawah; program Rust, C, PHP, Ruby, Java, dan .NET segera hadir.",
+      ],
       ["It runs in Serv's own machine, which answers the system calls itself.", "Program berjalan di mesin milik Serv sendiri, yang menjawab sendiri panggilan sistemnya."],
     ],
     src: [
       ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works | Built for Linux on RISC-V, statically linked. Either a server that listens on a port"],
       ["docs/compatibility.md", "| Rust, C, C++, Zig | not yet |"],
       ["docs/compatibility.md", "| PHP, Ruby, Java, .NET | not yet | Not tried."],
+      ["docs/compatibility.md", "| Python | works, in part |"],
+      ["docs/compatibility.md", "| Node.js | works, in part |"],
       ["docs/design.md", "Serv's own RISC-V machine answers Linux system calls itself"],
       ["docs/design.md", "statically linked ELF file for 64-bit RISC-V"],
     ],
@@ -345,7 +385,10 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["Container images and compose files", "Image kontainer dan berkas compose"],
       ["From an ordinary Dockerfile, or a `docker-compose.yml` whose services become one app.", "Dari Dockerfile biasa, atau `docker-compose.yml` yang layanannya menjadi satu aplikasi."],
-      ["Images of Python 3.13 and Node.js 22 run as they are; packages from pip or npm, and frameworks, are coming soon.", "Image Python 3.13 dan Node.js 22 berjalan apa adanya; paket pip atau npm, dan kerangka kerja, segera hadir."],
+      [
+        "Python 3.13 runs from its official image as it is, and Node.js 22 as the package of Alpine 3.22, since no official Node.js image exists for `linux/riscv64`; packages from pip or npm, and frameworks, are coming soon.",
+        "Python 3.13 berjalan dari image resminya apa adanya, dan Node.js 22 sebagai paket Alpine 3.22, karena image resmi Node.js tidak ada untuk `linux/riscv64`; paket pip atau npm, dan kerangka kerja, segera hadir.",
+      ],
       ["`postgres` is the official image, run as it is; `redis` is the one Serv has itself.", "`postgres` adalah image resmi yang dijalankan apa adanya; `redis` adalah yang dimiliki Serv sendiri."],
       ["Docker builds the images for `linux/riscv64`, and is not needed after that.", "Docker membuat image untuk `linux/riscv64`, dan tidak diperlukan lagi sesudahnya."],
       ["A compose file runs in part: an image has to exist for `linux/riscv64`, several keys and images are refused, the app can make no calls to the outside, and work between requests does not happen.", "Berkas compose hanya berjalan sebagian: image-nya harus ada untuk `linux/riscv64`, beberapa kunci dan image ditolak, aplikasi tidak bisa memanggil dunia luar, dan pekerjaan di antara permintaan tidak berjalan."],
@@ -356,6 +399,7 @@ export const FACTS: readonly Fact[] = [
       ["docs/compatibility.md", "| `docker-compose.yml`, `serv up` | works, in part | All services are one app"],
       ["docs/compatibility.md", "CPython 3.13 of the image `python:3.13-alpine` for `linux/riscv64`, unchanged"],
       ["docs/compatibility.md", "Node.js 22 of Alpine 3.22 for `riscv64`, unchanged"],
+      ["docs/compatibility.md", "The official images of Python, Alpine and Debian exist for it, that of Node.js does not (Alpine has the package `nodejs`)"],
       ["docs/compatibility.md", "Not tried: packages of `pip`, frameworks"],
       ["docs/compatibility.md", "Not tried: packages of `npm`, frameworks"],
       ["README.md", "`postgres` is the official image, run as it is; `redis` is the one Serv has itself."],
@@ -543,12 +587,14 @@ export const FACTS: readonly Fact[] = [
       ["Everything was checked on a local EVM chain, with no more than two nodes and no load.", "Semuanya diperiksa di blockchain EVM lokal, dengan paling banyak dua node dan tanpa beban."],
       ["Until the operator network exists, you run the nodes.", "Sampai jaringan operator ada, Anda sendiri yang menjalankan node."],
       ["A public test network", "Jaringan uji publik"],
+      ["A chain that anyone can use to try Serv, beside a local chain.", "Blockchain yang bisa dipakai siapa saja untuk mencoba Serv, selain blockchain lokal."],
     ],
     src: [
       ["docs/design.md", "local EVM chain only: no public test network, no more than two nodes, no load"],
       ["docs/compatibility.md", "| A public test network | not yet | |"],
       ["docs/design.md", "Until the operator network exists, that is you"],
     ],
+    by: "a public test network is a chain open to anyone, for trying software, beside the local chain every check ran on: what the words of the item mean",
   },
   {
     key: "limit-signatures",
@@ -570,12 +616,17 @@ export const FACTS: readonly Fact[] = [
       ["Limits of private apps", "Batas aplikasi privat"],
       ["A reader the owner takes off can still open entries until every node has read the new key, a few seconds.", "Pembaca yang dicabut pemilik masih bisa membuka entri sampai setiap node membaca kunci baru, beberapa detik."],
       ["Throwing away the keys of an app", "Membuang kunci sebuah aplikasi"],
+      ["Throwing away the data key of a private app, the key its entries are sealed with.", "Membuang kunci data aplikasi privat, yaitu kunci yang menyegel entrinya."],
       ["The judge for private apps", "Hakim untuk aplikasi privat"],
+      ["The judge of one step on the chain, for an app whose entries are sealed.", "Hakim satu langkah di blockchain, untuk aplikasi yang entrinya disegel."],
     ],
     src: [
       ["docs/design.md", "The reader that was taken off can open such an entry"],
       ["docs/design.md", "for the few seconds until every node has read the new key"],
       ["docs/compatibility.md", "Not yet: throwing the keys of an app away, the judge for private apps."],
+      ["docs/design.md", "Each app has a data key of 256 bits."],
+      ["docs/design.md", "An entry is sealed with it"],
+      ["docs/design.md", "the judge of one step"],
     ],
   },
   {
@@ -596,27 +647,75 @@ export const FACTS: readonly Fact[] = [
     key: "limit-disputes",
     say: [
       ["Disputes", "Sengketa"],
-      ["A court contract takes a stake for each claim and can prove a wrong result of bare machine code wrong on the chain.", "Kontrak pengadilan mengambil stake untuk setiap klaim dan bisa membuktikan di blockchain bahwa hasil kode mesin mentah salah."],
+      [
+        "A node can answer for the result of a program on the chain: it posts the hash of the result with a stake, an amount it puts down, and that post is a claim.",
+        "Node bisa bertanggung jawab atas hasil sebuah program di blockchain: node itu mengirim hash hasilnya beserta stake, yaitu sejumlah dana yang dipertaruhkannya, dan kiriman itu adalah klaim.",
+      ],
+      [
+        "Another node that ran the same program and got another result challenges it; the two halve the run until one step is left, and the court contract, which has no owner, takes that step itself.",
+        "Node lain yang menjalankan program yang sama dan mendapat hasil lain menantangnya; keduanya membelah dua jalannya program sampai tersisa satu langkah, dan kontrak pengadilan, yang tidak punya pemilik, menjalankan langkah itu sendiri.",
+      ],
+      ["The wrong side loses its stake.", "Pihak yang salah kehilangan stake-nya."],
+      [
+        "The court judges bare machine code only: a program for Serv's RISC-V machine that runs without Linux.",
+        "Pengadilan hanya mengadili kode mesin mentah: program untuk mesin RISC-V milik Serv yang berjalan tanpa Linux.",
+      ],
       ["Disputes over the result of a Linux program", "Sengketa atas hasil program Linux"],
+      [
+        "A wrong result of a Linux program is proven wrong on the chain, as a wrong result of bare machine code is.",
+        "Hasil program Linux yang salah dibuktikan salah di blockchain, seperti hasil kode mesin mentah yang salah.",
+      ],
       ["A network of nodes with stakes", "Jaringan node dengan stake"],
+      [
+        "Anyone may run a node, with a stake: it runs the app, serves its pages and posts the hash of its state to the chain.",
+        "Siapa saja boleh menjalankan node, dengan stake: node itu menjalankan aplikasi, melayani halamannya, dan mengirim hash keadaannya ke blockchain.",
+      ],
     ],
     src: [
-      ["README.md", "It posts the hash of the result with a stake"],
-      ["README.md", "the court judges bare machine code only (RV64IM)"],
+      ["README.md", "A node answers for its results on the chain. It posts the hash of the result with a stake; any other node that ran the same program and got another result challenges it."],
+      ["README.md", "The two halve the run until one step is left, and a contract takes that step itself. The wrong side loses its stake."],
+      ["README.md", "The court has no owner, and its rules cannot change after it is deployed."],
+      ["README.md", "Today the court judges bare machine code only (RV64IM). A Linux program runs in the machine, but the contract that takes one step does not know Linux mode yet"],
+      ["docs/design.md", "Serv's own RISC-V machine"],
       ["docs/compatibility.md", "| A wrong result of bare machine code is proven wrong on the chain | works | Local chain |"],
       ["docs/compatibility.md", "| The same for a Linux program | not yet | The judge on the chain does not know Linux mode |"],
       ["docs/compatibility.md", "| A network of nodes with stakes | not yet | |"],
+      ["docs/design.md", "Anyone may be one, with a stake. They run the app in a deterministic machine, serve its pages, and post the hash of its state to the chain"],
     ],
   },
   {
     key: "coming-soon-services-and-languages",
     say: [
       ["MySQL, MongoDB, Kafka, RabbitMQ, NATS and SQS", "MySQL, MongoDB, Kafka, RabbitMQ, NATS, dan SQS"],
+      ["A compose file with an image of MySQL, MongoDB or RabbitMQ is refused until then.", "Berkas compose dengan image MySQL, MongoDB, atau RabbitMQ ditolak sampai saat itu."],
       ["A custom domain with TLS", "Domain sendiri dengan TLS"],
+      [
+        "An app at a name of your own domain, with TLS; `serv host` serves the app shop at `shop.localhost` and the port of the node.",
+        "Aplikasi di nama domain Anda sendiri, dengan TLS; `serv host` melayani aplikasi shop di `shop.localhost` dan port node itu.",
+      ],
       ["Calls from an app to another computer", "Panggilan dari aplikasi ke komputer lain"],
+      [
+        "Every node must see the same answer to such a call, so it needs a design of its own; an app reaches only its own services, programs and containers.",
+        "Setiap node harus melihat jawaban yang sama atas panggilan seperti itu, jadi panggilan ini perlu rancangan sendiri; aplikasi hanya menjangkau layanan, program, dan kontainernya sendiri.",
+      ],
       ["Programs in Rust, C, PHP, Ruby, Java and .NET", "Program Rust, C, PHP, Ruby, Java, dan .NET"],
+      [
+        "Built for Linux on 64-bit RISC-V, statically linked or with the C library of their image, as a Go program is.",
+        "Dibangun untuk Linux di RISC-V 64-bit, ditautkan secara statis atau dengan pustaka C dari image-nya, seperti program Go.",
+      ],
+      ["Packages from pip and npm, and frameworks", "Paket pip dan npm, serta kerangka kerja"],
+      ["Flask, Django and FastAPI for Python, Express and Next.js for Node.js.", "Flask, Django, dan FastAPI untuk Python, Express dan Next.js untuk Node.js."],
     ],
     src: [
+      ["docs/compatibility.md", "images of MySQL, MongoDB, RabbitMQ and the like, which Serv does not have yet"],
+      ["docs/compatibility.md", "| Many apps in one node, `serv host` | works |"],
+      ["cmd/serv/main.go", "App shop is served at shop.localhost and the port."],
+      ["docs/compatibility.md", "A Linux program can connect to the services, the other programs and the other containers of its own app, and nowhere else."],
+      ["docs/compatibility.md", "A call to another computer needs a design: every node must see the same answer"],
+      ["docs/compatibility.md", "statically linked or with the C library of the image"],
+      ["docs/design.md", "statically linked ELF file for 64-bit RISC-V"],
+      ["docs/compatibility.md", "Not tried: packages of `pip`, frameworks (Flask, Django, FastAPI)"],
+      ["docs/compatibility.md", "Not tried: packages of `npm`, frameworks (Express, Next.js)"],
       ["docs/compatibility.md", "| MySQL / MariaDB | not yet | |"],
       ["docs/compatibility.md", "| MongoDB | not yet | |"],
       ["docs/compatibility.md", "| Kafka, RabbitMQ, NATS, SQS | not yet | |"],
@@ -627,18 +726,33 @@ export const FACTS: readonly Fact[] = [
     ],
   },
   {
-    key: "limit-log-format-and-rent",
+    key: "limit-log-format",
     say: [
       ["The format of the log has changed between versions and may change again.", "Format log sudah berubah antarversi dan bisa berubah lagi."],
-      ["Paying for an app", "Membayar sebuah aplikasi"],
-      ["Rent is paid by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.", "Sewa dibayar per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan."],
     ],
     src: [
       ["docs/compatibility.md", "steps and hashes changed with v0.20.0 and again with v0.20.1"],
       ["docs/compatibility.md", "A log is read by nodes of one version: steps and hashes changed"],
+    ],
+  },
+  {
+    key: "pricing-costs",
+    say: [
+      [
+        "Every write to a chain is a transaction, and the account in `SERV_KEY` pays its gas; reads are answered from memory and cost nothing.",
+        "Setiap penulisan ke blockchain adalah transaksi, dan akun di `SERV_KEY` membayar gas-nya; pembacaan dijawab dari memori dan tidak dikenai biaya.",
+      ],
+      ["Rent is paid by the hour in a stablecoin: a contract in the repository, checked on a local chain with a test token only, never with real money.", "Sewa dibayar per jam dengan stablecoin: kontrak di repositori, hanya diperiksa di blockchain lokal dengan token uji, tidak pernah dengan uang sungguhan."],
+      ["The people who use an app pay nothing and need no wallet.", "Orang yang memakai aplikasi tidak membayar apa pun dan tidak memerlukan dompet."],
+    ],
+    src: [
+      ["docs/design.md", "**Every write is a transaction.** Gas and one block of waiting"],
+      ["README.md", "The private key of the account that pays for writes is read from `SERV_KEY`"],
+      ["docs/design.md", "**Reads are free and fast** (from a node's memory)."],
       ["docs/compatibility.md", "Rent: an app is paid for by the hour, in advance, in a token of the chain (a stablecoin)"],
       ["docs/compatibility.md", "Checked on a local chain with a test token only, never with a real stablecoin"],
       ["README.md", "An app is rented by the hour and paid for in advance, as a server is."],
+      ["README.md", "the people who use the app pay nothing and need no wallet"],
     ],
   },
   {
@@ -688,16 +802,63 @@ export const FACTS: readonly Fact[] = [
     by: "the repository is github.com/sgnd/serv on GitHub, the module path of go.mod",
   },
   {
-    key: "guestbook-page-and-chain",
+    key: "guestbook-page",
     say: [
       ["Its page opens at `http://127.0.0.1:7378`.", "Halamannya terbuka di `http://127.0.0.1:7378`."],
-      ["To use a chain, start a local chain with `anvil` from Foundry and name it under `chain:` in `serv.yaml`; the private key of the account that pays for writes is read from `SERV_KEY`.", "Untuk memakai blockchain, jalankan blockchain lokal dengan `anvil` dari Foundry dan sebut di bawah `chain:` pada `serv.yaml`; kunci privat akun yang membayar penulisan dibaca dari `SERV_KEY`."],
     ],
     src: [
       ["README.md", "Open http://127.0.0.1:7378."],
+    ],
+  },
+  {
+    key: "built-and-tested-on",
+    say: [
+      ["CI builds and tests Serv on Linux, on amd64 and arm64.", "CI membangun dan menguji Serv di Linux, pada amd64 dan arm64."],
+      [
+        "A node that runs WebAssembly apps needs amd64 with SSE4.1, or arm64; Linux programs run on any processor.",
+        "Node yang menjalankan aplikasi WebAssembly memerlukan amd64 dengan SSE4.1, atau arm64; program Linux berjalan di prosesor apa pun.",
+      ],
+      ["Other systems are not tested in CI.", "Sistem lain tidak diuji di CI."],
+    ],
+    src: [
+      ["README.md", "CI builds and tests it on Linux (amd64 and arm64)."],
+      ["docs/design.md", "A node that runs WebAssembly apps is amd64 with SSE4.1, or arm64."],
+      ["docs/design.md", "Linux programs run on any processor."],
+      // The CI of serv runs on these two only.
+      [".github/workflows/ci.yml", "os: [ubuntu-24.04, ubuntu-24.04-arm]"],
+    ],
+  },
+  {
+    key: "local-chain-steps",
+    say: [
+      ["Install Foundry and start a local chain with `anvil`.", "Pasang Foundry, lalu jalankan blockchain lokal dengan `anvil`."],
+      [
+        "Add the chain to `serv.yaml`, as below: the `rpc` address of `anvil` and an empty `contract`.",
+        "Tambahkan blockchain itu ke `serv.yaml`, seperti di bawah: alamat `rpc` milik `anvil` dan `contract` yang kosong.",
+      ],
+      [
+        "Set `SERV_KEY` to the private key of an account that `anvil` prints when it starts: that account pays the gas of every write, and the accounts of `anvil` hold no value anywhere.",
+        "Isi `SERV_KEY` dengan kunci privat sebuah akun yang dicetak `anvil` saat mulai: akun itu membayar gas setiap penulisan, dan akun `anvil` tidak bernilai apa pun di mana pun.",
+      ],
+      [
+        "Run `serv up`: the first run puts the log contract on the chain and prints its address.",
+        "Jalankan `serv up`: saat pertama kali dijalankan, perintah ini menaruh kontrak log di blockchain dan mencetak alamatnya.",
+      ],
+      [
+        "Write that address into `contract`: with an empty `contract`, every `serv up` puts a new log contract on the chain.",
+        "Tulis alamat itu di `contract`: dengan `contract` yang kosong, setiap `serv up` menaruh kontrak log baru di blockchain.",
+      ],
+    ],
+    src: [
       ["README.md", "Start a local chain (`anvil`, from Foundry) and add it to `serv.yaml`:"],
-      ["README.md", "chain:\n  rpc: http://127.0.0.1:8545"],
+      ["README.md", "chain:\n  rpc: http://127.0.0.1:8545\n  contract: \"\""],
+      ["README.md", "| `chain` | `rpc` and `contract` of an EVM chain."],
       ["README.md", "The private key of the account that pays for writes is read from `SERV_KEY`"],
+      // anvil prints the accounts of its chain with their keys when it starts; the tests of serv use the first two.
+      ["internal/evm/evm_test.go", "in anvil's own output and hold no value anywhere."],
+      ["README.md", "The first run puts the log contract on the chain and prints its address; write it into `contract`."],
+      ["skills/serv/SKILL.md", "With an empty `contract` every `serv up` puts a new log contract on the chain, which costs money."],
+      ["docs/design.md", "Only writes cost gas"],
     ],
   },
   {
@@ -706,6 +867,14 @@ export const FACTS: readonly Fact[] = [
       [
         "`serv deploy` gives a running node, at its services address, new code for its app: WebAssembly, a Linux program for RISC-V, a package or the archive of a container image.",
         "`serv deploy` memberi node yang sedang berjalan, di alamat layanannya, kode baru untuk aplikasinya: WebAssembly, program Linux untuk RISC-V, paket, atau arsip image kontainer.",
+      ],
+      [
+        "The services address is an address of its own, on this computer only, where a node takes requests for its services and new code: `serv dev` opens it at `127.0.0.1:7377`, and `serv node` and `serv up` open it when `-services` or `services:` names it.",
+        "Alamat layanan adalah alamat tersendiri sebuah node, hanya di komputer ini, tempat node menerima permintaan untuk layanannya dan kode baru: `serv dev` membukanya di `127.0.0.1:7377`, sedangkan `serv node` dan `serv up` membukanya jika `-services` atau `services:` menyebutnya.",
+      ],
+      [
+        "`-node` names that address, `http://127.0.0.1:7377` unless it is given, and the file after it is the new code.",
+        "`-node` menyebut alamat itu, `http://127.0.0.1:7377` jika tidak diberikan, dan berkas sesudahnya adalah kode baru.",
       ],
       ["The node writes it to the chain, and every node of the app then runs it.", "Node itu menulisnya ke blockchain, lalu setiap node aplikasi itu menjalankannya."],
       [
@@ -718,6 +887,10 @@ export const FACTS: readonly Fact[] = [
       ["cmd/serv/main.go", "Give a running node, at its -services address, the code of the app: WebAssembly, a Linux program for RISC-V, a package, or the archive of a container image."],
       ["cmd/serv/main.go", "The node writes it to the chain; every node of the app then runs it."],
       ["cmd/serv/main.go", "Code the check of a node refuses is refused first, with the reason, and the node gets nothing."],
+      ["README.md", "The services are at an address of their own, on this computer only"],
+      ["cmd/serv/main.go", "services over HTTP: key-value, cache, queue, files, SQL and S3, and new code for the app."],
+      ["README.md", "`serv dev` listens there at 127.0.0.1:7377; `serv node` and `serv up` do when `-services` or `services:` names it."],
+      ["cmd/serv/main.go", "nodeURL := fs.String(\"node\", \"http://127.0.0.1:7377\", \"address of the services of a running node\")"],
     ],
   },
   {
@@ -732,13 +905,14 @@ export const FACTS: readonly Fact[] = [
     by: "`serv up` and `serv dev` serve until they are stopped, so the rest needs a second terminal: seen in a run on the in-memory chain, 2026-12-19",
   },
   {
-    key: "made-by-efolusi",
+    key: "footer-tag",
     say: [
-      ["Open-source software that runs apps from a chain, made by Efolusi.", "Perangkat lunak sumber terbuka untuk menjalankan aplikasi dari blockchain, dibuat oleh Efolusi."],
+      ["Open-source software that runs apps from a chain.", "Perangkat lunak sumber terbuka untuk menjalankan aplikasi dari blockchain."],
     ],
     src: [
       ["LICENSE", "GNU AFFERO GENERAL PUBLIC LICENSE"],
+      ["README.md", "Serv is free and open source under the"],
+      ["README.md", "with a blockchain as their home instead of a server you keep alive"],
     ],
-    by: "that Efolusi makes serv is a fact of the brand, not of the source",
   },
 ]

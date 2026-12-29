@@ -9,9 +9,22 @@
  * The links go to the pages themselves. The Markdown copies of the pages (`/index.md`) come with the shared
  * Markdown answer of Meridian; the links move to them then.
  */
-import { COMMERCIAL_LICENSE_URL, REPO_URL, SITE_HOST, SKILL_URL } from "../addresses"
+import { COMMERCIAL_LICENSE_URL, FOUNDRY_URL, REPO_URL, SITE_HOST, SKILL_URL } from "../addresses"
 import { CLI_HOLDER } from "../legal"
-import { BUILD_COMMANDS, COPY, ENTRY_BOXES, HERO_UP, PATHS, PRIVATE_BOXES, RUN_COMMANDS, type BoxSpec, type Step } from "../landing/copy"
+import {
+  BUILD_COMMANDS,
+  CHAIN_LINES,
+  COPY,
+  DEPLOY_STEPS,
+  ENTRY_BOXES,
+  HERO_UP,
+  PATHS,
+  PRIVATE_BOXES,
+  RUN_COMMANDS,
+  rightsLine,
+  type BoxSpec,
+  type Step,
+} from "../landing/copy"
 import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
 
 const SITE = `https://${SITE_HOST}`
@@ -96,6 +109,7 @@ export function buildLlmsFull(): string {
         `- ${t.approved}`,
         `- ${t.agent}: ${t.written}`,
       ],
+      t.caption,
       c.cards.flatMap((card) => [`### ${card.title}`, "", card.body, ""]).slice(0, -1),
     ),
     ...section(
@@ -154,7 +168,13 @@ export function buildLlmsFull(): string {
       c.get.next,
       commands(RUN_COMMANDS, c.get.nextLabel),
       c.get.note,
-      c.get.deploy,
+      c.get.systems,
+      `### ${c.get.chain.title}`,
+      c.get.chain.steps.map((text, at) => `${at + 1}. ${text}${at === 0 ? ` [${c.get.chain.foundry}](${FOUNDRY_URL})` : ""}`),
+      box({ file: CHAIN_LINES }, c.get.chain.fileLabel),
+      `### ${c.get.deploy.title}`,
+      c.get.deploy.body,
+      box({ steps: DEPLOY_STEPS }, c.get.deploy.label),
       c.get.licence,
       `${c.get.agentLead} [${c.get.agentLink}](${SKILL_URL}).`,
     ),
@@ -168,7 +188,7 @@ export function buildLlmsFull(): string {
         ...column.links.map((link) => `- [${link.label}](${link.href.startsWith("#") ? page(PATHS.en) + link.href : link.href})`),
         "",
       ]).slice(0, -1),
-      `${c.footer.cli} ${CLI_HOLDER}. ${c.footer.marks}`,
+      rightsLine("en", new Date().getFullYear()),
       c.footer.madeIn,
     ),
     "",

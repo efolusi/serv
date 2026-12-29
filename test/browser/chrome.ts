@@ -13,6 +13,16 @@ const CHROME_PATHS: Record<string, string> = {
   linux: "/usr/bin/google-chrome",
 }
 
+/**
+ * How long one answer of Chrome, and one page load, may take before the step fails with its name. A test has ten
+ * minutes (vitest.browser.config.ts); a message that never comes back once hung a whole test that long with no word
+ * of which step it waited on (CI, 2026-12-30: "Test timed out in 600000ms" at 761 px, light, while the same page in
+ * dark passed in under a second). The longest step of the suite, the scroll of the whole page in motion.e2e.ts
+ * (CLS), takes about twenty seconds; two minutes leave room for a slow runner and still fail fast.
+ */
+const ANSWER_MS = 120_000
+const LOAD_MS = 30_000
+
 type Message = { id?: number; method?: string; params?: Record<string, unknown>; sessionId?: string; result?: unknown; error?: { message: string } }
 
 /** A width, a theme, and optionally motion left on and a device scale factor (1 if not set). */
@@ -92,7 +102,16 @@ export class Chrome {
   send<T>(method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<T> {
     return new Promise((resolve, reject) => {
       const id = ++this.id
-      this.pending.set(id, (m) => (m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result as T)))
+      const what = method === "Runtime.evaluate" ? `${method} of ${String(params.expression).slice(0, 80)}` : method
+      const timer = setTimeout(() => {
+        this.pending.delete(id)
+        reject(new Error(`${what}: no answer from Chrome in ${ANSWER_MS / 1000} s`))
+      }, ANSWER_MS)
+      this.pending.set(id, (m) => {
+        clearTimeout(timer)
+        if (m.error) reject(new Error(`${method}: ${m.error.message}`))
+        else resolve(m.result as T)
+      })
       this.ws.send(JSON.stringify({ id, method, params, sessionId }))
     })
   }
@@ -103,6 +122,9 @@ export class Chrome {
     const { sessionId } = await this.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })
     const tab = new Tab(this, sessionId, targetId)
     await tab.send("Page.enable")
+    // The tab in front: Chrome may hold back the animation frames of a tab it counts as hidden, and a test that waits
+    // for a frame (art-lines.e2e.ts) then waits for good.
+    await tab.send("Page.bringToFront")
     await tab.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.height ?? (view.width < 600 ? 844 : 900), deviceScaleFactor: view.scale ?? 1, mobile: view.width < 600 })
     await tab.send("Emulation.setEmulatedMedia", {
       features: [
@@ -110,9 +132,14 @@ export class Chrome {
         { name: "prefers-reduced-motion", value: view.motion ? "no-preference" : "reduce" },
       ],
     })
-    const loaded = new Promise<void>((resolve) => {
+    const loaded = new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.listeners.delete(f)
+        reject(new Error(`${url} at ${view.width} px, ${view.theme}: no load event in ${LOAD_MS / 1000} s`))
+      }, LOAD_MS)
       const f = (m: Message) => {
         if (m.sessionId === sessionId && m.method === "Page.loadEventFired") {
+          clearTimeout(timer)
           this.listeners.delete(f)
           resolve()
         }
