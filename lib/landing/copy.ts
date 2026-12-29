@@ -138,9 +138,16 @@ export const POSTGRES_STEPS: readonly Step[] = [
 export const KEY_STEPS: readonly Step[] = [step("serv key")]
 export const READERS_LINES = ["apps:", "  shop:", "    readers: [node-of-a-friend.pub]"] as const
 
+/** From the README, "Many apps in one node". Not run for the page. */
+export const HOST_STEPS: readonly Step[] = [
+  step("printf 'shop\\nblog 0x...\\n' > apps.txt"),
+  step("serv host -rpc <url> -contract 0x... -apps apps.txt"),
+  step("curl http://shop.localhost:7378/"),
+]
+
 /**
- * A box on the page: a typed session or the lines of a file. `keeps`: the first command runs on and
- * the next lines of the box go in a second terminal; that is said under the box. Boxes whose lines come
+ * A box on the page: a typed session or the lines of a file. `keeps`: a command of the box runs on and
+ * the lines after it go in a second terminal; that is said under the box. Boxes whose lines come
  * from the README are named so in a comment beside their steps.
  */
 export type BoxSpec = { steps: readonly Step[]; keeps?: boolean } | { file: readonly string[] }
@@ -153,7 +160,7 @@ export const ENTRY_BOXES: readonly (readonly BoxSpec[])[] = [
   [{ steps: SQL_STEPS, keeps: true }, { steps: KV_STEPS }],
   [{ steps: REDIS_STEPS, keeps: true }, { steps: POSTGRES_STEPS, keeps: true }],
   [],
-  [],
+  [{ steps: HOST_STEPS, keeps: true }],
 ]
 /** The boxes of "Naming a reader". */
 export const PRIVATE_BOXES: readonly BoxSpec[] = [{ steps: KEY_STEPS }, { file: READERS_LINES }]
@@ -367,7 +374,7 @@ const en: Copy = {
   },
   runs: {
     title: "What runs today",
-    lede: "Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.",
+    lede: "Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log. One node can also serve many apps that are on the chain.",
     entries: [
       {
         title: "Go compiled to WebAssembly",
@@ -403,7 +410,7 @@ const en: Copy = {
       {
         title: "Many apps in one node",
         body: "`serv host` runs one node for many apps that are on the chain, each at its own name. The apps are listed in a file, one on a line, with the account each belongs to when that is not the account of the node. Add a line and that app starts; take one out and it stops, and the other apps go on. While the chain does not answer, reading goes on and writing waits. All apps of a node write with one account, one transaction after the other.",
-        labels: [],
+        labels: ["Commands: list two apps in a file, run one node for them, open one of them"],
       },
     ],
   },
@@ -641,7 +648,7 @@ const id: Copy = {
   },
   runs: {
     title: "Yang sudah berjalan",
-    lede: "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log.",
+    lede: "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log. Satu node juga bisa melayani banyak aplikasi yang ada di blockchain.",
     entries: [
       {
         title: "Go yang dikompilasi ke WebAssembly",
@@ -671,13 +678,13 @@ const id: Copy = {
       },
       {
         title: "API S3",
-        body: `Node juga menjawab API S3, di \`/_serv/s3\` pada alamat layanannya, dengan gaya path. Perintah \`aws\` membuat bucket, mengunggah dan mengunduh berkas, mendaftarnya, dan menghapusnya. Objek berisi paling banyak ${S3_OBJECT_MIB} MiB, dan menaruh objek yang sama lagi tidak menulis apa pun. Unggahan per bagian belum berfungsi, jadi naikkan \`multipart_threshold\` perintah \`aws\` untuk berkas di atas ${S3_PARTS_MIB} MiB. Salinan, tag, versi, access key, dan objek privat belum berfungsi, dan \`aws s3 sync\` mengirim setiap berkas setiap kali.`,
+        body: `Node juga menjawab API S3, di \`/_serv/s3\` pada alamat layanannya, dengan gaya path. Perintah \`aws\` membuat bucket, mengunggah dan mengunduh berkas, menampilkan daftarnya, dan menghapusnya. Objek berisi paling banyak ${S3_OBJECT_MIB} MiB, dan menaruh objek yang sama lagi tidak menulis apa pun. Unggahan per bagian belum berfungsi, jadi naikkan \`multipart_threshold\` perintah \`aws\` untuk berkas di atas ${S3_PARTS_MIB} MiB. Salinan, tag, versi, kunci akses, dan objek privat belum berfungsi, dan \`aws s3 sync\` mengirim setiap berkas setiap kali.`,
         labels: [],
       },
       {
         title: "Banyak aplikasi dalam satu node",
-        body: "`serv host` menjalankan satu node untuk banyak aplikasi yang sudah ada di blockchain, masing-masing di namanya sendiri. Aplikasinya ditulis dalam sebuah berkas, satu per baris, beserta akun pemiliknya jika itu bukan akun node tersebut. Tambahkan satu baris dan aplikasi itu mulai; hapus satu baris dan aplikasi itu berhenti, sementara aplikasi lain terus berjalan. Selama blockchain tidak menjawab, pembacaan tetap berjalan dan penulisan menunggu. Semua aplikasi di sebuah node menulis dengan satu akun, satu transaksi setelah yang lain.",
-        labels: [],
+        body: "`serv host` menjalankan satu node untuk banyak aplikasi yang sudah ada di blockchain, masing-masing di namanya sendiri. Aplikasinya ditulis dalam sebuah berkas, satu per baris, beserta akun pemiliknya jika itu bukan akun node tersebut. Tambahkan satu baris dan aplikasi itu mulai; hapus satu baris dan aplikasi itu berhenti, sementara aplikasi lain terus berjalan. Selama blockchain tidak menjawab, pembacaan tetap berjalan dan penulisan menunggu. Semua aplikasi di sebuah node menulis dengan satu akun, transaksinya satu per satu, bergantian.",
+        labels: ["Perintah: tulis dua aplikasi dalam berkas, jalankan satu node untuk keduanya, buka salah satunya"],
       },
     ],
   },

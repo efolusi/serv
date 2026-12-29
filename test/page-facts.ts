@@ -274,8 +274,10 @@ export const FACTS: readonly Fact[] = [
     key: "four-kinds-and-the-services",
     say: [
       ["Four kinds of app, and the services each gets: SQL, key-value storage, a cache, a queue and files, all kept in the log.", "Empat jenis aplikasi, dan layanan yang didapat masing-masing: SQL, penyimpanan key-value, cache, antrean, dan berkas, semuanya disimpan di log."],
+      ["One node can also serve many apps that are on the chain.", "Satu node juga bisa melayani banyak aplikasi yang ada di blockchain."],
     ],
     src: [
+      ["README.md", "Put the apps that are on the chain in a file, one on a line, and one node serves them all, each at its own name."],
       ["docs/compatibility.md", "| Go program compiled to WebAssembly with the Serv SDK | works |"],
       ["docs/compatibility.md", "| Go program (`net/http`, standard library) | works |"],
       ["docs/compatibility.md", "| Container image (Dockerfile, OCI image) | works, in part |"],
@@ -431,7 +433,7 @@ export const FACTS: readonly Fact[] = [
     say: [
       ["The S3 API", "API S3"],
       ["A node also answers the S3 API, at `/_serv/s3` of its services address, in path style.", "Node juga menjawab API S3, di `/_serv/s3` pada alamat layanannya, dengan gaya path."],
-      ["The `aws` command makes a bucket, uploads and downloads files, lists them and removes them.", "Perintah `aws` membuat bucket, mengunggah dan mengunduh berkas, mendaftarnya, dan menghapusnya."],
+      ["The `aws` command makes a bucket, uploads and downloads files, lists them and removes them.", "Perintah `aws` membuat bucket, mengunggah dan mengunduh berkas, menampilkan daftarnya, dan menghapusnya."],
       ["An object holds up to 16 MiB, and putting the same object again writes nothing.", "Objek berisi paling banyak 16 MiB, dan menaruh objek yang sama lagi tidak menulis apa pun."],
       [
         "Uploads in parts do not work yet, so raise the `multipart_threshold` of the `aws` command for a file above 8 MiB.",
@@ -439,7 +441,7 @@ export const FACTS: readonly Fact[] = [
       ],
       [
         "Copies, tags, versions, access keys and private objects do not work yet, and `aws s3 sync` sends every file each time.",
-        "Salinan, tag, versi, access key, dan objek privat belum berfungsi, dan `aws s3 sync` mengirim setiap berkas setiap kali.",
+        "Salinan, tag, versi, kunci akses, dan objek privat belum berfungsi, dan `aws s3 sync` mengirim setiap berkas setiap kali.",
       ],
     ],
     src: [
@@ -464,7 +466,7 @@ export const FACTS: readonly Fact[] = [
         "Tambahkan satu baris dan aplikasi itu mulai; hapus satu baris dan aplikasi itu berhenti, sementara aplikasi lain terus berjalan.",
       ],
       ["While the chain does not answer, reading goes on and writing waits.", "Selama blockchain tidak menjawab, pembacaan tetap berjalan dan penulisan menunggu."],
-      ["All apps of a node write with one account, one transaction after the other.", "Semua aplikasi di sebuah node menulis dengan satu akun, satu transaksi setelah yang lain."],
+      ["All apps of a node write with one account, one transaction after the other.", "Semua aplikasi di sebuah node menulis dengan satu akun, transaksinya satu per satu, bergantian."],
     ],
     src: [
       ["docs/compatibility.md", "| Many apps in one node, `serv host` | works | Each at its own name; the list of apps is a file, read again when it changes."],
@@ -472,7 +474,9 @@ export const FACTS: readonly Fact[] = [
       ["README.md", "Put the apps that are on the chain in a file, one on a line, and one node serves them all, each at its own name."],
       ["README.md", "after it the account the app belongs to when that is not the account of the node"],
       ["README.md", "Add a line and that app starts; take one out and it stops;"],
-      ["README.md", "the other apps go on."],
+      ["README.md", "An app of another account than its line says is not served, and the node says what to write; the other apps go on."],
+      // That the others go on when a line is taken out: only an app that is no longer listed is stopped.
+      ["internal/node/host.go", "if !slices.Contains(apps, c.app) { c.stop()"],
       ["README.md", "While the chain does not answer, reading goes on and writing waits."],
       ["docs/compatibility.md", "All apps of a node write with one account, one transaction after the other"],
     ],

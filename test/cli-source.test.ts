@@ -9,6 +9,7 @@ import {
   GO_VERSION,
   HERO_UP,
   GUESTBOOK_ENTRIES,
+  HOST_STEPS,
   LINUX_STEPS,
   READERS_LINES,
   S3_OBJECT_MIB,
@@ -103,6 +104,10 @@ run("the file and the sample on the page are the example's own", () => {
   it("shows the readers of an app as the README writes them", () => {
     // The file lines keep their indentation, so they are read from the text as it is written.
     expect(source("README.md")).toContain(READERS_LINES.join("\n"))
+  })
+
+  it("shows the commands for many apps in one node as the README writes them", () => {
+    expect(source("README.md")).toContain(HOST_STEPS.map((s) => s.command).join("\n"))
   })
 
   it("shows the serv.yaml of the guestbook example, without its comments", () => {

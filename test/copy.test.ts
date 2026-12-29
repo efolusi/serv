@@ -20,7 +20,7 @@ import { BOX_STEPS, leaves, servCommand, servCommandsIn, shape } from "./support
 // The commands of serv that the page shows, and the flags of the two it gives flags to. test/cli-source.test.ts
 // reads the Go source and fails when either list here is wrong, so these lists are not trusted on their own.
 const COMMANDS = ["up", "dev", "run", "key", "host", "deploy", "version"]
-const FLAGS: Record<string, string[]> = { dev: ["-redis", "-postgres"] }
+const FLAGS: Record<string, string[]> = { dev: ["-redis", "-postgres"], host: ["-rpc", "-contract", "-apps"] }
 
 describe("copy", () => {
   it("has the same shape in English and Indonesian", () => {
@@ -121,7 +121,7 @@ describe("the commands on the page", () => {
 
   it("keeps every address of a command on this computer", () => {
     const hosts = [HERO_UP, ...BOX_STEPS].flatMap((s) => [s.command, ...(s.output ?? [])]).flatMap((line) => [...line.matchAll(/https?:\/\/([^/:\s"]+)/g)].map((m) => m[1]))
-    expect(new Set(hosts)).toEqual(new Set(["127.0.0.1", "github.com"]))
+    expect(new Set(hosts)).toEqual(new Set(["127.0.0.1", "shop.localhost", "github.com"]))
   })
 })
 
