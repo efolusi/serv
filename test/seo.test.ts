@@ -20,7 +20,7 @@ describe("the metadata of a landing page", () => {
 
   it("lists both languages and a default as alternates, the same on both pages", () => {
     for (const lang of LANGS) {
-      expect(landingMetadata(lang).alternates?.languages).toEqual({ en: "/", id: "/id", "x-default": "/" })
+      expect(landingMetadata(lang).alternates?.languages).toEqual({ en: "/en", id: "/id", "x-default": "/" })
     }
   })
 

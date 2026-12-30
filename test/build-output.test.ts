@@ -20,12 +20,12 @@ import { cssViolations, parsePolicy, violations } from "./csp-support"
 const DIR = process.env.SERV_BUILD_DIR
 
 const ROUTES = [
-  "/",
   "/.well-known/agent-skills/index.json",
   "/.well-known/agent-skills/serv/SKILL.md",
   "/_global-error",
   "/_not-found",
   "/apple-icon.png",
+  "/en",
   "/icon.svg",
   "/id",
   "/llms-full.txt",
@@ -113,7 +113,7 @@ describe.skipIf(!DIR)("the build output", () => {
     }
   })
 
-  it.each(["/", "/id"])("%s carries one JSON-LD block with the SoftwareApplication of Serv", (route) => {
+  it.each(["/en", "/id"])("%s carries one JSON-LD block with the SoftwareApplication of Serv", (route) => {
     const found = [...pageHtml(route).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1])
     expect(found).toHaveLength(1)
     expect(found[0]).not.toContain("<")

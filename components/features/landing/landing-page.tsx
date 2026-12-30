@@ -40,7 +40,7 @@ import { COMMERCIAL_LICENSE_URL, FOUNDRY_URL, REPO_URL, SKILL_URL } from "@/lib/
 import "./landing.css"
 
 /**
- * Public landing page, shown at "/" (English) and "/id" (Indonesian).
+ * Public landing page, shown at "/en" (English) and "/id" (Indonesian).
  *
  * Reading this as: product landing for a command line and a node, for web developers and the AI
  * agents they run, in art direction C of the family (the agent asks first, A's coloured cards), dial
@@ -66,7 +66,7 @@ import "./landing.css"
  * centred band under the log and its two nodes; the footer with the log's small mark. Every section has
  * its picture from the one kit (art/). The identity motif is the numbered entry of the log.
  *
- * Links on this page are plain anchors, not next/link, on purpose: "/" and "/id" have different root
+ * Links on this page are plain anchors, not next/link, on purpose: "/en" and "/id" have different root
  * layouts (app/(en), app/(id)), each with its own `<html lang>`, so a click between them has to be a
  * full page load.
  */

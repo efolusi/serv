@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { DOCS_URL, REPO_URL } from "../../lib/addresses"
-import { COPY, LANGS, PATHS, SWITCH_PATHS } from "../../lib/landing/copy"
+import { COPY, LANGS, PATHS } from "../../lib/landing/copy"
 import { Chrome, type Tab } from "./chrome"
 
 // The header is Meridian's SiteHeader; Meridian's own checks measure its order, sizes, tooltips and phone rows. These
@@ -70,7 +70,7 @@ describe("the header at 1440 px", () => {
               theme: Boolean(bar.querySelector('[data-slot="theme-toggle"]')),
             };
           })()`)
-          expect(tools, at).toEqual({ language: SWITCH_PATHS[other.lang], github: REPO_URL, primary: `${base}#get`, primaryText: c.header.download, theme: true })
+          expect(tools, at).toEqual({ language: PATHS[other.lang], github: REPO_URL, primary: `${base}#get`, primaryText: c.header.download, theme: true })
 
           // 3. The theme button switches the theme and keeps the choice for the script before the first paint.
           await tab.ev(`document.querySelector('.ef-site-header__inner [data-slot="theme-toggle"]').click()`)
@@ -105,7 +105,7 @@ describe("the header at 390 px", () => {
           }
           expect(opened, `${at}: the menu did not open`).toBe(true)
           const hrefs = await tab.ev<string[]>("[...document.querySelectorAll('.ef-site-header__panel a[href]')].map((a) => a.getAttribute('href'))")
-          expect(hrefs, at).toEqual(["#top", "#pricing", DOCS_URL, "#get", SWITCH_PATHS[c.header.otherLanguage.lang], REPO_URL])
+          expect(hrefs, at).toEqual(["#top", "#pricing", DOCS_URL, "#get", PATHS[c.header.otherLanguage.lang], REPO_URL])
           await tab.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
           await tab.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 })
           expect(await waitFor(tab, "!document.querySelector('.ef-site-header__panel').hasAttribute('data-open')"), `${at}: Escape did not close it`).toBe(true)

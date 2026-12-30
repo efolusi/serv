@@ -2,10 +2,10 @@ import { createElement, type ComponentType, type ReactElement, type ReactNode } 
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import EnglishLayout from "../app/(en)/layout"
-import EnglishHome from "../app/(en)/page"
+import EnglishHome from "../app/(en)/en/page"
 import IndonesianLayout from "../app/(id)/layout"
 import IndonesianHome from "../app/(id)/id/page"
-import { COPY, type Lang } from "../lib/landing/copy"
+import { COPY, PATHS, type Lang } from "../lib/landing/copy"
 import { jsonForScript } from "../lib/seo/json-ld"
 import { haveCli, source } from "./cli-checkout"
 
@@ -40,7 +40,7 @@ describe("the JSON-LD of the home pages", () => {
       "@id": "https://serv.efolusi.com/#software",
       name: "Serv",
       description: COPY[lang].meta.description,
-      url: "https://serv.efolusi.com",
+      url: `https://serv.efolusi.com${PATHS[lang]}`,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux",
       license: "https://github.com/sgnd/serv/blob/main/LICENSE",
