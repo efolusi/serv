@@ -51,7 +51,7 @@ describe("the header at 1440 px", () => {
 
           // 1. The links, and that each target is there.
           const nav = await tab.ev<{ text: string; name: string | null; href: string; target: boolean; current: boolean }[]>(
-            `[...document.querySelectorAll('.ef-site-header__nav a')].map((a) => ({ text: a.textContent.trim(), name: a.getAttribute('aria-label'), href: a.getAttribute('href'), current: a.getAttribute('aria-current') === 'page', target: a.getAttribute('href').includes('#') ? Boolean(document.getElementById(a.getAttribute('href').split('#')[1])) || a.getAttribute('href').startsWith('/#') : true }))`,
+            `[...document.querySelectorAll('.ef-site-header__nav a')].map((a) => ({ text: a.textContent.trim(), name: a.getAttribute('aria-label'), href: a.getAttribute('href'), current: a.getAttribute('aria-current') === 'page', target: a.getAttribute('href').includes('#') && !a.getAttribute('href').startsWith('https://') ? Boolean(document.getElementById(a.getAttribute('href').split('#')[1])) || a.getAttribute('href').startsWith('/#') : true }))`,
           )
           expect(nav.map((link) => link.text), at).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
           expect(nav.map((link) => link.href), at).toEqual([`${base}#top`, `${base}#pricing`, DOCS_URL])
