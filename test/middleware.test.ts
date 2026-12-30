@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 import { describe, expect, it } from "vitest"
+import { DOCS_URL } from "../lib/addresses"
 import { config, middleware } from "../middleware"
 
 // The language rule (Meridian's guidelines/language.md, URL scheme B): `/en/*` and `/id/*` are fixed pages, `/` picks
@@ -73,6 +74,28 @@ describe("an old English address without a prefix", () => {
   it("keeps the query", () => {
     const res = visit("/old?x=1")
     expect(res.headers.get("location")).toBe("https://serv.efolusi.com/en/old?x=1")
+  })
+})
+
+describe("the short addresses", () => {
+  it("sends /docs, in any language, to the README the header's Docs link opens", () => {
+    for (const path of ["/docs", "/en/docs", "/id/docs", "/docs/"]) {
+      const res = visit(path, { cookie: "lang=id" })
+      expect(res.status, path).toBe(308)
+      expect(res.headers.get("location"), path).toBe(DOCS_URL)
+    }
+  })
+
+  it("sends /pricing to the Pricing section of the page in its language, English when bare", () => {
+    for (const [path, to] of [
+      ["/pricing", "https://serv.efolusi.com/en#pricing"],
+      ["/en/pricing", "https://serv.efolusi.com/en#pricing"],
+      ["/id/pricing", "https://serv.efolusi.com/id#pricing"],
+    ]) {
+      const res = visit(path, { cookie: "lang=id", ...ID_BROWSER })
+      expect(res.status, path).toBe(308)
+      expect(res.headers.get("location"), path).toBe(to)
+    }
   })
 })
 
