@@ -37,10 +37,10 @@ type Link = {
 // Each picture is scrolled to the middle of the screen and read at once, without waiting for an animation frame. Every
 // read below (getScreenCTM, getBoundingClientRect, elementFromPoint) brings style and layout up to date by itself, the
 // scroll is instant (reduced motion turns off smooth scrolling, globals.css) and Reveal shows every part at once under
-// reduced motion, so a frame adds nothing to the reading. Waiting on one did harm: headless Chrome draws a frame only
-// when its compositor asks for one, and on a busy CI runner it stopped asking for a tab after a scroll (seen at 761 px,
-// light and dark, on the band's picture, the 7th of 8), which failed the test with nothing wrong on the page. What the
-// frame stood for is checked instead: the picture is on the screen, where elementFromPoint can see it.
+// reduced motion, so a frame adds nothing to the reading. Waiting on one did harm: on a CI runner the frame after the
+// scroll to the band's picture (the 7th of 8) never came at 761 px, light and dark, which failed the test with nothing
+// wrong on the page. What the frame stood for is checked instead: the picture is on the screen, where elementFromPoint
+// can see it.
 const MEASURE = `(async () => {
   const out = [];
   const pictures = [...document.querySelectorAll('svg.sv-art')];

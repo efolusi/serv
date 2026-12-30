@@ -329,7 +329,7 @@ describe("the 404", () => {
     const nav = /<nav class="ef-site-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(markup)?.[1] ?? ""
     expect(attrs(nav, "href")).toEqual(["/en#top", "/en#pricing", DOCS_URL])
     expect(nav).not.toContain('aria-current="page"')
-    expect(attr(tag(markup, "ef-header-tools__primary"), "href")).toBe("/#get")
+    expect(attr(tag(markup, "ef-header-tools__primary"), "href")).toBe("/en#get")
     expect(attr(tag(markup, "ef-header-tools__github"), "href")).toBe(REPO_URL)
     expect(markup).toContain('class="ef-site-header__menu"')
   })
