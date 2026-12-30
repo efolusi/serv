@@ -41,6 +41,12 @@ export const LANGS: readonly Lang[] = ["en", "id"]
 
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
 
+/**
+ * Where the header's language button goes. English is `/en`: middleware.ts stores the choice and moves the reader to `/`,
+ * so a reader whose cookie said `id` is not sent straight back to `/id`.
+ */
+export const SWITCH_PATHS: Record<Lang, string> = { en: "/en", id: "/id" }
+
 /** The commit of serv whose source, docs and output the page was checked against. */
 export const CHECKED_COMMIT = "5b80134"
 
@@ -208,22 +214,15 @@ export type Copy = {
      * Serv has a page that compares it: the header links to nothing that does not exist.
      */
     nav: { product: string; pricing: string; docs: string }
-    /** The language tool: a globe and the code of the language it switches to. Its name is "<name> (<code>)". */
-    otherLanguage: { code: string; name: string; lang: Lang }
-    themeToLight: string
-    themeToDark: string
-    github: string
-    /** The name of the Docs link: its word, and what it opens (the README on GitHub, which links the two docs). */
-    docsName: string
-    /** What the Docs link opens, shown as its tooltip in the bar and after its word in the phone menu. */
-    docsTip: string
+    /** The language the header's language button switches to (Meridian's SiteHeaderTools draws its code and name). */
+    otherLanguage: { name: string; lang: Lang }
+    /** Where the Docs link goes, said after its word in its accessible name (Meridian's `offsite`). */
+    docsPlace: string
     /**
-     * The label of the filled tool at the end of the header, the Download place of the header standard. It says
+     * The label of the header's primary action, the Download place of the header standard. It says
      * what it does: there is no release to download, so it leads to building Serv from source (`#get`).
      */
     download: string
-    openMenu: string
-    closeMenu: string
   }
   hero: {
     before: string
@@ -343,15 +342,9 @@ const en: Copy = {
     skipLabel: "Skip to content",
     navLabel: "Page sections",
     nav: { product: "Product", pricing: "Pricing", docs: "Docs" },
-    otherLanguage: { code: "ID", name: "Bahasa Indonesia", lang: "id" },
-    themeToLight: "Switch to light theme",
-    themeToDark: "Switch to dark theme",
-    github: "GitHub",
-    docsName: "Docs, the README on GitHub",
-    docsTip: "The README on GitHub",
+    otherLanguage: { name: "Bahasa Indonesia", lang: "id" },
+    docsPlace: "GitHub",
     download: "Build from source",
-    openMenu: "Open menu",
-    closeMenu: "Close menu",
   },
   hero: {
     before: "Run an app and its database from ",
@@ -641,15 +634,9 @@ const id: Copy = {
     skipLabel: "Lewati ke konten",
     navLabel: "Bagian halaman",
     nav: { product: "Produk", pricing: "Harga", docs: "Dokumentasi" },
-    otherLanguage: { code: "EN", name: "English", lang: "en" },
-    themeToLight: "Ganti ke tema terang",
-    themeToDark: "Ganti ke tema gelap",
-    github: "GitHub",
-    docsName: "Dokumentasi, README di GitHub (bahasa Inggris)",
-    docsTip: "README di GitHub (bahasa Inggris)",
+    otherLanguage: { name: "English", lang: "en" },
+    docsPlace: "GitHub (bahasa Inggris)",
     download: "Bangun dari kode sumber",
-    openMenu: "Buka menu",
-    closeMenu: "Tutup menu",
   },
   hero: {
     before: "Jalankan aplikasi dan database-nya dari ",

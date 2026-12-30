@@ -14,7 +14,7 @@ const SITE = process.env.SITE_URL
 const OUT = process.env.PICTURES_DIR
 
 const PARTS = [
-  ["header", ".sv-header"],
+  ["header", ".ef-site-header"],
   ["hero", ".sv-hero-band"],
   ["cards", ".sv-cards"],
   ["how", "#how"],
@@ -59,10 +59,10 @@ describe.runIf(SITE && OUT)("the pictures of the page", () => {
           try {
             for (const [name, selector] of PARTS) await shoot(tab, `${name}-${lang}-${width}-${theme}`, [selector])
             if (width < 860) {
-              await tab.ev("window.scrollTo(0, 0); document.querySelector('.sv-menu__button').click()")
+              await tab.ev("window.scrollTo(0, 0); document.querySelector('.ef-site-header__menu').click()")
               await tab.ev("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
-              expect(await tab.ev<boolean>("!document.querySelector('.sv-menu__panel').hidden"), "the menu opens").toBe(true)
-              await shoot(tab, `menu-${lang}-${width}-${theme}`, [".sv-header", ".sv-menu__panel"])
+              expect(await tab.ev<boolean>("document.querySelector('.ef-site-header__panel').hasAttribute('data-open')"), "the menu opens").toBe(true)
+              await shoot(tab, `menu-${lang}-${width}-${theme}`, [".ef-site-header", ".ef-site-header__panel"])
             }
           } finally {
             await tab.close()

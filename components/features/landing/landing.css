@@ -13,7 +13,7 @@
    attribute, and nothing is loaded from another address. */
 
 .sv {
-  --sv-nav-h: 76px;
+  --sv-nav-h: 77px;
   min-height: 100vh;
   background: var(--surface-page);
   color: var(--text-primary);
@@ -43,12 +43,6 @@
 
 .sv-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .sv-main { outline: none; }
-
-/* ── Focus ─────────────────────────────────────────────── */
-.sv :where(a, button, summary, [tabindex="0"]):focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
-}
 
 /* ── Buttons (explicit height, border inside) ──────────── */
 .sv-btn {
@@ -109,19 +103,9 @@ a.sv-btn--cream:hover { background: #ffffff; }
 a.sv-btn--cream .sv-btn__arrow { background: var(--brand-900); color: var(--brand-50); }
 
 /* ── Header ────────────────────────────────────────────── */
-.sv-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  height: var(--sv-nav-h);
-  /* An even, opaque ground across the whole bar, in both themes: nothing of the page shows through. */
-  background: var(--surface-page);
-  /* Hairline drawn inside the box of the bar. */
-  box-shadow: inset 0 -1px 0 var(--border-default);
-}
-.sv-header__row { display: flex; align-items: center; gap: 24px; height: 100%; }
+/* The bar is Meridian's SiteHeader (components/features/landing/site-header.tsx): 77 px from the fold up, 65 px below,
+   edge included. --sv-nav-h follows it, for the jump target of a section and the height of the hero band. */
 .sv-brand { display: inline-flex; align-items: center; gap: 10px; }
-.sv-header .sv-brand { height: 44px; border-radius: 12px; }
 a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
 .sv-footer__brand .sv-brand { gap: 8px; }
 .sv-brand__word {
@@ -131,104 +115,6 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
   letter-spacing: -0.02em;
   line-height: 30px;
 }
-/* The header standard: the nav beside the logo, links 4 px apart with 10 x 14 px padding. */
-.sv-nav { display: flex; align-items: center; gap: 4px; }
-.sv-nav a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 21px;
-  transition: background-color var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter);
-}
-.sv-nav a, .sv-nav a:hover { color: var(--text-secondary); }
-.sv-nav a:hover { background: var(--surface-sunken); color: var(--text-primary); }
-/* The current page: a light rounded ground only, the link's own corner; no underline, no bar. */
-.sv-nav a[aria-current="page"] { background: var(--surface-sunken); color: var(--text-primary); }
-/* Docs says where it leads, as the tools do: a tooltip on hover and on keyboard focus in the bar ("README on GitHub",
-   and on the Indonesian page that it is in English; .sv-tip below, so the link is the tooltip's box). A visible suffix
-   in the bar would push the fold of the header. */
-
-/* The tools: language, theme, GitHub, Download, 8 px apart, each 44 px high. Theme and GitHub are
-   44 x 44 boxes; the language box is at least 44 wide. The edge is Meridian's --border-control (3:1
-   against the page in both themes), the edge of a control in the header standard. */
-.sv-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.sv-tool {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-sizing: border-box;
-  height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-md);
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-enter), border-color var(--dur-fast) var(--ease-enter),
-    color var(--dur-fast) var(--ease-enter), transform var(--dur-fast) var(--ease-enter);
-}
-.sv-tool, a.sv-tool { color: var(--text-secondary); }
-.sv-tool:hover, a.sv-tool:hover { background: var(--surface-sunken); border-color: var(--border-control-hover); color: var(--text-primary); }
-.sv-tool:active { transform: scale(0.97); }
-.sv-tool svg { flex: none; display: block; width: 20px; height: 20px; }
-.sv-tool [data-slot="icon"] { display: inline-flex; flex: none; }
-.sv-tool--lang { min-width: 44px; }
-.sv-tool--icon { width: 44px; padding: 0; }
-/* The one primary action of the header: filled, its icon and its word. */
-.sv-tool--download { gap: 8px; padding: 0 16px; border-color: transparent; background: var(--accent); }
-a.sv-tool--download, a.sv-tool--download:hover { color: var(--accent-contrast); }
-a.sv-tool--download:hover { border-color: transparent; background: var(--accent-hover); }
-/* The tooltip of a tool without a visible name: on hover where there is hover, and on keyboard focus. */
-.sv-tip {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  z-index: 40;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--text-primary);
-  color: var(--surface-page);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity var(--dur-fast) var(--ease-enter);
-}
-@media (hover: hover) {
-  .sv-tool:hover .sv-tip { opacity: 1; }
-  .sv-nav a:hover .sv-tip { opacity: 1; }
-}
-.sv-tool:focus-visible .sv-tip { opacity: 1; }
-.sv-nav a:focus-visible .sv-tip { opacity: 1; }
-/* The theme switch: its icon and its name are the pair that fits the theme on <html>, which the script in <head>
-   sets before the first paint (lib/theme.ts); with no script, the device's theme decides. So the switch is right
-   from the first frame, before React runs (components/features/landing/landing-theme-toggle.tsx). */
-.sv-tool--theme [data-when="dark"] { display: none; }
-[data-theme="dark"] .sv-tool--theme [data-when="light"] { display: none; }
-[data-theme="dark"] .sv-tool--theme svg[data-when="dark"] { display: block; }
-[data-theme="dark"] .sv-tool--theme span[data-when="dark"] { display: inline; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .sv-tool--theme [data-when="light"] { display: none; }
-  :root:not([data-theme]) .sv-tool--theme svg[data-when="dark"] { display: block; }
-  :root:not([data-theme]) .sv-tool--theme span[data-when="dark"] { display: inline; }
-}
-/* The menu of a phone: shown below the fold of the header only. The fold is Serv's own: the smallest width at which the open bar in Indonesian fits on one row, 860 px at least; test/browser/header.e2e.ts measures it and reads it from the media query below. */
-.sv-menu__button, .sv-menu__panel { display: none; }
-
 /* ── Sections ──────────────────────────────────────────── */
 .sv-sec { padding-block: clamp(64px, 9vh, 96px); scroll-margin-top: var(--sv-nav-h); }
 .sv-sec--rule { border-top: 1px solid var(--border-default); }
@@ -543,58 +429,7 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
   .sv-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (max-width: 859.98px) {
-  /* The bar of a phone: the logo with its word, and the menu button. The bar does not stick, so it
-     never holds a slice of a small screen; the menu opens under it: the links as rows, the filled tool at
-     full width, then the language, theme and GitHub in one row. */
-  .sv { --sv-nav-h: 56px; }
-  .sv-header { position: relative; }
-  .sv-header__row { gap: 12px; }
-  .sv-nav, .sv-tools { display: none; }
-  .sv-menu__button { display: inline-flex; margin-left: auto; }
-  .sv-menu__panel {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    z-index: 30;
-    display: grid;
-    gap: 12px;
-    padding: 8px 16px 16px;
-    border-bottom: 1px solid var(--border-default);
-    background: var(--surface-page);
-  }
-  .sv-menu__panel[hidden] { display: none; }
-  .sv-menu__nav { display: grid; }
-  /* The rows of the header standard: at least 52 px, 17 px regular text, padding 14 x 4 px, no icon, no ground,
-     a divider under each row; the current page is semibold, with no bar and no ground. */
-  .sv-menu__nav a {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    padding: 14px 4px;
-    border-bottom: 1px solid var(--border-default);
-    font-size: 17px;
-    font-weight: 400;
-    line-height: 24px;
-  }
-  .sv-menu__nav a[aria-current="page"] { font-weight: 600; }
-  /* In a menu row, where nothing hovers, the Docs tooltip stands after the word as plain, quieter text. */
-  .sv-menu__nav .sv-tip {
-    position: static;
-    margin-left: 8px;
-    padding: 0;
-    background: none;
-    color: var(--text-muted);
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 24px;
-    white-space: normal;
-    opacity: 1;
-    transform: none;
-  }
-  .sv-menu__nav a, .sv-menu__nav a:hover { color: var(--text-primary); }
-  .sv-menu__panel .sv-tool--download { width: 100%; }
-  .sv-menu__tools { display: flex; gap: 8px; }
+  .sv { --sv-nav-h: 65px; }
 }
 @media (max-width: 900px) {
   .sv-footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -658,7 +493,6 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sv-btn, .sv-tool, .sv-tip, .sv-nav a { transition: none; }
-  .sv-tool:active { transform: none; }
+  .sv-btn { transition: none; }
   .sv-btn:active { transform: none; }
 }

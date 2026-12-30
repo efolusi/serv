@@ -100,7 +100,12 @@ describe("the command lines", () => {
   })
 
   it("show a focus ring on a code box that scrolls, since it can be focused", () => {
-    expect(css).toMatch(/\.sv :where\(a, button, summary, \[tabindex="0"\]\):focus-visible\s*\{[^}]*box-shadow:[^}]*focus-ring-color/)
+    // Meridian's one ring covers every element with a tab stop (tokens/base.css, loaded by globals.css), and the page
+    // takes nothing away from it on a code box.
+    const base = readFileSync("node_modules/@efolusi/meridian/tokens/base.css", "utf8")
+    expect(base).toMatch(/\[tabindex\]:not\(\[tabindex="-1"\]\)[^{]*\):focus-visible\{outline:2px solid var\(--focus-ring-color/)
+    expect(globals).toContain('@import "@efolusi/meridian/styles.css"')
+    for (const m of css.matchAll(/([^{}]*\.sv-code[^{}]*)\{([^}]*)\}/g)) expect(m[2], m[1].trim()).not.toMatch(/outline|focus/)
   })
 })
 
@@ -145,7 +150,8 @@ describe("the limits", () => {
 
 describe("the controls", () => {
   it("draw their edge with Meridian's --border-control, which is 3:1 against the page in both themes", () => {
-    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-tool"]) {
+    // The header's controls are Meridian's (SiteHeaderTools), which draws their edge with the same token.
+    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline"]) {
       expect(rule(css, selector), selector).toMatch(/border(?:-color)?:[^;]*var\(--border-control\)/)
     }
     expect(css + globals).not.toMatch(/--sv-edge/)
@@ -199,47 +205,14 @@ describe("the layout on a tablet and a phone", () => {
 })
 
 describe("the header", () => {
-  const phone = mediaBlock(css, "(max-width: 859.98px)")
-
-  it("is 76 px high, with tools 44 px high, theme and GitHub 44 x 44, 8 px apart", () => {
-    expect(rule(css, ".sv")).toMatch(/--sv-nav-h:\s*76px/)
-    expect(rule(css, ".sv-tool")).toMatch(/height:\s*44px/)
-    expect(rule(css, ".sv-tool--icon")).toMatch(/width:\s*44px;\s*padding:\s*0/)
-    expect(rule(css, ".sv-tool--lang")).toMatch(/min-width:\s*44px/)
-    expect(rule(css, ".sv-tools")).toMatch(/gap:\s*8px/)
-    expect(rule(css, ".sv-nav")).toMatch(/gap:\s*4px/)
-    expect(rule(css, ".sv-nav a")).toMatch(/padding:\s*10px 14px/)
-    expect(rule(css, ".sv-tool")).toMatch(/white-space:\s*nowrap/)
+  // The bar is Meridian's SiteHeader; the page only keeps its height for the jump target and the hero band.
+  it("follows the height of Meridian's bar: 77 px from the fold up, 65 px below", () => {
+    expect(rule(css, ".sv")).toMatch(/--sv-nav-h:\s*77px/)
+    expect(rule(mediaBlock(css, "(max-width: 859.98px)"), ".sv")).toMatch(/--sv-nav-h:\s*65px/)
   })
 
-  it("shows a tooltip on hover where there is hover, and on keyboard focus", () => {
-    expect(mediaBlock(css, "(hover: hover)")).toMatch(/\.sv-tool:hover \.sv-tip \{ opacity: 1; \}/)
-    expect(rule(css, ".sv-tool:focus-visible .sv-tip")).toMatch(/opacity:\s*1/)
-    // The Docs link says where it leads the same way in the bar, and as plain words after it in the phone menu.
-    expect(mediaBlock(css, "(hover: hover)")).toMatch(/\.sv-nav a:hover \.sv-tip \{ opacity: 1; \}/)
-    expect(rule(css, ".sv-nav a:focus-visible .sv-tip")).toMatch(/opacity:\s*1/)
-    const phone = mediaBlock(css, "(max-width: 859.98px)")
-    expect(rule(phone, ".sv-menu__nav .sv-tip")).toMatch(/position:\s*static;[\s\S]*opacity:\s*1;/)
-  })
-
-  it("below the fold is one bar of the logo and the menu button; the menu holds the rest", () => {
-    expect(rule(phone, ".sv-nav, .sv-tools")).toMatch(/display:\s*none/)
-    expect(rule(phone, ".sv-menu__button")).toMatch(/display:\s*inline-flex/)
-    expect(rule(phone, ".sv-menu__panel[hidden]")).toMatch(/display:\s*none/)
-    expect(rule(phone, ".sv-menu__nav a")).toMatch(/min-height:\s*52px;[\s\S]*font-size:\s*17px;\s*font-weight:\s*400/)
-    expect(rule(phone, ".sv-menu__nav a")).not.toMatch(/background/)
-    expect(rule(phone, ".sv-menu__nav a")).toMatch(/padding:\s*14px 4px;\s*border-bottom:\s*1px solid var\(--border-default\)/)
-    expect(rule(phone, '.sv-menu__nav a[aria-current="page"]')).toMatch(/^\s*font-weight:\s*600;\s*$/)
-    expect(rule(css, '.sv-nav a[aria-current="page"]')).toMatch(/background:\s*var\(--surface-sunken\);\s*color:\s*var\(--text-primary\)/)
-    expect(rule(phone, ".sv")).toMatch(/--sv-nav-h:\s*56px/)
-    expect(rule(phone, ".sv-header")).toMatch(/position:\s*relative/)
-    expect(rule(css, ".sv-header")).toMatch(/position:\s*sticky/)
-    expect(rule(css, ".sv-header__row")).not.toMatch(/flex-wrap/)
-  })
-
-  it("has an opaque ground of the page colour, with no translucency and no blur", () => {
-    expect(rule(css, ".sv-header")).toMatch(/background:\s*var\(--surface-page\);/)
-    expect(css).not.toMatch(/backdrop-filter|color-mix\(in srgb, var\(--surface-page\)/)
+  it("draws none of the header itself", () => {
+    expect(css).not.toMatch(/\.sv-(header|nav|tools?|menu|tip)\b/)
   })
 
   it("leaves a section clear of the sticky header when a link jumps to it", () => {
@@ -247,7 +220,11 @@ describe("the header", () => {
   })
 })
 
-describe("focus, motion and the skip link", () => {
+describe("focus and motion", () => {
+  it("draws no focus ring of its own: Meridian's one ring is on every control", () => {
+    for (const source of [css, globals]) expect(source).not.toMatch(/focus-visible|focus-ring/)
+  })
+
   it("never removes the outline without a replacement ring", () => {
     for (const source of [css, globals]) {
       for (const m of source.matchAll(/([^{}]*)\{([^}]*outline:\s*none[^}]*)\}/g)) {
@@ -278,12 +255,6 @@ describe("focus, motion and the skip link", () => {
 
   it("loads nothing from anywhere: no url(), no @import, and no inline style is needed (style-src 'self')", () => {
     expect(css).not.toMatch(/url\(|@import/)
-  })
-
-  it("clips the skip link until it has focus, and then shows it", () => {
-    expect(rule(globals, ".sv-skip")).toMatch(/clip:\s*rect\(0 0 0 0\)/)
-    expect(rule(globals, ".sv-skip:focus")).toMatch(/position:\s*fixed/)
-    expect(rule(globals, ".sv-skip:focus")).toMatch(/min-height:\s*44px/)
   })
 
   it("flips the ink of the mark with the theme", () => {

@@ -1,8 +1,6 @@
 import type { ReactNode } from "react"
 import "@/app/globals.css"
-import { AppProviders } from "@/components/shared/app-providers"
-import { SkipLink } from "@/components/shared/skip-link"
-import { COPY, type Lang } from "@/lib/landing/copy"
+import type { Lang } from "@/lib/landing/copy"
 import { THEME_SCRIPT } from "@/lib/theme"
 
 // Fonts (Figtree body / Bricolage display / JetBrains mono) ship as @font-face
@@ -21,8 +19,8 @@ export function RootDocument({ lang, children }: { lang: Lang; children: ReactNo
       <body suppressHydrationWarning>
         {/* First in <body>, so it runs before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <SkipLink>{COPY[lang].header.skipLabel}</SkipLink>
-        <AppProviders>{children}</AppProviders>
+        {/* The skip link is the header's (Meridian's SiteHeader); a page without the header brings its own. */}
+        {children}
       </body>
     </html>
   )
