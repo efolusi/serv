@@ -133,9 +133,11 @@ copy itself to a client whose `Accept` ranks `text/markdown` above `text/html` (
 curl -H 'Accept: text/markdown' https://serv.efolusi.com/en
 ```
 
-The two answers share one address, so both say `Vary: Accept`, and the Markdown one says `Cache-Control: private,
-no-store`: a shared cache that ignores `Vary` can never give it to a browser. `test/browser/agents.e2e.ts` asks the
-running site for all of this.
+The two answers share one address, so the Markdown one says `Cache-Control: private, no-store`: no cache stores it, and
+a browser never gets it in the place of the page. The other way is open and harmless: a cache that keeps the public HTML
+may give it to an agent, which finds the Markdown in the `Link` header. The middleware also sets `Vary: Accept` on both,
+but `next start` writes Next's own `Vary` over it on the HTML, so nothing relies on that. `test/browser/agents.e2e.ts`
+asks the running site for the rest.
 
 Both home pages carry JSON-LD (`lib/seo/json-ld.tsx`): the Organization reference, the WebSite, the
 SoftwareApplication and the person who holds the command line. It has no `softwareVersion` until Serv has a release tag.

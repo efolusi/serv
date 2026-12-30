@@ -23,14 +23,17 @@ describe("a landing page asked for as Markdown", () => {
     expect(text).toBe(await (await ask(`${PATHS[lang]}.md`, "*/*")).text())
   })
 
-  it.each(LANGS)("answers the HTML page to a browser right after, still cached publicly (%s)", async (lang) => {
-    await ask(PATHS[lang], "text/markdown")
+  // What keeps the Markdown from a browser is that no cache may store it, not Vary: Next's page handler writes its own
+  // Vary over the one of the middleware, so the HTML of `next start` does not name Accept (middleware.ts).
+  it.each(LANGS)("never reaches a browser: no cache may store it, and the browser gets the public HTML right after (%s)", async (lang) => {
+    const markdown = await ask(PATHS[lang], "text/markdown")
+    expect(markdown.headers.get("content-type")).toMatch(/^text\/markdown/)
+    expect(markdown.headers.get("cache-control")).toBe("private, no-store")
     const res = await ask(PATHS[lang], BROWSER)
     expect(res.status).toBe(200)
     expect(res.headers.get("content-type")).toMatch(/^text\/html/)
     expect(res.headers.get("cache-control")).toMatch(/s-maxage=\d+/)
     expect(res.headers.get("cache-control")).not.toMatch(/private|no-store/)
-    expect(varyOf(res)).toContain("accept")
     expect(await res.text()).toContain(`<html lang="${lang}"`)
   })
 })

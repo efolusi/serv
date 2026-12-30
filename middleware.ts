@@ -43,15 +43,16 @@ export function middleware(request: NextRequest) {
 }
 
 /**
- * What the answer of a landing page depends on: the headers Next varies its pages by, and `Accept`. The Worker build
- * (OpenNext) puts this value in the place of Next's own, so it names them all.
+ * What the answer of a landing page depends on: the headers Next varies its pages by, and `Accept`. On the Worker,
+ * OpenNext answers a stored page with this value in the place of Next's own, so it names them all. `next start` does
+ * the opposite for the HTML: Next's page handler sets its own Vary last. So nothing here relies on the HTML's Vary.
  */
 const PAGE_VARY = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Accept"
 
 /**
  * `/en` or `/id`: the HTML page, or its Markdown copy (`/en.md`, `/id.md`) when `Accept` ranks text/markdown above
- * text/html. The two share one address, so both say `Vary: Accept`; and since some shared caches keep one answer per
- * address whatever `Vary` says, no cache may store the Markdown one: a reader never gets it in the place of the page.
+ * text/html. The two share one address, so no cache may store the Markdown: a browser never gets it in the place of the
+ * page. The other way stays open and is harmless: a cache that keeps the public HTML may give it to an agent.
  */
 function landingPage(request: NextRequest) {
   const { pathname } = request.nextUrl
