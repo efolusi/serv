@@ -61,7 +61,7 @@ describe("addresses", () => {
     const hrefs = [...markup.matchAll(/href="([^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))
     expect(hrefs.length).toBeGreaterThan(25)
     for (const href of hrefs) {
-      if (href.startsWith("#") || href === "/" || href === "/id" || href.startsWith("mailto:")) continue
+      if (href.startsWith("#") || href === "/" || href === "/id" || href === "/en" || href.startsWith("mailto:")) continue
       expect(href, href).toMatch(/^https:\/\//)
       expect(HOSTS.has(new URL(href).hostname), href).toBe(true)
     }
