@@ -129,6 +129,7 @@ describe.skipIf(!DIR)("the build output", () => {
   // The answers of the agent routes as the Next build stored them (server/app/<route>.body and .meta). The Worker
   // build keeps them in its own cache layout; there the prerender list above is what is checked.
   it.skipIf(worker).each([
+    ["/robots.txt", "text/plain; charset=utf-8", "User-agent: *\nContent-Signal: "],
     ["/llms.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
     ["/llms-full.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
     ["/.well-known/agent-skills/index.json", "application/json", '{"$schema":"https://schemas.agentskills.io/discovery/0.2.0/schema.json"'],

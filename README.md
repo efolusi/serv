@@ -119,6 +119,7 @@ Built at deploy time, like the pages (`lib/seo/`):
 
 | Path | What it is | Built from |
 |---|---|---|
+| `/robots.txt` | every crawler, then 16 AI crawlers by name, each with `Allow: /`, the paths that are not pages and one `Content-Signal` line (search, AI answers and training: yes); any host but the production one answers `Disallow: /` | Meridian's `robotsTxt` |
 | `/llms.txt` | the map of the site in the form of llmstxt.org: the summary, the pages, the project links, the skill, the parts that are Coming soon | `lib/landing/copy.ts` |
 | `/llms-full.txt` | the whole English page as Markdown, with a pointer to `/id` | `lib/landing/copy.ts` and the boxes of the page |
 | `/.well-known/agent-skills/index.json` | the agent skills index (discovery schema 0.2.0), with the sha256 digest of the skill | `lib/seo/skill/SKILL.md`, by Meridian's `agentSkillsIndex` |

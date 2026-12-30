@@ -44,15 +44,37 @@ describe("the metadata of a landing page", () => {
   })
 })
 
+/** The groups of a robots.txt: the lines after each `User-agent`, by its name. */
+function groupsOf(text: string): Record<string, string[]> {
+  return Object.fromEntries(
+    text
+      .split("\n\n")
+      .filter((block) => block.startsWith("User-agent: "))
+      .map((block) => {
+        const [agent, ...rules] = block.trim().split("\n")
+        return [agent.replace("User-agent: ", ""), rules]
+      }),
+  )
+}
+
 describe("robots.txt and the sitemap", () => {
   it("allow the production host, list both pages with their alternates, and keep /healthz and the built-in error page out", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "")
     vi.resetModules()
-    const robots = (await import("../app/robots")).default()
+    const res = (await import("../app/robots.txt/route")).GET()
+    expect(res.status).toBe(200)
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8")
+    const robots = await res.text()
     // /_global-error is the page Next builds for a crash of the root layout: it answers 200, has no
     // noindex and no lang, and is nothing a search result should show.
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
-    expect(robots.sitemap).toBe("https://serv.efolusi.com/sitemap.xml")
+    const rules = ["Content-Signal: search=yes, ai-input=yes, ai-train=yes", "Allow: /", "Disallow: /healthz", "Disallow: /_global-error"]
+    const groups = groupsOf(robots)
+    // A crawler with a group of its own reads only that group, so each one repeats the paths that are not pages.
+    for (const agent of ["*", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "CCBot"]) {
+      expect(groups[agent], agent).toEqual(rules)
+    }
+    for (const [agent, lines] of Object.entries(groups)) expect(lines, agent).toEqual(rules)
+    expect(robots.match(/^Sitemap: .*$/gm)).toEqual(["Sitemap: https://serv.efolusi.com/sitemap.xml"])
     const sitemap = (await import("../app/sitemap")).default()
     expect(sitemap.map((entry) => entry.url)).toEqual(["https://serv.efolusi.com/en", "https://serv.efolusi.com/id"])
     for (const entry of sitemap) {
@@ -63,9 +85,7 @@ describe("robots.txt and the sitemap", () => {
   it("close every other host to crawlers, and advertise no page there", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.example.test")
     vi.resetModules()
-    const robots = (await import("../app/robots")).default()
-    expect(robots.rules).toEqual({ userAgent: "*", disallow: "/" })
-    expect(robots.sitemap).toBeUndefined()
+    expect(await (await import("../app/robots.txt/route")).GET().text()).toBe("User-agent: *\nDisallow: /\n")
     expect((await import("../app/sitemap")).default()).toEqual([])
   })
 })
