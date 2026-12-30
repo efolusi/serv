@@ -484,7 +484,7 @@ describe("links to files in English", () => {
       id.get.chain.foundry,
       ...id.footer.project.links.filter((link) => [ISSUES_URL, COMPATIBILITY_URL, DESIGN_URL, SKILL_URL, LICENSE_URL].includes(link.href)).map((link) => link.label),
     ]
-    expect(marked).toHaveLength(11)
+    expect(marked).toHaveLength(10)
     for (const label of marked) expect(label, label).toContain(ENGLISH)
     for (const [path, value] of leaves(COPY.en)) expect(value, path).not.toMatch(/\(English\)|bahasa Inggris/)
   })

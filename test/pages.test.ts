@@ -63,8 +63,12 @@ describe("the landing page", () => {
   })
 
   it.each(LANGS)("writes the word mark as Serv, with a capital, in the header and the footer (%s)", (lang) => {
-    expect(html(lang).match(/<span class="sv-brand__word">Serv<\/span>/g)).toHaveLength(2)
-    expect(renderToStaticMarkup(createElement(NotFoundPage))).toContain('<span class="sv-brand__word">Serv</span>')
+    const markup = html(lang)
+    // The header's brand is Meridian's link: the mark, then the word.
+    expect(/<a [^>]*class="ef-site-header__brand"[^>]*>[\s\S]*?<\/a>/.exec(markup)?.[0].replace(/<[^>]*>/g, "")).toBe("Serv")
+    expect(markup.match(/<span class="sv-brand__word">Serv<\/span>/g)).toHaveLength(1)
+    const notFound = renderToStaticMarkup(createElement(NotFoundPage))
+    expect(/<a [^>]*class="ef-site-header__brand"[^>]*>[\s\S]*?<\/a>/.exec(notFound)?.[0].replace(/<[^>]*>/g, "")).toBe("Serv")
   })
 
   it.each(LANGS)("ends with a band whose one link is the source, since the build section above it holds the commands (%s)", (lang) => {
@@ -112,6 +116,8 @@ describe("the landing page", () => {
       // Meridian's own labels of the header, in the page's language.
       "GitHub",
       lang === "id" ? "Buka menu" : "Open menu",
+      // The phone menu's nav, Meridian's `labels.panel`: "Menu" in both languages.
+      "Menu",
       `${c.header.nav.docs}, ${lang === "id" ? "di" : "on"} ${c.header.docsPlace}`,
       `${c.header.otherLanguage.name} (${c.header.otherLanguage.lang.toUpperCase()})`,
       c.hero.thread.label,
@@ -134,7 +140,7 @@ describe("the landing page", () => {
         leaves(COPY.en)
           .map(([, value]) => value)
           // The name of the other language, and GitHub, are the same words on both pages.
-          .filter((value) => value !== COPY.id.header.otherLanguage.name && value !== "GitHub"),
+          .filter((value) => value !== COPY.id.header.otherLanguage.name && value !== "GitHub" && value !== "Menu"),
       )
       for (const label of labels) expect(english.has(label), label).toBe(false)
     }
@@ -340,6 +346,11 @@ describe("the error boundary of each language", () => {
     expect(markup).toContain(COPY[lang].errors.reload)
     const other: Lang = lang === "en" ? "id" : "en"
     expect(markup).not.toContain(COPY[other].errors.title)
+    // No header on this page, so it brings the skip link itself: one, first, to <main>, in its language.
+    const skip = /<a [^>]*href="#main"[^>]*>([^<]*)<\/a>/.exec(markup)
+    expect(skip?.[1]).toBe(COPY[lang].header.skipLabel)
+    expect(markup.split('href="#main"').length - 1).toBe(1)
+    expect(markup.indexOf('href="#main"')).toBeLessThan(markup.indexOf('<main id="main"'))
   })
 
   it("exists in each language group, so /id does not fall to the global one", () => {

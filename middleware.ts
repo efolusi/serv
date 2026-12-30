@@ -12,7 +12,7 @@ import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/m
  *   answer depends on the reader, so no shared cache keeps it (`Cache-Control: private, no-store`). An English
  *   reader stays and the page says it varies by cookie and browser language.
  */
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (pathname === "/en" || pathname.startsWith("/en/")) {

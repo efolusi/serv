@@ -1,11 +1,11 @@
 import { NextRequest } from "next/server"
 import { describe, expect, it } from "vitest"
-import { config, proxy } from "../proxy"
+import { config, middleware } from "../middleware"
 
 // The language rule (Meridian's guidelines/language.md, pattern A): the cookie, then the browser language, then the
 // country, then English. Only a reader whose choice is Indonesian leaves `/`, by a 307 no shared cache keeps.
 function visit(path: string, headers: Record<string, string> = {}) {
-  return proxy(new NextRequest(new URL(path, "https://serv.efolusi.com"), { headers }))
+  return middleware(new NextRequest(new URL(path, "https://serv.efolusi.com"), { headers }))
 }
 
 const ID_BROWSER = { "accept-language": "id-ID,id;q=0.9,en;q=0.5" }

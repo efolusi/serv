@@ -100,7 +100,12 @@ describe("the command lines", () => {
   })
 
   it("show a focus ring on a code box that scrolls, since it can be focused", () => {
-    expect(css).toMatch(/\.sv :where\(a, button, summary, \[tabindex="0"\]\):focus-visible\s*\{[^}]*box-shadow:[^}]*focus-ring-color/)
+    // Meridian's one ring covers every element with a tab stop (tokens/base.css, loaded by globals.css), and the page
+    // takes nothing away from it on a code box.
+    const base = readFileSync("node_modules/@efolusi/meridian/tokens/base.css", "utf8")
+    expect(base).toMatch(/\[tabindex\]:not\(\[tabindex="-1"\]\)[^{]*\):focus-visible\{outline:2px solid var\(--focus-ring-color/)
+    expect(globals).toContain('@import "@efolusi/meridian/styles.css"')
+    for (const m of css.matchAll(/([^{}]*\.sv-code[^{}]*)\{([^}]*)\}/g)) expect(m[2], m[1].trim()).not.toMatch(/outline|focus/)
   })
 })
 
@@ -145,7 +150,8 @@ describe("the limits", () => {
 
 describe("the controls", () => {
   it("draw their edge with Meridian's --border-control, which is 3:1 against the page in both themes", () => {
-    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline", ".sv-tool"]) {
+    // The header's controls are Meridian's (SiteHeaderTools), which draws their edge with the same token.
+    for (const selector of ["a.sv-btn--outline, a.sv-btn--outline:hover, .sv-btn--outline"]) {
       expect(rule(css, selector), selector).toMatch(/border(?:-color)?:[^;]*var\(--border-control\)/)
     }
     expect(css + globals).not.toMatch(/--sv-edge/)

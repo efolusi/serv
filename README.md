@@ -13,11 +13,11 @@ in the list, when a listed sentence is not on the page, or (with a checkout) whe
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
 prerendered at build time. The one route that is not is `/healthz` (see below).
 
-`proxy.ts` picks the language of a visit to a page without `/id`, the one rule of every Efolusi site (Meridian's
+`middleware.ts` picks the language of a visit to a page without `/id`, the one rule of every Efolusi site (Meridian's
 `@efolusi/meridian/lang`): the `lang` cookie, then the browser language, then the country, then English. A reader whose
 choice is Indonesian goes `307` to the same page under `/id`, with `Cache-Control: private, no-store`. Reading `/id`
 stores `id`; `/en` and `/en/*` go `308` to the page without `/en` and store `en`, which is where the header's language
-button points. `test/proxy.test.ts` covers each step.
+button points. `test/middleware.test.ts` covers each step.
 
 The header is Meridian's `SiteHeader` (`components/features/landing/site-header.tsx` gives it the copy): the links,
 then its tools as data, the language, the theme, GitHub and the primary action, Build from source.

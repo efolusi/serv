@@ -11,7 +11,7 @@ import { SWITCH_PATHS, type Copy } from "@/lib/landing/copy"
  *
  * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the README of
  * the repository (the guide, which links the two docs), the primary action the section that builds Serv from source.
- * The language button goes to SWITCH_PATHS: `/en` for English, which stores the choice and moves to `/` (proxy.ts).
+ * The language button goes to SWITCH_PATHS: `/en` for English, which stores the choice and moves to `/` (middleware.ts).
  */
 export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base?: string }) {
   const other = c.header.otherLanguage

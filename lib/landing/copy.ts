@@ -42,7 +42,7 @@ export const LANGS: readonly Lang[] = ["en", "id"]
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
 
 /**
- * Where the header's language button goes. English is `/en`: proxy.ts stores the choice and moves the reader to `/`,
+ * Where the header's language button goes. English is `/en`: middleware.ts stores the choice and moves the reader to `/`,
  * so a reader whose cookie said `id` is not sent straight back to `/id`.
  */
 export const SWITCH_PATHS: Record<Lang, string> = { en: "/en", id: "/id" }
