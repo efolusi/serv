@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
+import { downloadGlyph } from "@efolusi/meridian/icons/download.js"
 import { describe, expect, it } from "vitest"
 import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
@@ -100,6 +102,11 @@ describe("the landing page", () => {
     expect(tools).toContain('data-slot="theme-toggle"')
     expect(attr(tag(tools, "ef-header-tools__github"), "href")).toBe(REPO_URL)
     expect(attr(tag(tools, "ef-header-tools__primary"), "href")).toBe("#get")
+    // Build from source draws the code icon before its label, not Meridian's default download icon.
+    const primaryAt = tools.indexOf(tag(tools, "ef-header-tools__primary"))
+    const primary = tools.slice(primaryAt, tools.indexOf("</a>", primaryAt))
+    expect(primary).toContain(codeGlyph.svg.match(/<path d="[^"]+"/)?.[0])
+    expect(primary).not.toContain(downloadGlyph.svg.match(/<path d="[^"]+"/)?.[0])
     expect(tools).toContain(c.header.download)
     // The order of the standard: language, theme, GitHub, then the primary action.
     const order = ["ef-header-tools__language", 'data-slot="theme-toggle"', "ef-header-tools__github", "ef-header-tools__primary"].map((m) => tools.indexOf(m))

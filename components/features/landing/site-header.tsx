@@ -1,4 +1,5 @@
 import { SiteHeader as MeridianSiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { DOCS_URL, REPO_URL } from "@/lib/addresses"
 import { PATHS, type Copy } from "@/lib/landing/copy"
@@ -36,7 +37,8 @@ export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base
       tools={{
         language: { code: other.lang, href: PATHS[other.lang], name: other.name },
         github: REPO_URL,
-        primary: { label: c.header.download, href: `${base}#get` },
+        // The code icon, not the download icon: the action builds Serv from source, there is nothing to download.
+        primary: { label: c.header.download, href: `${base}#get`, icon: codeGlyph },
       }}
     />
   )
