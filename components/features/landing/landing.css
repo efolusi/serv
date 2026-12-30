@@ -13,7 +13,7 @@
    attribute, and nothing is loaded from another address. */
 
 .sv {
-  --sv-nav-h: 77px;
+  --sv-nav-h: 76px;
   min-height: 100vh;
   background: var(--surface-page);
   color: var(--text-primary);
@@ -103,7 +103,7 @@ a.sv-btn--cream:hover { background: #ffffff; }
 a.sv-btn--cream .sv-btn__arrow { background: var(--brand-900); color: var(--brand-50); }
 
 /* ── Header ────────────────────────────────────────────── */
-/* The bar is Meridian's SiteHeader (components/features/landing/site-header.tsx): 77 px from the fold up, 65 px below,
+/* The bar is Meridian's SiteHeader (components/features/landing/site-header.tsx): 76 px from the fold up, 64 px below,
    edge included. --sv-nav-h follows it, for the jump target of a section and the height of the hero band. */
 .sv-brand { display: inline-flex; align-items: center; gap: 10px; }
 a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
@@ -429,7 +429,7 @@ a.sv-flink:hover, .sv-flink:hover { color: var(--text-primary); }
   .sv-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (max-width: 859.98px) {
-  .sv { --sv-nav-h: 65px; }
+  .sv { --sv-nav-h: 64px; }
 }
 @media (max-width: 900px) {
   .sv-footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }

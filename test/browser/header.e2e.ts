@@ -47,7 +47,7 @@ describe("the header at 1440 px", () => {
         try {
           expect(await tab.ev<string | null>("document.documentElement.getAttribute('data-theme')"), at).toBe(theme)
           // --sv-nav-h follows the bar (landing.css).
-          expect(await tab.ev<number>("Math.round(document.querySelector('.ef-site-header').getBoundingClientRect().height)"), at).toBe(77)
+          expect(await tab.ev<number>("Math.round(document.querySelector('.ef-site-header').getBoundingClientRect().height)"), at).toBe(76)
 
           // 1. The links, and that each target is there.
           const nav = await tab.ev<{ text: string; name: string | null; href: string; target: boolean; current: boolean }[]>(
@@ -96,6 +96,8 @@ describe("the header at 390 px", () => {
         const tab = await chrome.open(SITE + PATHS[lang], { width: 390, theme })
         const at = `${lang} ${theme}`
         try {
+          // --sv-nav-h follows the bar below the fold too (landing.css).
+          expect(await tab.ev<number>("Math.round(document.querySelector('.ef-site-header').getBoundingClientRect().height)"), at).toBe(64)
           expect(await tab.ev<string>("getComputedStyle(document.querySelector('.ef-site-header__nav')).display"), at).toBe("none")
           let opened = false
           for (let i = 0; i < 50 && !opened; i++) {
