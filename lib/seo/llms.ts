@@ -9,6 +9,7 @@
  * The links go to the pages themselves. The Markdown copies of the pages (`/index.md`) come with the shared
  * Markdown answer of Meridian; the links move to them then.
  */
+import { SKILLS_INDEX_PATH } from "@efolusi/meridian/agent"
 import { COMMERCIAL_LICENSE_URL, FOUNDRY_URL, REPO_URL, SITE_HOST, SKILL_URL } from "../addresses"
 import { CLI_HOLDER } from "../legal"
 import {
@@ -25,7 +26,6 @@ import {
   type BoxSpec,
   type Step,
 } from "../landing/copy"
-import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
 
 const SITE = `https://${SITE_HOST}`
 const page = (path: string) => `${SITE}${path}`
@@ -65,7 +65,7 @@ export function buildLlms(): string {
     "",
     "## For AI agents",
     `- [${c.get.agentLink}](${SKILL_URL})`,
-    `- [Agent skills index](${page(AGENT_SKILLS_INDEX_PATH)})`,
+    `- [Agent skills index](${page(SKILLS_INDEX_PATH)})`,
     "",
     `## ${c.limits.soon}`,
     ...soonTitles.map((title) => `- ${title}`),

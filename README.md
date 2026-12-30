@@ -35,6 +35,10 @@ high above the fold and 64 px below (Meridian's header standard); `--sv-nav-h` i
 it, for the jump target of a section and the height of the hero band. Meridian names the language button with the code it
 shows first ("ID, Bahasa Indonesia"), so the name holds its visible text (WCAG 2.5.3).
 
+Three things the site still does itself, because Meridian 2.22.2 has no part for them: the words "Done" and "Result" of the
+hero's `ToolCall` in Indonesian and the four columns of the cards' `FeatureGrid` (both in `landing.css`), and the
+drawing kit of the isometric pictures (`components/features/landing/art/iso.tsx`).
+
 - `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap, the files for AI agents (below) and `/healthz`.
 - `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
@@ -117,7 +121,7 @@ Built at deploy time, like the pages (`lib/seo/`):
 |---|---|---|
 | `/llms.txt` | the map of the site in the form of llmstxt.org: the summary, the pages, the project links, the skill, the parts that are Coming soon | `lib/landing/copy.ts` |
 | `/llms-full.txt` | the whole English page as Markdown, with a pointer to `/id` | `lib/landing/copy.ts` and the boxes of the page |
-| `/.well-known/agent-skills/index.json` | the agent skills index (discovery schema 0.2.0), with the sha256 digest of the skill | `lib/seo/skill/SKILL.md` |
+| `/.well-known/agent-skills/index.json` | the agent skills index (discovery schema 0.2.0), with the sha256 digest of the skill | `lib/seo/skill/SKILL.md`, by Meridian's `agentSkillsIndex` |
 | `/.well-known/agent-skills/serv/SKILL.md` | the Serv skill, the file the digest is taken of | `lib/seo/skill/SKILL.md` |
 
 Both home pages carry JSON-LD (`lib/seo/json-ld.tsx`): the Organization reference, the WebSite, the

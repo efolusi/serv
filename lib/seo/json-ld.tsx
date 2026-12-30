@@ -11,6 +11,7 @@
  * - softwareVersion is left out on purpose. The agent readiness standard asks for the newest release tag, and Serv
  *   has none (a tagged release is Coming soon on the page). It is added with the first tag, from that tag.
  */
+import { jsonLdScript } from "@efolusi/meridian/agent"
 import { EFOLUSI_URL, LICENSE_URL, REPO_URL, SITE_HOST } from "../addresses"
 import { COPY, PATHS, type Lang } from "../landing/copy"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
@@ -54,15 +55,11 @@ export function homeGraph(lang: Lang) {
   }
 }
 
-/** JSON for a script element: every `<` escaped, so a `</script>` in a text cannot end the element early. */
-export function jsonForScript(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c")
-}
-
 /**
  * The block in the served HTML. JSON-LD is a data block the browser never runs, so `script-src` of the
- * Content-Security-Policy does not apply to it, and it adds no inline script to the page.
+ * Content-Security-Policy does not apply to it, and it adds no inline script to the page. Meridian's `jsonLdScript`
+ * escapes every `<`, so a `</script>` in a text cannot end the element early.
  */
 export function HomeJsonLd({ lang }: { lang: Lang }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(homeGraph(lang)) }} />
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(homeGraph(lang)) }} />
 }

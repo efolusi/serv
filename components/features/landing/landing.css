@@ -144,7 +144,6 @@ a.sv-brand, a.sv-brand:hover { color: var(--text-primary); }
    pulls its line 1 px down (a layout shift on /id). Set on the top of its line, its line keeps its height. */
 .sv-hero-band .ef-hero-accent { vertical-align: top; }
 .sv-hero-band .ef-hero__proof { color: var(--tone-band-strong-muted); }
-.sv-hero-band .ef-hero__proof [data-slot="icon"] { flex: none; }
 /* The caption of the thread: what the picture shows, and that Serv needs no agent. It stands under the thread, in
    the muted ink of the band, at the size of the proof line. */
 .sv-hero-figure { margin: 0; }

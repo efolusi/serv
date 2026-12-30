@@ -160,6 +160,26 @@ describe("the inks of the band and the cards", () => {
     })
 })
 
+// The icon of the hero's proof line keeps its 16 px beside a text that wraps on a phone: Meridian's Icon never shrinks
+// (flex: none), so the page has no rule of its own for it.
+describe("the icon of the hero's proof line", () => {
+  for (const width of [320, 390])
+    it(`is 16 by 16 px beside its text, at ${width} px`, async () => {
+      for (const path of ["/en", "/id"]) {
+        const tab = await chrome.open(SITE + path, { width, theme: "light" })
+        try {
+          const size = await tab.ev<number[]>(`(() => {
+            const box = document.querySelector('.ef-hero__proof [data-slot="icon"]').getBoundingClientRect();
+            return [Math.round(box.width), Math.round(box.height)];
+          })()`)
+          expect(size, `${path} ${width}`).toEqual([16, 16])
+        } finally {
+          await tab.close()
+        }
+      }
+    })
+})
+
 // The hero's title stands --space-6 (24 px) above its lead from 1024 px, where Meridian's Hero sets the lead beside its
 // picture, and its own --space-5 (20 px) gap below that, where the lead follows the title, on a phone too. (An
 // unlayered page reset once took the 24 px away: the lead sat on the title's last line.)

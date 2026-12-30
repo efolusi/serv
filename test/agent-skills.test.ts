@@ -2,7 +2,6 @@ import { createHash } from "node:crypto"
 import { describe, expect, it } from "vitest"
 import { GET as getIndex, dynamic as indexDynamic } from "../app/.well-known/agent-skills/index.json/route"
 import { GET as getSkill, dynamic as skillDynamic } from "../app/.well-known/agent-skills/serv/SKILL.md/route"
-import { skillDescription } from "../lib/seo/agent-skills"
 import { haveCli, source } from "./cli-checkout"
 
 // The agent skills index and the skill it names answer as the routes do on the site. The digest is checked
@@ -13,15 +12,15 @@ const DESCRIPTION =
   "Run apps, databases, caches, queues and files on an EVM blockchain with serv. Use when a project has a docker-compose.yml, a Dockerfile, a Go, Python or Node.js web app or a static site that should run on serv, or when the user names serv, serv.yaml or serv up."
 
 describe("GET /.well-known/agent-skills/index.json", () => {
-  it("answers 200 as JSON, prerendered at build time", () => {
-    const res = getIndex()
+  it("answers 200 as JSON, prerendered at build time", async () => {
+    const res = await getIndex()
     expect(res.status).toBe(200)
     expect(res.headers.get("content-type")).toMatch(/^application\/json/)
     expect(indexDynamic).toBe("force-static")
   })
 
   it("names the Serv skill in the form of the discovery schema 0.2.0", async () => {
-    expect(await getIndex().json()).toEqual({
+    expect(await (await getIndex()).json()).toEqual({
       $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
       skills: [
         {
@@ -46,17 +45,9 @@ describe("GET /.well-known/agent-skills/serv/SKILL.md", () => {
 
   it("serves the exact bytes whose digest the index names", async () => {
     const body = Buffer.from(await getSkill().arrayBuffer())
-    const { skills } = (await getIndex().json()) as { skills: { digest: string }[] }
+    const { skills } = (await (await getIndex()).json()) as { skills: { digest: string }[] }
     expect(`sha256:${createHash("sha256").update(body).digest("hex")}`).toBe(skills[0].digest)
     expect(body.toString("utf8").startsWith("---\nname: serv\n")).toBe(true)
-  })
-})
-
-describe("the description line of a skill", () => {
-  it("is read from the front matter, and a file without one is refused", () => {
-    expect(skillDescription("---\nname: x\ndescription: Does y.\n---\n\n# x\n")).toBe("Does y.")
-    expect(() => skillDescription("---\nname: x\n---\n\ndescription: not front matter\n")).toThrow(/no description/)
-    expect(() => skillDescription("# no front matter\n")).toThrow(/no description/)
   })
 })
 
