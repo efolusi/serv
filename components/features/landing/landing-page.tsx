@@ -37,6 +37,7 @@ import {
 } from "@/lib/landing/copy"
 import { COMMERCIAL_LICENSE_URL, FOUNDRY_URL, REPO_URL, SKILL_URL } from "@/lib/addresses"
 
+import { RememberLanguage } from "@/components/shared/remember-language"
 import "./landing.css"
 
 /**
@@ -113,6 +114,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
   return (
     // "top" is where the header's Product link goes: the top of this page, which is the product.
     <div className="sv" id="top">
+      <RememberLanguage lang={lang} />
       <SiteHeader c={c} home={PATHS[lang]} />
 
       <main id="main" tabIndex={-1} className="sv-main">

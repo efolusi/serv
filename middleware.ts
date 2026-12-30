@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/meridian/lang"
+import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
 import { DOCS_URL } from "@/lib/addresses"
 
 /**
  * The language rule of every Efolusi site (Meridian's guidelines/language.md, URL scheme B).
  *
  * - `/en`, `/en/*`, `/id` and `/id/*` are fixed pages: they never redirect by visitor, and opening one stores its
- *   language.
+ *   language in the browser.
  * - `/` is the only page that guesses: the `lang` cookie, then the browser's `Accept-Language`, then the country
  *   (`cf-ipcountry`), then English. It answers 307 to `/en` or `/id`; that answer depends on the reader, so no shared
  *   cache keeps it (`Cache-Control: private, no-store`).
@@ -22,13 +22,9 @@ export function middleware(request: NextRequest) {
   const short = shortAddress(pathname)
   if (short) return NextResponse.redirect(short.startsWith("/") ? new URL(short, request.nextUrl) : short, 308)
 
-  for (const lang of ["en", "id"] as const) {
-    if (pathname === `/${lang}` || pathname.startsWith(`/${lang}/`)) {
-      const res = NextResponse.next()
-      res.headers.append("Set-Cookie", languageCookie(lang))
-      return res
-    }
-  }
+  // A page in a language is the same for every reader and is cached publicly, so its answer sets no cookie: the page
+  // stores its language in the browser (components/shared/remember-language.tsx).
+  if (/^\/(en|id)(\/|$)/.test(pathname)) return NextResponse.next()
 
   const url = request.nextUrl.clone()
   if (pathname === "/") {

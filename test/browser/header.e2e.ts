@@ -6,7 +6,7 @@ import { Chrome, type Tab } from "./chrome"
 // The header is Meridian's SiteHeader; Meridian's own checks measure its order, sizes, tooltips and phone rows. These
 // check what Serv gives it, on the built page at 1440 and 390 px, English and Indonesian, light and dark:
 //   1. the links: Product, Pricing, Docs, each to a target that exists, Docs named with where it goes;
-//   2. the tools: the language to the other page (through /en for English), the theme, GitHub, Build from source;
+//   2. the tools: the language to the same page in the other language, the theme, GitHub, Build from source;
 //   3. the theme button switches the theme and keeps the choice where the script before the first paint reads it;
 //   4. the phone menu opens with the same links and tools, and Escape gives the focus back to its button.
 // The 404 has the same header; its section links go to the English landing page.
@@ -114,4 +114,16 @@ describe("the header at 390 px", () => {
           await tab.close()
         }
       })
+})
+
+describe("the language of a page", () => {
+  for (const lang of LANGS)
+    it(`is stored in the browser when the page opens, not by the server's answer (${lang})`, async () => {
+      const tab = await chrome.open(SITE + PATHS[lang], { width: 1440, theme: "light" })
+      try {
+        expect(await waitFor(tab, `document.cookie.split('; ').includes('lang=${lang}')`), lang).toBe(true)
+      } finally {
+        await tab.close()
+      }
+    })
 })

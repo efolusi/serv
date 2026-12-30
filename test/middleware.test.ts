@@ -60,6 +60,10 @@ describe("a page in a language", () => {
       expect(res.headers.get("location"), path).toBeNull()
     }
   })
+
+  it("sets no cookie, since a shared cache keeps the page for every reader", () => {
+    for (const path of ["/en", "/id", "/id/no-such-page"]) expect(visit(path).headers.get("set-cookie"), path).toBeNull()
+  })
 })
 
 describe("an old English address without a prefix", () => {
@@ -68,6 +72,7 @@ describe("an old English address without a prefix", () => {
       const res = visit(from, { cookie: "lang=id", ...ID_BROWSER })
       expect(res.status, from).toBe(308)
       expect(new URL(res.headers.get("location") ?? "").pathname, from).toBe(to)
+      expect(res.headers.get("set-cookie"), from).toBeNull()
     }
   })
 
