@@ -47,7 +47,7 @@ describe("GET /llms.txt", () => {
   it("links both pages, the full text, the source, the skill and the skills index", async () => {
     const { text } = await answer(getLlms)
     for (const link of [
-      "](https://serv.efolusi.com/)",
+      "](https://serv.efolusi.com/en)",
       "](https://serv.efolusi.com/id)",
       "](https://serv.efolusi.com/llms-full.txt)",
       "](https://github.com/sgnd/serv)",
@@ -88,7 +88,7 @@ describe("GET /llms-full.txt", () => {
   it("is the English page and points to the Indonesian one", async () => {
     const { text } = await answer(getLlmsFull)
     expect(text.split("\n")[0]).toBe("# Serv")
-    expect(text).toContain("This file is the full text of https://serv.efolusi.com/. The page in Indonesian is https://serv.efolusi.com/id.")
+    expect(text).toContain("This file is the full text of https://serv.efolusi.com/en. The page in Indonesian is https://serv.efolusi.com/id.")
     expect(text).not.toContain(COPY.id.hero.sub)
   })
 
