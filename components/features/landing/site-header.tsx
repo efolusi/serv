@@ -12,12 +12,8 @@ import { PATHS, type Copy } from "@/lib/landing/copy"
  *
  * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the README of
  * the repository (the guide, which links the two docs), the primary action the section that builds Serv from source.
- * The language button links the same page in the other language (PATHS). Its name starts with the code it shows
- * ("ID, Bahasa Indonesia"): Meridian names the button `<name> (<CODE>)`, and a name whose visible text sits only in
- * brackets fails WCAG 2.5.3 Label in Name (axe's label-content-name-mismatch drops text in brackets).
+ * The language button links the same page in the other language (PATHS).
  */
-const languageName = ({ name, lang }: Copy["header"]["otherLanguage"]) => `${lang.toUpperCase()}, ${name}`
-
 export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base?: string }) {
   const other = c.header.otherLanguage
   return (
@@ -39,7 +35,7 @@ export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base
         { label: c.header.nav.docs, href: DOCS_URL, offsite: c.header.docsPlace },
       ]}
       tools={{
-        language: { code: other.lang, href: PATHS[other.lang], name: languageName(other) },
+        language: { code: other.lang, href: PATHS[other.lang], name: other.name },
         github: REPO_URL,
         // The code icon, not the download icon: the action builds Serv from source, there is nothing to download.
         primary: { label: c.header.download, href: `${base}#get`, icon: codeGlyph },

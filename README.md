@@ -31,9 +31,9 @@ language. `test/middleware.test.ts` covers each kind of address.
 
 The header is Meridian's `SiteHeader` (`components/features/landing/site-header.tsx` gives it the copy): the links,
 then its tools as data, the language, the theme, GitHub and the primary action, Build from source. The bar is 76 px
-high above the fold and 64 px below (Meridian 2.22.1, the header standard); `--sv-nav-h` in `landing.css` follows
-it, for the jump target of a section and the height of the hero band. The language button's name starts with the code it
-shows ("ID, Bahasa Indonesia"), so it holds its visible text (WCAG 2.5.3).
+high above the fold and 64 px below (Meridian's header standard); `--sv-nav-h` in `landing.css` follows
+it, for the jump target of a section and the height of the hero band. Meridian names the language button with the code it
+shows first ("ID, Bahasa Indonesia"), so the name holds its visible text (WCAG 2.5.3).
 
 - `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap, the files for AI agents (below) and `/healthz`.
 - `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
