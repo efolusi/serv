@@ -18,7 +18,7 @@ scheme B):
 
 | Address | Answer |
 |---|---|
-| `/en`, `/en/*`, `/id`, `/id/*` | the page, the same for every reader: never redirected by visitor, its own canonical address |
+| `/en`, `/en/*`, `/id`, `/id/*` | the page, the same for every reader (or its Markdown copy, see "For AI agents"): never redirected by visitor, its own canonical address |
 | `/` | `307` to `/en` or `/id`, with `Cache-Control: private, no-store`: the `lang` cookie, then the browser language, then the country, then English |
 | `/docs`, `/en/docs`, `/id/docs` | `308` to the README, where the header's Docs link goes |
 | `/pricing`, `/en/pricing`, `/id/pricing` | `308` to `#pricing` of the page in that language (English when bare) |
@@ -121,13 +121,25 @@ Built at deploy time, like the pages (`lib/seo/`):
 |---|---|---|
 | `/robots.txt` | every crawler, then 16 AI crawlers by name, each with `Allow: /`, the paths that are not pages and one `Content-Signal` line (search, AI answers and training: yes); any host but the production one answers `Disallow: /` | Meridian's `robotsTxt` |
 | `/llms.txt` | the map of the site in the form of llmstxt.org: the summary, the pages, the project links, the skill, the parts that are Coming soon | `lib/landing/copy.ts` |
+| `/en.md`, `/id.md` | each page as Markdown, with its title and description as front matter; the canonical address is the page | `lib/landing/copy.ts` and the boxes of the page |
 | `/llms-full.txt` | the whole English page as Markdown, with a pointer to `/id` | `lib/landing/copy.ts` and the boxes of the page |
 | `/.well-known/agent-skills/index.json` | the agent skills index (discovery schema 0.2.0), with the sha256 digest of the skill | `lib/seo/skill/SKILL.md`, by Meridian's `agentSkillsIndex` |
 | `/.well-known/agent-skills/serv/SKILL.md` | the Serv skill, the file the digest is taken of | `lib/seo/skill/SKILL.md` |
 
+`/en` and `/id` name `/llms.txt`, their Markdown copy and the skills index in a `Link` header, and answer the Markdown
+copy itself to a client whose `Accept` ranks `text/markdown` above `text/html` (`middleware.ts`):
+
+```bash
+curl -H 'Accept: text/markdown' https://serv.efolusi.com/en
+```
+
+The two answers share one address, so both say `Vary: Accept`, and the Markdown one says `Cache-Control: private,
+no-store`: a shared cache that ignores `Vary` can never give it to a browser. `test/browser/agents.e2e.ts` asks the
+running site for all of this.
+
 Both home pages carry JSON-LD (`lib/seo/json-ld.tsx`): the Organization reference, the WebSite, the
 SoftwareApplication and the person who holds the command line. It has no `softwareVersion` until Serv has a release tag.
-The two text files say only what the page says, so `test/page-facts.ts` stays the one list of claims.
+The text files say only what the page says, so `test/page-facts.ts` stays the one list of claims.
 
 `lib/seo/skill/SKILL.md` is `skills/serv/SKILL.md` of sgnd/serv at `CHECKED_COMMIT`; when the commit moves, copy it
 again (`test/agent-skills.test.ts` compares the two with `SERV_CLI_DIR`).
