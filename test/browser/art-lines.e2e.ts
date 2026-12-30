@@ -34,17 +34,22 @@ type Link = {
   scale: number
 }
 
-// After each scroll the page is read after two frames. A frame that does not come fails the test at once with the
-// picture it waited on, instead of hanging until the test's own ten minutes are over.
+// Each picture is scrolled to the middle of the screen and read at once, without waiting for an animation frame. Every
+// read below (getScreenCTM, getBoundingClientRect, elementFromPoint) brings style and layout up to date by itself, the
+// scroll is instant (reduced motion turns off smooth scrolling, globals.css) and Reveal shows every part at once under
+// reduced motion, so a frame adds nothing to the reading. Waiting on one did harm: headless Chrome draws a frame only
+// when its compositor asks for one, and on a busy CI runner it stopped asking for a tab after a scroll (seen at 761 px,
+// light and dark, on the band's picture, the 7th of 8), which failed the test with nothing wrong on the page. What the
+// frame stood for is checked instead: the picture is on the screen, where elementFromPoint can see it.
 const MEASURE = `(async () => {
   const out = [];
   const pictures = [...document.querySelectorAll('svg.sv-art')];
   for (const [at, svg] of pictures.entries()) {
     svg.scrollIntoView({ block: 'center' });
-    await Promise.race([
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('no animation frame in 5 s after scrolling to picture ' + (at + 1) + ' of ' + pictures.length + ' (' + (svg.closest('section')?.id || svg.closest('footer')?.className || 'no section') + ')')), 5000)),
-    ]);
+    const box = svg.getBoundingClientRect();
+    const where = svg.closest('section, footer')?.className || 'no section';
+    if (box.width === 0 || box.top < -1 || box.bottom > innerHeight + 1)
+      throw new Error('picture ' + (at + 1) + ' of ' + pictures.length + ' (' + where + ') is not wholly on the screen after the scroll: ' + box.top.toFixed(1) + ' to ' + box.bottom.toFixed(1) + ' of ' + innerHeight);
     const m = svg.getScreenCTM();
     const toScreen = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y] };
     const centreOf = (id) => {
