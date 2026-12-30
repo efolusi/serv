@@ -206,9 +206,9 @@ describe("the layout on a tablet and a phone", () => {
 
 describe("the header", () => {
   // The bar is Meridian's SiteHeader; the page only keeps its height for the jump target and the hero band.
-  it("follows the height of Meridian's bar: 77 px from the fold up, 65 px below", () => {
-    expect(rule(css, ".sv")).toMatch(/--sv-nav-h:\s*77px/)
-    expect(rule(mediaBlock(css, "(max-width: 859.98px)"), ".sv")).toMatch(/--sv-nav-h:\s*65px/)
+  it("follows the height of Meridian's bar: 76 px from the fold up, 64 px below", () => {
+    expect(rule(css, ".sv")).toMatch(/--sv-nav-h:\s*76px/)
+    expect(rule(mediaBlock(css, "(max-width: 859.98px)"), ".sv")).toMatch(/--sv-nav-h:\s*64px/)
   })
 
   it("draws none of the header itself", () => {
