@@ -43,7 +43,8 @@ jobs:
       # The built pages against the Content-Security-Policy of next.config.mjs (test/build-output.test.ts).
       - run: pnpm run check:build
       # The built page in headless Chrome (test/browser/), at every width and in both themes: the arrows of
-      # "How it works", the measured gaps, the header of the Efolusi header standard.
+      # "How it works", the measured gaps, the header of the Efolusi header standard, and the automatic
+      # accessibility check (axe-core, WCAG 2 A and AA; serious or critical fails) on every page.
       - name: Check the page in a browser
         run: |
           pnpm exec next start -p 3000 &

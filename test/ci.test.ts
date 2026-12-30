@@ -82,6 +82,11 @@ describe("the workflows", () => {
     expect(ci.indexOf("pnpm test:browser")).toBeLessThan(ci.indexOf("test/browser/pictures.e2e.ts"))
     expect(ci).toMatch(/PICTURES_DIR: \$\{\{ runner\.temp \}\}\/pictures[\s\S]*uses: actions\/upload-artifact@[0-9a-f]{40}[\s\S]*name: pictures\s*\n\s*path: \$\{\{ runner\.temp \}\}\/pictures/)
     expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["test:browser"]).toBe("vitest run --config vitest.browser.config.ts")
+    // The accessibility check (axe-core) is one of the browser tests, so the same step runs it; its package is
+    // pinned to one exact version.
+    expect(readFileSync("vitest.browser.config.ts", "utf8")).toContain('include: ["test/browser/**/*.e2e.ts"]')
+    expect(readFileSync("test/browser/accessibility.e2e.ts", "utf8")).toContain('"wcag22aa"')
+    expect(JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@axe-core/playwright"]).toBe("4.14.1")
     expect(ci).toContain("runs-on: ubuntu-latest")
     expect(ci).toContain("group: serv-ci-")
     // check:build reads the build the step before it made, and the script names the folder it reads.
