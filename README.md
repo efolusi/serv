@@ -32,7 +32,8 @@ language. `test/middleware.test.ts` covers each kind of address.
 The header is Meridian's `SiteHeader` (`components/features/landing/site-header.tsx` gives it the copy): the links,
 then its tools as data, the language, the theme, GitHub and the primary action, Build from source. The bar is 76 px
 high above the fold and 64 px below (Meridian 2.22.1, the header standard); `--sv-nav-h` in `landing.css` follows
-it, for the jump target of a section and the height of the hero band.
+it, for the jump target of a section and the height of the hero band. The language button's name starts with the code it
+shows ("ID, Bahasa Indonesia"), so it holds its visible text (WCAG 2.5.3).
 
 - `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap, the files for AI agents (below) and `/healthz`.
 - `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
@@ -73,8 +74,8 @@ sideways at 320, 390 and 430 px, menu closed or open; a button under running tex
 header is Meridian's, with Serv's links and tools, 76 px high at 1440 px and 64 px at 390 px. The accessibility check
 (`test/browser/accessibility.e2e.ts`) runs axe-core on `/en`, `/id` and the 404, light and dark, at 390 and 1280 px,
 under the WCAG 2.0, 2.1 and 2.2 A and AA rules: a serious or critical violation fails, moderate and minor ones are
-printed. axe-core comes with `@axe-core/playwright`, the package every Efolusi product site uses for this check; the
-test loads its script into the tab over the DevTools protocol. Automated rules find only part of the problems, so the
+printed. The browser tests drive Chrome over the DevTools protocol, not Playwright, so the test takes `axe-core`
+itself (pinned) and loads its script into the tab. Automated rules find only part of the problems, so the
 keyboard and screen reader walks still apply. It needs the site running:
 
 ```bash

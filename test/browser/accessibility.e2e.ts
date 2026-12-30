@@ -8,10 +8,9 @@ import { Chrome, type View } from "./chrome"
 // The automatic accessibility check: axe-core on every page of the sitemap (/en and /id) and on the 404, in light
 // and dark, at 390 and 1280 px. A violation of impact serious or critical under WCAG 2.0, 2.1 and 2.2 A and AA
 // fails; moderate and minor ones are printed. The page list is the sitemap's, so a new page is checked without a
-// change here. axe-core comes with @axe-core/playwright, the package every Efolusi product site uses for this check;
-// this site drives Chrome over the DevTools protocol (chrome.ts), so the test loads axe-core's own script into the
-// tab and runs it there. Automated rules find only part of the problems: the keyboard and screen reader walks still
-// apply.
+// change here. This site drives Chrome over the DevTools protocol (chrome.ts), not Playwright, so it takes axe-core
+// itself (a pinned development dependency), loads its script into the tab and runs it there. Automated rules find
+// only part of the problems: the keyboard and screen reader walks still apply.
 
 const SITE = process.env.SITE_URL
 if (!SITE) throw new Error("SITE_URL is not set: start the built site (next start) and point SITE_URL at it")
@@ -22,8 +21,7 @@ const VIEWS: View[] = [390, 1280].flatMap((width) => (["light", "dark"] as const
 const PAGES = [...PUBLIC_PATHS, "/no-such-page"]
 
 const require = createRequire(import.meta.url)
-const axeDir = dirname(createRequire(require.resolve("@axe-core/playwright")).resolve("axe-core"))
-const AXE = readFileSync(join(axeDir, "axe.min.js"), "utf8")
+const AXE = readFileSync(join(dirname(require.resolve("axe-core")), "axe.min.js"), "utf8")
 
 type Found = { id: string; impact: string; help: string; nodes: string[] }
 

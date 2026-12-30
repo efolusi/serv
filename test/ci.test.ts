@@ -86,7 +86,7 @@ describe("the workflows", () => {
     // pinned to one exact version.
     expect(readFileSync("vitest.browser.config.ts", "utf8")).toContain('include: ["test/browser/**/*.e2e.ts"]')
     expect(readFileSync("test/browser/accessibility.e2e.ts", "utf8")).toContain('"wcag22aa"')
-    expect(JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@axe-core/playwright"]).toBe("4.14.1")
+    expect(JSON.parse(readFileSync("package.json", "utf8")).devDependencies["axe-core"]).toBe("4.14.1")
     expect(ci).toContain("runs-on: ubuntu-latest")
     expect(ci).toContain("group: serv-ci-")
     // check:build reads the build the step before it made, and the script names the folder it reads.

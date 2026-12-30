@@ -98,7 +98,8 @@ describe("the landing page", () => {
     const language = tag(tools, "ef-header-tools__language")
     expect(attr(language, "href")).toBe(PATHS[other.lang])
     expect(attr(language, "hrefLang") ?? attr(language, "hreflang")).toBe(other.lang)
-    expect(attr(language, "aria-label")).toBe(`${other.name} (${other.lang.toUpperCase()})`)
+    // The name starts with the code the button shows (WCAG 2.5.3): "ID, Bahasa Indonesia (ID)".
+    expect(attr(language, "aria-label")).toBe(`${other.lang.toUpperCase()}, ${other.name} (${other.lang.toUpperCase()})`)
     expect(tools).toContain('data-slot="theme-toggle"')
     expect(attr(tag(tools, "ef-header-tools__github"), "href")).toBe(REPO_URL)
     expect(attr(tag(tools, "ef-header-tools__primary"), "href")).toBe("#get")
@@ -126,7 +127,7 @@ describe("the landing page", () => {
       // The phone menu's nav, Meridian's `labels.panel`: "Menu" in both languages.
       "Menu",
       `${c.header.nav.docs}, ${lang === "id" ? "di" : "on"} ${c.header.docsPlace}`,
-      `${c.header.otherLanguage.name} (${c.header.otherLanguage.lang.toUpperCase()})`,
+      `${c.header.otherLanguage.lang.toUpperCase()}, ${c.header.otherLanguage.name} (${c.header.otherLanguage.lang.toUpperCase()})`,
       c.hero.thread.label,
       // The output of serv up in the thread is a Meridian Terminal, named by its command, in both languages.
       HERO_UP.command,
