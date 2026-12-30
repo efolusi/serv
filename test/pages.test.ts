@@ -7,11 +7,14 @@ import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
 import { COMMERCIAL_LICENSE_URL, DOCS_URL, FOUNDRY_URL, REPO_URL } from "../lib/addresses"
-import { CHAIN_LINES, COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, rightsLine, type Lang } from "../lib/landing/copy"
+import { CHAIN_LINES, COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, SWITCH_PATHS, rightsLine, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
 const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
 const attrs = (markup: string, name: string) => [...markup.matchAll(new RegExp(`${name}="([^"]*)"`, "g"))].map((m) => m[1])
+/** The opening tag of the first element whose class list holds `cls`, whatever the order of its attributes. */
+const tag = (markup: string, cls: string) => new RegExp(`<[a-z]+ [^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>`).exec(markup)?.[0] ?? ""
+const attr = (openTag: string, name: string) => new RegExp(` ${name}="([^"]*)"`).exec(openTag)?.[1]
 const decode = (value: string) => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'")
 
 describe("the landing page", () => {
@@ -60,8 +63,12 @@ describe("the landing page", () => {
   })
 
   it.each(LANGS)("writes the word mark as Serv, with a capital, in the header and the footer (%s)", (lang) => {
-    expect(html(lang).match(/<span class="sv-brand__word">Serv<\/span>/g)).toHaveLength(2)
-    expect(renderToStaticMarkup(createElement(NotFoundPage))).toContain('<span class="sv-brand__word">Serv</span>')
+    const markup = html(lang)
+    // The header's brand is Meridian's link: the mark, then the word.
+    expect(/<a [^>]*class="ef-site-header__brand"[^>]*>[\s\S]*?<\/a>/.exec(markup)?.[0].replace(/<[^>]*>/g, "")).toBe("Serv")
+    expect(markup.match(/<span class="sv-brand__word">Serv<\/span>/g)).toHaveLength(1)
+    const notFound = renderToStaticMarkup(createElement(NotFoundPage))
+    expect(/<a [^>]*class="ef-site-header__brand"[^>]*>[\s\S]*?<\/a>/.exec(notFound)?.[0].replace(/<[^>]*>/g, "")).toBe("Serv")
   })
 
   it.each(LANGS)("ends with a band whose one link is the source, since the build section above it holds the commands (%s)", (lang) => {
@@ -70,32 +77,34 @@ describe("the landing page", () => {
     expect(attrs(band, "href")).toEqual([REPO_URL])
   })
 
-  it.each(LANGS)("has the header of the standard: Product, Pricing, Docs, then language, theme, GitHub and Download (%s)", (lang) => {
+  it.each(LANGS)("has Meridian's header: Product, Pricing, Docs, then language, theme, GitHub and Build from source (%s)", (lang) => {
     const markup = html(lang)
     const c = COPY[lang]
-    const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(markup)?.[1] ?? ""
+    const nav = /<nav class="ef-site-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(markup)?.[1] ?? ""
     expect(attrs(nav, "href")).toEqual(["#top", "#pricing", DOCS_URL])
-    const words = nav.replace(/<span class="sv-tip"[^>]*>[^<]*<\/span>/g, "")
-    expect([...words.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
-    // Docs shows where it leads as text, not only in its name: in the page's language, with the English mark on /id.
-    expect(nav).toContain(`${c.header.nav.docs}<span class="sv-tip" aria-hidden="true">${c.header.docsTip}</span></a>`)
-    if (lang === "id") expect(c.header.docsTip).toContain("(bahasa Inggris)")
-    // No Download link in the nav, and Compare is not there until Serv has a page for it.
+    expect([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([c.header.nav.product, c.header.nav.pricing, c.header.nav.docs])
+    // On the landing page itself, Product is the page shown.
+    expect(nav).toMatch(/<a [^>]*aria-current="page"[^>]*>[^<]*<\/a>/)
+    // Docs names where it goes, after its word (label in name), and on /id that it is in English.
+    const docs = new RegExp(`<a [^>]*href="${DOCS_URL}"[^>]*>`).exec(nav)?.[0] ?? ""
+    expect(decode(attr(docs, "aria-label") ?? "")).toBe(`${c.header.nav.docs}, ${lang === "id" ? "di" : "on"} ${c.header.docsPlace}`)
+    // No Build link in the nav, and Compare is not there until Serv has a page for it.
     expect(nav).not.toMatch(/#get|Download|Unduh|Compare|Perbandingan/)
-    const tools = /<div class="sv-tools">([\s\S]*?)<\/div><(?:button|div)/.exec(markup)?.[1] ?? ""
-    const classes = [...tools.matchAll(/class="sv-tool ([^"]*)"/g)].map((m) => m[1].split(" ").pop())
-    expect(classes).toEqual(["sv-tool--lang", "sv-tool--theme", "sv-tool--github", "sv-tool--download"])
+
+    const tools = /<div [^>]*data-slot="header-tools"[^>]*>([\s\S]*?)<\/div><button/.exec(markup)?.[1] ?? ""
     const other = c.header.otherLanguage
-    expect(tools).toContain(`aria-label="${other.name} (${other.code})"`)
-    expect(tools).toContain(`<span aria-hidden="true">${other.code}</span><span class="sv-tip" aria-hidden="true">${other.name}</span>`)
-    expect(tools).toContain(`href="${REPO_URL}" class="sv-tool sv-tool--icon sv-tool--github" aria-label="GitHub"`)
-    // The filled tool draws Meridian's code glyph (no download arrow: there is nothing to download), then its label.
-    expect(tools).toMatch(new RegExp(`<a href="#get" class="sv-tool sv-tool--download"><span[^>]*data-slot="icon"[^>]*><svg[\\s\\S]*?</svg>\\s*</span>${c.header.download}</a>`))
-    expect(tools).not.toContain("M12 4v11M7 10l5 5 5-5M5 20h14")
-    // The menu of a phone holds the same links, then Download, then the three tools.
-    const panel = /<div id="[^"]*" class="sv-menu__panel" hidden="">([\s\S]*)<\/div><\/div><\/header>/.exec(markup)?.[1] ?? ""
-    expect(attrs(panel, "href")).toEqual(["#top", "#pricing", DOCS_URL, "#get", other.lang === "id" ? "/id" : "/", REPO_URL])
-    expect(markup).toMatch(new RegExp(`<button[^>]*class="sv-tool sv-tool--icon sv-menu__button" aria-expanded="false" aria-controls="[^"]+" aria-label="${c.header.openMenu}"`))
+    const language = tag(tools, "ef-header-tools__language")
+    expect(attr(language, "href")).toBe(SWITCH_PATHS[other.lang])
+    expect(attr(language, "hrefLang") ?? attr(language, "hreflang")).toBe(other.lang)
+    expect(attr(language, "aria-label")).toBe(`${other.name} (${other.lang.toUpperCase()})`)
+    expect(tools).toContain('data-slot="theme-toggle"')
+    expect(attr(tag(tools, "ef-header-tools__github"), "href")).toBe(REPO_URL)
+    expect(attr(tag(tools, "ef-header-tools__primary"), "href")).toBe("#get")
+    expect(tools).toContain(c.header.download)
+    // The order of the standard: language, theme, GitHub, then the primary action.
+    const order = ["ef-header-tools__language", 'data-slot="theme-toggle"', "ef-header-tools__github", "ef-header-tools__primary"].map((m) => tools.indexOf(m))
+    expect(order.every((at) => at >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
   it.each(LANGS)("writes every aria-label in the language of the page (%s)", (lang) => {
@@ -104,12 +113,13 @@ describe("the landing page", () => {
     const allowed = new Set([
       c.header.homeLabel,
       c.header.navLabel,
-      c.header.themeToLight,
-      c.header.themeToDark,
-      c.header.github,
-      c.header.docsName,
-      c.header.openMenu,
-      `${c.header.otherLanguage.name} (${c.header.otherLanguage.code})`,
+      // Meridian's own labels of the header, in the page's language.
+      "GitHub",
+      lang === "id" ? "Buka menu" : "Open menu",
+      // The phone menu's nav, Meridian's `labels.panel`: "Menu" in both languages.
+      "Menu",
+      `${c.header.nav.docs}, ${lang === "id" ? "di" : "on"} ${c.header.docsPlace}`,
+      `${c.header.otherLanguage.name} (${c.header.otherLanguage.lang.toUpperCase()})`,
       c.hero.thread.label,
       // The output of serv up in the thread is a Meridian Terminal, named by its command, in both languages.
       HERO_UP.command,
@@ -130,7 +140,7 @@ describe("the landing page", () => {
         leaves(COPY.en)
           .map(([, value]) => value)
           // The name of the other language, and GitHub, are the same words on both pages.
-          .filter((value) => value !== COPY.id.header.otherLanguage.name && value !== COPY.id.header.github),
+          .filter((value) => value !== COPY.id.header.otherLanguage.name && value !== "GitHub" && value !== "Menu"),
       )
       for (const label of labels) expect(english.has(label), label).toBe(false)
     }
@@ -274,20 +284,10 @@ describe("the landing page", () => {
     }
     const other = COPY[lang].header.otherLanguage
     // React writes the attribute as hrefLang; HTML does not care about the case.
-    expect(markup).toMatch(new RegExp(`<a href="${other.lang === "id" ? "/id" : "/"}" hreflang="${other.lang}" lang="${other.lang}"`, "i"))
-  })
-
-  it("has the switch to the other theme as a button named by its tooltip, both pairs in the markup", () => {
-    // The stylesheet shows the pair that fits the theme on <html>, so the name is right before React runs; an
-    // aria-label from React's state would name the dark theme on a dark page until hydration.
-    for (const lang of LANGS) {
-      const c = COPY[lang]
-      const button = /<button[^>]*sv-tool--theme[^>]*>[\s\S]*?<\/button>/.exec(html(lang))?.[0] ?? ""
-      expect(button).toContain('type="button"')
-      expect(button).not.toContain("aria-label=")
-      expect(button).toContain(`<span class="sv-tip"><span data-when="light">${c.header.themeToDark}</span><span data-when="dark">${c.header.themeToLight}</span></span>`)
-      expect(button.match(/<svg data-when="(light|dark)"/g)).toEqual(['<svg data-when="light"', '<svg data-when="dark"'])
-    }
+    const language = tag(markup, "ef-header-tools__language")
+    expect(attr(language, "href")).toBe(SWITCH_PATHS[other.lang])
+    expect(attr(language, "lang")).toBe(other.lang)
+    expect(language.toLowerCase()).toContain(`hreflang="${other.lang}"`)
   })
 
   it("uses plain anchors, so a click between / and /id is a full page load", () => {
@@ -326,11 +326,12 @@ describe("the 404", () => {
 
   it("has the one header of every page, its section links on the English landing page", () => {
     const markup = renderToStaticMarkup(createElement(NotFoundPage))
-    const nav = new RegExp('<nav class="sv-nav"[^>]*>([\\s\\S]*?)</nav>').exec(markup)?.[1] ?? ""
+    const nav = /<nav class="ef-site-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(markup)?.[1] ?? ""
     expect(attrs(nav, "href")).toEqual(["/#top", "/#pricing", DOCS_URL])
-    expect(markup).toContain('<a href="/#get" class="sv-tool sv-tool--download">')
-    expect(markup).toContain(`href="${REPO_URL}" class="sv-tool sv-tool--icon sv-tool--github" aria-label="GitHub"`)
-    expect(markup).toContain('class="sv-tool sv-tool--icon sv-menu__button"')
+    expect(nav).not.toContain('aria-current="page"')
+    expect(attr(tag(markup, "ef-header-tools__primary"), "href")).toBe("/#get")
+    expect(attr(tag(markup, "ef-header-tools__github"), "href")).toBe(REPO_URL)
+    expect(markup).toContain('class="ef-site-header__menu"')
   })
 })
 
@@ -345,6 +346,11 @@ describe("the error boundary of each language", () => {
     expect(markup).toContain(COPY[lang].errors.reload)
     const other: Lang = lang === "en" ? "id" : "en"
     expect(markup).not.toContain(COPY[other].errors.title)
+    // No header on this page, so it brings the skip link itself: one, first, to <main>, in its language.
+    const skip = /<a [^>]*href="#main"[^>]*>([^<]*)<\/a>/.exec(markup)
+    expect(skip?.[1]).toBe(COPY[lang].header.skipLabel)
+    expect(markup.split('href="#main"').length - 1).toBe(1)
+    expect(markup.indexOf('href="#main"')).toBeLessThan(markup.indexOf('<main id="main"'))
   })
 
   it("exists in each language group, so /id does not fall to the global one", () => {

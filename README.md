@@ -13,6 +13,15 @@ in the list, when a listed sentence is not on the page, or (with a checkout) whe
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
 prerendered at build time. The one route that is not is `/healthz` (see below).
 
+`middleware.ts` picks the language of a visit to a page without `/id`, the one rule of every Efolusi site (Meridian's
+`@efolusi/meridian/lang`): the `lang` cookie, then the browser language, then the country, then English. A reader whose
+choice is Indonesian goes `307` to the same page under `/id`, with `Cache-Control: private, no-store`. Reading `/id`
+stores `id`; `/en` and `/en/*` go `308` to the page without `/en` and store `en`, which is where the header's language
+button points. `test/middleware.test.ts` covers each step.
+
+The header is Meridian's `SiteHeader` (`components/features/landing/site-header.tsx` gives it the copy): the links,
+then its tools as data, the language, the theme, GitHub and the primary action, Build from source.
+
 - `app/`: the pages, the social cards (`app/og/<lang>.png`), `robots.txt`, the sitemap, the files for AI agents (below) and `/healthz`.
 - `components/features/landing/`: the landing page, its stylesheet, the 404 and the error body.
 - `lib/addresses.ts`: every address the site shows. No other file spells a host out; `test/addresses.test.ts` keeps each link on a host that answers.
@@ -49,7 +58,7 @@ both and past no third part; the heading of the hero shows from the first frame,
 seconds, nothing waits hidden under reduced motion, and the layout never shifts (CLS 0); the page never scrolls
 sideways at 320, 390 and 430 px, menu closed or open; a button under running text stands at least
 16 px below it and a Coming soon chip 12 px above its title; every item of the limits is as wide as the others; the
-header has the nav, the tools, the boxes and the phone menu of the Efolusi header standard. It needs the site running:
+header is Meridian's, with Serv's links and tools. It needs the site running:
 
 ```bash
 pnpm run build && pnpm exec next start -p 3000 &

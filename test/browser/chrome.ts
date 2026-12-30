@@ -146,6 +146,9 @@ export class Chrome {
       }
       this.listeners.add(f)
     })
+    // Each tab starts as a new visitor: the site stores the reader's language in a cookie (middleware.ts), and a
+    // cookie left by an earlier tab on /id would send / to /id.
+    await tab.send("Network.clearBrowserCookies")
     await tab.send("Page.navigate", { url })
     await loaded
     await tab.ev("document.fonts.ready.then(() => 1)")

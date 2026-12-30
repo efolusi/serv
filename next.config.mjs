@@ -5,8 +5,9 @@
  * Every page is prerendered, so there is no request to mint a nonce for. Next writes its page data
  * into the page as inline scripts (`self.__next_f.push(...)`), and the page sets its theme with one
  * more (lib/theme.ts): those need `'unsafe-inline'` in `script-src`. What that costs is bounded: the
- * site has no sign-in, no input that is written back into a page, no request to an API and no cookie,
- * so an injected script would have nothing to read and nowhere to send it. `script-src-attr 'none'`
+ * site has no sign-in, no input that is written back into a page, no request to an API, and its only
+ * cookies hold two public choices, `lang` (middleware.ts) and `efolusi_theme` (Meridian's theme button),
+ * so an injected script would have nothing secret to read and nowhere to send it. `script-src-attr 'none'`
  * still refuses inline event handlers, and nothing else is open: no framing, no other origin for
  * scripts, styles, fonts, images or requests, no plugin, no changed base address, no form sent
  * elsewhere.

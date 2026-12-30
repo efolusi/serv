@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { SkipLink } from "@efolusi/meridian/navigation/SkipLink.js"
 import { COPY, type Lang } from "@/lib/landing/copy"
 
 import "@/components/features/landing/landing.css"
@@ -18,6 +19,8 @@ export function ErrorBody({ lang, error, reset }: { lang: Lang; error: Error & {
 
   return (
     <div className="sv">
+      {/* No header here, so the page brings Meridian's skip link itself, in the page's language. */}
+      <SkipLink href="#main">{COPY[lang].header.skipLabel}</SkipLink>
       <main id="main" tabIndex={-1} className="sv-main">
         <section className="sv-notice">
           <h1>{t.title}</h1>
