@@ -30,16 +30,14 @@ describe("the page on a phone", () => {
           await tab.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true })
           const closed = await tab.ev<{ scroll: number; client: number }>(WIDE)
           expect(closed.scroll, `${at}, menu closed`).toBe(closed.client)
-          // The button works once the page is hydrated.
-          let ready = false
-          for (let i = 0; i < 50 && !ready; i++) {
-            ready = await tab.ev<boolean>("document.querySelector('.sv-menu__button').hasAttribute('aria-expanded')")
-            if (!ready) await new Promise((r) => setTimeout(r, 100))
+          // The button works once the page is hydrated: press it until the panel opens.
+          let opened = false
+          for (let i = 0; i < 50 && !opened; i++) {
+            await tab.ev("document.querySelector('.ef-site-header__menu').getAttribute('aria-expanded') === 'false' && document.querySelector('.ef-site-header__menu').click()")
+            await new Promise((r) => setTimeout(r, 100))
+            opened = await tab.ev<boolean>("document.querySelector('.ef-site-header__panel').hasAttribute('data-open')")
           }
-          expect(ready, `${at}: not hydrated`).toBe(true)
-          await tab.ev("document.querySelector('.sv-menu__button').click()")
-          await new Promise((r) => setTimeout(r, 300))
-          expect(await tab.ev<boolean>("!document.querySelector('.sv-menu__panel').hidden"), `${at}: the menu did not open`).toBe(true)
+          expect(opened, `${at}: the menu did not open`).toBe(true)
           const open = await tab.ev<{ scroll: number; client: number }>(WIDE)
           expect(open.scroll, `${at}, menu open`).toBe(open.client)
         } finally {

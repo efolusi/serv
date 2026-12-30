@@ -51,8 +51,8 @@ describe("copy", () => {
   it("names its own language and the other one", () => {
     expect(COPY.en.htmlLang).toBe("en")
     expect(COPY.id.htmlLang).toBe("id")
-    expect(COPY.en.header.otherLanguage).toEqual({ code: "ID", name: "Bahasa Indonesia", lang: "id" })
-    expect(COPY.id.header.otherLanguage).toEqual({ code: "EN", name: "English", lang: "en" })
+    expect(COPY.en.header.otherLanguage).toEqual({ name: "Bahasa Indonesia", lang: "id" })
+    expect(COPY.id.header.otherLanguage).toEqual({ name: "English", lang: "en" })
   })
 
   it("names no version of Serv while serv has no tag, and never the commit, in both languages", () => {
@@ -338,18 +338,12 @@ describe("no sentence promises more than serv does", () => {
     expect(COPY.en.runs.entries.slice(0, 3).map((entry) => entry.title)).toEqual(["Go compiled to WebAssembly", "A Linux program", "Container images and compose files"])
   })
 
-  it("names the header as the header standard does: Product, Pricing, Docs (Compare waits for its page), GitHub and Download", () => {
+  it("names the header as the header standard does: Product, Pricing, Docs (Compare waits for its page), GitHub and Build from source", () => {
     expect(COPY.en.header.nav).toEqual({ product: "Product", pricing: "Pricing", docs: "Docs" })
     expect(COPY.id.header.nav).toEqual({ product: "Produk", pricing: "Harga", docs: "Dokumentasi" })
-    expect([COPY.en.header.github, COPY.en.header.download, COPY.en.header.openMenu, COPY.en.header.closeMenu]).toEqual(["GitHub", "Build from source", "Open menu", "Close menu"])
-    expect([COPY.id.header.github, COPY.id.header.download, COPY.id.header.openMenu, COPY.id.header.closeMenu]).toEqual(["GitHub", "Bangun dari kode sumber", "Buka menu", "Tutup menu"])
-    // The Docs link says what it opens: the README on GitHub, which holds the guide and links the two docs.
-    expect(COPY.en.header.docsName).toBe("Docs, the README on GitHub")
-    expect(COPY.id.header.docsName).toBe("Dokumentasi, README di GitHub (bahasa Inggris)")
-    // The same, as the text a sighted reader sees: the tooltip in the bar, the words after Docs in the phone menu.
-    expect([COPY.en.header.docsTip, COPY.id.header.docsTip]).toEqual(["The README on GitHub", "README di GitHub (bahasa Inggris)"])
-    // The name of a link holds its visible word (WCAG 2.5.3, label in name).
-    for (const lang of LANGS) expect(COPY[lang].header.docsName.startsWith(COPY[lang].header.nav.docs)).toBe(true)
+    expect([COPY.en.header.download, COPY.id.header.download]).toEqual(["Build from source", "Bangun dari kode sumber"])
+    // The Docs link names where it goes (Meridian's `offsite`: "Docs, on GitHub"), and on /id that it is in English.
+    expect([COPY.en.header.docsPlace, COPY.id.header.docsPlace]).toEqual(["GitHub", "GitHub (bahasa Inggris)"])
     expect(COPY.en.header.homeLabel).toBe("Serv home")
     expect(COPY.id.header.homeLabel).toBe("Beranda Serv")
   })
@@ -483,8 +477,7 @@ describe("links to files in English", () => {
   it("say so on the Indonesian page, and only there", () => {
     const id = COPY.id
     const marked = [
-      id.header.docsName,
-      id.header.docsTip,
+      id.header.docsPlace,
       id.runs.entries[2].more?.label ?? "",
       id.pricing.licenceLink,
       id.get.agentLink,
