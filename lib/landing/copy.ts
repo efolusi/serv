@@ -39,13 +39,14 @@ export type Lang = "en" | "id"
 
 export const LANGS: readonly Lang[] = ["en", "id"]
 
-export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
-
 /**
- * Where the header's language button goes. English is `/en`: middleware.ts stores the choice and moves the reader to `/`,
- * so a reader whose cookie said `id` is not sent straight back to `/id`.
+ * The page of each language. Both are fixed addresses that never redirect by visitor; the language button links the
+ * other one. `/` only picks one of them (middleware.ts).
  */
-export const SWITCH_PATHS: Record<Lang, string> = { en: "/en", id: "/id" }
+export const PATHS: Record<Lang, string> = { en: "/en", id: "/id" }
+
+/** The picker: the `x-default` of hreflang, which sends each reader to the page of their language. */
+export const PICKER_PATH = "/"
 
 /** The commit of serv whose source, docs and output the page was checked against. */
 export const CHECKED_COMMIT = "5b80134"

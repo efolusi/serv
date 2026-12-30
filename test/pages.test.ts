@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
+import { downloadGlyph } from "@efolusi/meridian/icons/download.js"
 import { describe, expect, it } from "vitest"
 import ErrorEn from "../app/(en)/error"
 import ErrorId from "../app/(id)/error"
 import { LandingPage } from "../components/features/landing/landing-page"
 import { NotFoundPage } from "../components/features/landing/not-found-page"
 import { COMMERCIAL_LICENSE_URL, DOCS_URL, FOUNDRY_URL, REPO_URL } from "../lib/addresses"
-import { CHAIN_LINES, COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, SWITCH_PATHS, rightsLine, type Lang } from "../lib/landing/copy"
+import { CHAIN_LINES, COPY, ENTRY_BOXES, HERO_UP, LANGS, PRIVATE_BOXES, PATHS, rightsLine, type Lang } from "../lib/landing/copy"
 import { BOX_STEPS, leaves } from "./support"
 
 const html = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
@@ -94,12 +96,17 @@ describe("the landing page", () => {
     const tools = /<div [^>]*data-slot="header-tools"[^>]*>([\s\S]*?)<\/div><button/.exec(markup)?.[1] ?? ""
     const other = c.header.otherLanguage
     const language = tag(tools, "ef-header-tools__language")
-    expect(attr(language, "href")).toBe(SWITCH_PATHS[other.lang])
+    expect(attr(language, "href")).toBe(PATHS[other.lang])
     expect(attr(language, "hrefLang") ?? attr(language, "hreflang")).toBe(other.lang)
     expect(attr(language, "aria-label")).toBe(`${other.name} (${other.lang.toUpperCase()})`)
     expect(tools).toContain('data-slot="theme-toggle"')
     expect(attr(tag(tools, "ef-header-tools__github"), "href")).toBe(REPO_URL)
     expect(attr(tag(tools, "ef-header-tools__primary"), "href")).toBe("#get")
+    // Build from source draws the code icon before its label, not Meridian's default download icon.
+    const primaryAt = tools.indexOf(tag(tools, "ef-header-tools__primary"))
+    const primary = tools.slice(primaryAt, tools.indexOf("</a>", primaryAt))
+    expect(primary).toContain(codeGlyph.svg.match(/<path d="[^"]+"/)?.[0])
+    expect(primary).not.toContain(downloadGlyph.svg.match(/<path d="[^"]+"/)?.[0])
     expect(tools).toContain(c.header.download)
     // The order of the standard: language, theme, GitHub, then the primary action.
     const order = ["ef-header-tools__language", 'data-slot="theme-toggle"', "ef-header-tools__github", "ef-header-tools__primary"].map((m) => tools.indexOf(m))
@@ -285,7 +292,7 @@ describe("the landing page", () => {
     const other = COPY[lang].header.otherLanguage
     // React writes the attribute as hrefLang; HTML does not care about the case.
     const language = tag(markup, "ef-header-tools__language")
-    expect(attr(language, "href")).toBe(SWITCH_PATHS[other.lang])
+    expect(attr(language, "href")).toBe(PATHS[other.lang])
     expect(attr(language, "lang")).toBe(other.lang)
     expect(language.toLowerCase()).toContain(`hreflang="${other.lang}"`)
   })
@@ -320,16 +327,16 @@ describe("the 404", () => {
     expect(markup).toContain(COPY.en.notFound.title)
     expect(markup).toContain(`<section class="sv-notice" lang="id">`)
     expect(markup).toContain(COPY.id.notFound.title)
-    expect(markup).toContain('href="/"')
+    expect(markup).toContain('href="/en"')
     expect(markup).toContain('href="/id"')
   })
 
   it("has the one header of every page, its section links on the English landing page", () => {
     const markup = renderToStaticMarkup(createElement(NotFoundPage))
     const nav = /<nav class="ef-site-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(markup)?.[1] ?? ""
-    expect(attrs(nav, "href")).toEqual(["/#top", "/#pricing", DOCS_URL])
+    expect(attrs(nav, "href")).toEqual(["/en#top", "/en#pricing", DOCS_URL])
     expect(nav).not.toContain('aria-current="page"')
-    expect(attr(tag(markup, "ef-header-tools__primary"), "href")).toBe("/#get")
+    expect(attr(tag(markup, "ef-header-tools__primary"), "href")).toBe("/en#get")
     expect(attr(tag(markup, "ef-header-tools__github"), "href")).toBe(REPO_URL)
     expect(markup).toContain('class="ef-site-header__menu"')
   })

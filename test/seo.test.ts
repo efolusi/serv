@@ -20,7 +20,7 @@ describe("the metadata of a landing page", () => {
 
   it("lists both languages and a default as alternates, the same on both pages", () => {
     for (const lang of LANGS) {
-      expect(landingMetadata(lang).alternates?.languages).toEqual({ en: "/", id: "/id", "x-default": "/" })
+      expect(landingMetadata(lang).alternates?.languages).toEqual({ en: "/en", id: "/id", "x-default": "/" })
     }
   })
 
@@ -54,9 +54,9 @@ describe("robots.txt and the sitemap", () => {
     expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
     expect(robots.sitemap).toBe("https://serv.efolusi.com/sitemap.xml")
     const sitemap = (await import("../app/sitemap")).default()
-    expect(sitemap.map((entry) => entry.url)).toEqual(["https://serv.efolusi.com/", "https://serv.efolusi.com/id"])
+    expect(sitemap.map((entry) => entry.url)).toEqual(["https://serv.efolusi.com/en", "https://serv.efolusi.com/id"])
     for (const entry of sitemap) {
-      expect(entry.alternates?.languages).toEqual({ en: "https://serv.efolusi.com/", id: "https://serv.efolusi.com/id" })
+      expect(entry.alternates?.languages).toEqual({ en: "https://serv.efolusi.com/en", id: "https://serv.efolusi.com/id", "x-default": "https://serv.efolusi.com/" })
     }
   })
 

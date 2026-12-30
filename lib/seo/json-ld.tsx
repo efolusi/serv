@@ -12,7 +12,7 @@
  *   has none (a tagged release is Coming soon on the page). It is added with the first tag, from that tag.
  */
 import { EFOLUSI_URL, LICENSE_URL, REPO_URL, SITE_HOST } from "../addresses"
-import { COPY, type Lang } from "../landing/copy"
+import { COPY, PATHS, type Lang } from "../landing/copy"
 import { CLI_HOLDER, LEGAL_ENTITY } from "../legal"
 
 const SITE = `https://${SITE_HOST}`
@@ -39,7 +39,7 @@ export function homeGraph(lang: Lang) {
         "@id": `${SITE}/#software`,
         name: "Serv",
         description: COPY[lang].meta.description,
-        url: SITE,
+        url: `${SITE}${PATHS[lang]}`,
         applicationCategory: "DeveloperApplication",
         operatingSystem: OPERATING_SYSTEM,
         license: LICENSE_URL,

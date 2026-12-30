@@ -1,7 +1,8 @@
 import { SiteHeader as MeridianSiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
+import { codeGlyph } from "@efolusi/meridian/icons/code.js"
 import { BrandMark } from "@/components/shared/brand-mark"
 import { DOCS_URL, REPO_URL } from "@/lib/addresses"
-import { SWITCH_PATHS, type Copy } from "@/lib/landing/copy"
+import { PATHS, type Copy } from "@/lib/landing/copy"
 
 /**
  * The header of every page: Meridian's SiteHeader, the one header of every Efolusi product site. This file only
@@ -11,7 +12,7 @@ import { SWITCH_PATHS, type Copy } from "@/lib/landing/copy"
  *
  * Targets: Product is the top of the landing page, Pricing the section of its money facts, Docs the README of
  * the repository (the guide, which links the two docs), the primary action the section that builds Serv from source.
- * The language button goes to SWITCH_PATHS: `/en` for English, which stores the choice and moves to `/` (middleware.ts).
+ * The language button links the same page in the other language (PATHS).
  */
 export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base?: string }) {
   const other = c.header.otherLanguage
@@ -34,9 +35,10 @@ export function SiteHeader({ c, home, base = "" }: { c: Copy; home: string; base
         { label: c.header.nav.docs, href: DOCS_URL, offsite: c.header.docsPlace },
       ]}
       tools={{
-        language: { code: other.lang, href: SWITCH_PATHS[other.lang], name: other.name },
+        language: { code: other.lang, href: PATHS[other.lang], name: other.name },
         github: REPO_URL,
-        primary: { label: c.header.download, href: `${base}#get` },
+        // The code icon, not the download icon: the action builds Serv from source, there is nothing to download.
+        primary: { label: c.header.download, href: `${base}#get`, icon: codeGlyph },
       }}
     />
   )

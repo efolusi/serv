@@ -19,7 +19,7 @@
     "check:build": "SERV_BUILD_DIR=${SERV_BUILD_DIR:-.next} vitest run test/build-output.test.ts"
   },
   "dependencies": {
-    "@efolusi/meridian": "2.21.0",
+    "@efolusi/meridian": "2.21.1",
     "next": "16.4.5",
     "react": "19.2.1",
     "react-dom": "19.2.1"

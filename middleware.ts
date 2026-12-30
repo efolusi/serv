@@ -1,52 +1,50 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/meridian/lang"
+import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
+import { DOCS_URL } from "@/lib/addresses"
 
 /**
- * The language rule of every Efolusi site (Meridian's guidelines/language.md, pattern A: English at `/`).
+ * The language rule of every Efolusi site (Meridian's guidelines/language.md, URL scheme B).
  *
- * - `/en` and `/en/*` move for good (308) to the same page without `/en` and store `en`. The header's language
- *   button links there, so a reader whose cookie said `id` is not sent straight back to `/id`.
- * - `/id` and `/id/*` store `id`.
- * - Any other page picks the language: the `lang` cookie, then the browser's `Accept-Language`, then the country
- *   (`cf-ipcountry`), then English. A reader whose choice is `id` goes 307 to the same page under `/id`; that
- *   answer depends on the reader, so no shared cache keeps it (`Cache-Control: private, no-store`). An English
- *   reader stays and the page says it varies by cookie and browser language.
+ * - `/en`, `/en/*`, `/id` and `/id/*` are fixed pages: they never redirect by visitor, and opening one stores its
+ *   language in the browser.
+ * - `/` is the only page that guesses: the `lang` cookie, then the browser's `Accept-Language`, then the country
+ *   (`cf-ipcountry`), then English. It answers 307 to `/en` or `/id`; that answer depends on the reader, so no shared
+ *   cache keeps it (`Cache-Control: private, no-store`).
+ * - `/docs` and `/pricing`, bare or under a language, are short addresses of the parts the header links: Docs, the
+ *   README the header's Docs link opens, and Pricing, the section of the page in that language (308, the same for
+ *   every reader).
+ * - Any other page is an old English address from before the prefix: it moves for good (308) to the same page
+ *   under `/en`.
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
-    const url = request.nextUrl.clone()
-    url.pathname = pathname.slice(3) || "/"
-    const res = NextResponse.redirect(url, 308)
-    // A 308 without cache headers is kept for good; the browser would then skip this answer and never store en again.
-    res.headers.set("Cache-Control", "private, no-store")
-    res.headers.append("Set-Cookie", languageCookie("en"))
-    return res
-  }
+  const short = shortAddress(pathname)
+  if (short) return NextResponse.redirect(short.startsWith("/") ? new URL(short, request.nextUrl) : short, 308)
 
-  if (pathname === "/id" || pathname.startsWith("/id/")) {
-    const res = NextResponse.next()
-    res.headers.append("Set-Cookie", languageCookie("id"))
-    return res
-  }
+  // A page in a language is the same for every reader and is cached publicly, so its answer sets no cookie: the page
+  // stores its language in the browser (components/shared/remember-language.tsx).
+  if (/^\/(en|id)(\/|$)/.test(pathname)) return NextResponse.next()
 
-  const { lang, source } = chooseLanguage(request)
-  if (lang === "id") {
-    const url = request.nextUrl.clone()
-    url.pathname = pathname === "/" ? "/id" : `/id${pathname}`
+  const url = request.nextUrl.clone()
+  if (pathname === "/") {
+    url.pathname = `/${chooseLanguage(request).lang}`
     const res = NextResponse.redirect(url, 307)
     for (const [key, value] of Object.entries(guessRedirectHeaders())) res.headers.set(key, value)
     return res
   }
 
-  const res = NextResponse.next()
-  res.headers.set("Vary", "Cookie, Accept-Language")
-  res.headers.set("Cache-Control", "private, no-cache")
-  if (source !== "cookie") res.headers.append("Set-Cookie", languageCookie("en"))
-  return res
+  url.pathname = `/en${pathname}`
+  return NextResponse.redirect(url, 308)
 }
 
-// Pages only: not Next's own files, not a file with an extension (icons, robots.txt, llms.txt, the social cards),
-// and not /healthz, which has no language.
-export const config = { matcher: ["/((?!_next|healthz|.*\\..*).*)"] }
+/** Where a short address goes: `/docs` to the README, `/pricing` to the section of the page; null for any other page. */
+function shortAddress(pathname: string): string | null {
+  const m = /^(?:\/(en|id))?\/(docs|pricing)\/?$/.exec(pathname)
+  if (!m) return null
+  return m[2] === "docs" ? DOCS_URL : `/${m[1] ?? "en"}#pricing`
+}
+
+// Pages only: not Next's own files and pages (they start with _), not a file with an extension (icons, robots.txt,
+// llms.txt, the social cards), and not /healthz, which has no language.
+export const config = { matcher: ["/((?!_|healthz|.*\\..*).*)"] }

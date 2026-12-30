@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { PATHS } from "@/lib/landing/copy"
+import { PATHS, PICKER_PATH } from "@/lib/landing/copy"
 import { PRODUCTION_HOST, isProductionHost } from "@/lib/seo/hosts"
 
 /**
@@ -18,6 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: url(path),
     changeFrequency: "weekly" as const,
     priority: 1,
-    alternates: { languages: { en: url(PATHS.en), id: url(PATHS.id) } },
+    alternates: { languages: { en: url(PATHS.en), id: url(PATHS.id), "x-default": url(PICKER_PATH) } },
   }))
 }

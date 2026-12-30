@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { siteOrigin } from "../seo/hosts"
-import { COPY, PATHS, type Lang } from "./copy"
+import { COPY, PATHS, PICKER_PATH, type Lang } from "./copy"
 import { OG_PATHS, OG_SIZE } from "./og"
 
 /**
@@ -65,7 +65,7 @@ export function landingMetadata(lang: Lang): Metadata {
     description: meta.description,
     alternates: {
       canonical: PATHS[lang],
-      languages: { en: PATHS.en, id: PATHS.id, "x-default": PATHS.en },
+      languages: { en: PATHS.en, id: PATHS.id, "x-default": PICKER_PATH },
     },
     // An openGraph or twitter object replaces the one of the layout, it does not
     // merge with it: the card is named again here.

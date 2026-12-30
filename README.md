@@ -3,7 +3,7 @@
 The website of serv: the landing page of the open-source command line and node (https://github.com/sgnd/serv).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `serv` (`wrangler.jsonc`) on `serv.efolusi.com`.
 
-The landing page is English at `/` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. There is no
+The landing page is English at `/en` and Indonesian at `/id`. All its text is in `lib/landing/copy.ts`. There is no
 release of Serv yet: the page is checked against one commit (`CHECKED_COMMIT`), names no version (none has a tag)
 and says how to build Serv from source, in one sequence. Every command, flag, number and line of sample output on the page is read from the source and the docs of
 that commit by `test/cli-source.test.ts`. Every sentence of the page, in both languages, is listed in `test/page-facts.ts`
@@ -13,11 +13,21 @@ in the list, when a listed sentence is not on the page, or (with a checkout) whe
 Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is right on both and every page is
 prerendered at build time. The one route that is not is `/healthz` (see below).
 
-`middleware.ts` picks the language of a visit to a page without `/id`, the one rule of every Efolusi site (Meridian's
-`@efolusi/meridian/lang`): the `lang` cookie, then the browser language, then the country, then English. A reader whose
-choice is Indonesian goes `307` to the same page under `/id`, with `Cache-Control: private, no-store`. Reading `/id`
-stores `id`; `/en` and `/en/*` go `308` to the page without `/en` and store `en`, which is where the header's language
-button points. `test/middleware.test.ts` covers each step.
+`middleware.ts` holds the addresses, the one rule of every Efolusi site (Meridian's `@efolusi/meridian/lang`, address
+scheme B):
+
+| Address | Answer |
+|---|---|
+| `/en`, `/en/*`, `/id`, `/id/*` | the page, the same for every reader: never redirected by visitor, its own canonical address |
+| `/` | `307` to `/en` or `/id`, with `Cache-Control: private, no-store`: the `lang` cookie, then the browser language, then the country, then English |
+| `/docs`, `/en/docs`, `/id/docs` | `308` to the README, where the header's Docs link goes |
+| `/pricing`, `/en/pricing`, `/id/pricing` | `308` to `#pricing` of the page in that language (English when bare) |
+| any other address without a prefix | `308` to the same address under `/en` (the English addresses from before the prefix) |
+
+Each page names `/en` and `/id` as its hreflang alternates and `/` as `x-default`, as the sitemap does. No answer of a
+page sets a cookie, since the pages are cached publicly: the page stores its language in the browser
+(`components/shared/remember-language.tsx`), and the header's language button links the same page in the other
+language. `test/middleware.test.ts` covers each kind of address.
 
 The header is Meridian's `SiteHeader` (`components/features/landing/site-header.tsx` gives it the copy): the links,
 then its tools as data, the language, the theme, GitHub and the primary action, Build from source.
