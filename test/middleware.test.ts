@@ -66,6 +66,54 @@ describe("a page in a language", () => {
   })
 })
 
+describe("a landing page for an AI agent", () => {
+  const BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  const varyOf = (res: Response) => (res.headers.get("vary") ?? "").split(", ")
+
+  it("answers its Markdown copy when Accept ranks text/markdown first, and lets no cache store it", () => {
+    for (const path of ["/en", "/id"]) {
+      for (const accept of ["text/markdown", "text/markdown, text/html;q=0.9, */*;q=0.1"]) {
+        const res = visit(path, { accept })
+        expect(res.headers.get("x-middleware-rewrite"), `${path} ${accept}`).toBe(`https://serv.efolusi.com${path}.md`)
+        expect(res.headers.get("cache-control"), path).toBe("private, no-store")
+        expect(varyOf(res), path).toContain("Accept")
+      }
+    }
+  })
+
+  it("answers the page to a browser, to a client with no choice and to one that ranks HTML first", () => {
+    for (const path of ["/en", "/id"]) {
+      for (const headers of [{ accept: BROWSER }, { accept: "*/*" }, {}, { accept: "text/html, text/markdown;q=0.5" }] as Record<string, string>[]) {
+        const res = visit(path, headers)
+        expect(res.headers.get("x-middleware-rewrite"), `${path} ${headers.accept}`).toBeNull()
+        // The page stays cached publicly: the rule adds no Cache-Control of its own.
+        expect(res.headers.get("cache-control"), path).toBeNull()
+        expect(varyOf(res), path).toContain("Accept")
+      }
+    }
+  })
+
+  it("keeps the headers Next varies a page by, which this Vary replaces on the Worker", () => {
+    for (const accept of [BROWSER, "text/markdown"]) {
+      expect(varyOf(visit("/en", { accept }))).toEqual(["RSC", "Next-Router-State-Tree", "Next-Router-Prefetch", "Next-Router-Segment-Prefetch", "Next-Url", "Accept"])
+    }
+  })
+
+  it("names llms.txt, the Markdown copy and the skills index in the Link header of the page", () => {
+    for (const path of ["/en", "/id"]) {
+      expect(visit(path, { accept: BROWSER }).headers.get("link"), path).toBe(
+        `</llms.txt>; rel="describedby"; type="text/plain", <${path}.md>; rel="alternate"; type="text/markdown", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"`,
+      )
+    }
+  })
+
+  it("leaves a page that is not there alone: it has no Markdown copy", () => {
+    const res = visit("/en/no-such-page", { accept: "text/markdown" })
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull()
+    expect(res.headers.get("link")).toBeNull()
+  })
+})
+
 describe("an old English address without a prefix", () => {
   it("moves for good to the same page under /en, whatever the visitor's language", () => {
     for (const [from, to] of [["/no-such-page", "/en/no-such-page"], ["/a/b", "/en/a/b"]]) {
@@ -108,7 +156,7 @@ describe("the paths the rule reads", () => {
   const matcher = new RegExp(`^${config.matcher[0]}$`)
   it("covers pages, and leaves Next's files, files with an extension and /healthz alone", () => {
     for (const path of ["/", "/id", "/en", "/en/pricing", "/pricing"]) expect(matcher.test(path), path).toBe(true)
-    for (const path of ["/_next/static/x.js", "/_not-found", "/robots.txt", "/llms.txt", "/og/en.png", "/icon.svg", "/healthz"])
+    for (const path of ["/_next/static/x.js", "/_not-found", "/robots.txt", "/llms.txt", "/en.md", "/id.md", "/og/en.png", "/icon.svg", "/healthz"])
       expect(matcher.test(path), path).toBe(false)
   })
 })

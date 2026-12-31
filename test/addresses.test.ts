@@ -72,9 +72,8 @@ describe("addresses", () => {
   it("sends every address the source names to a host on the list", () => {
     const unknown = scanned().flatMap((file) =>
       hostsIn(readFileSync(file, "utf8"))
-        // The xmlns of an SVG, the schema of a config file, the vocabulary of the JSON-LD and the schema of the
-        // agent skills index name a standard, not a link.
-        .filter((host) => !["www.w3.org", "json.schemastore.org", "schema.org", "schemas.agentskills.io"].includes(host))
+        // The xmlns of an SVG, the schema of a config file and the vocabulary of the JSON-LD name a standard, not a link.
+        .filter((host) => !["www.w3.org", "json.schemastore.org", "schema.org"].includes(host))
         .filter((host) => !HOSTS.has(host) && !isOwnComputer(host))
         .map((host) => `${file}: ${host}`),
     )

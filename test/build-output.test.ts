@@ -26,8 +26,10 @@ const ROUTES = [
   "/_not-found",
   "/apple-icon.png",
   "/en",
+  "/en.md",
   "/icon.svg",
   "/id",
+  "/id.md",
   "/llms-full.txt",
   "/llms.txt",
   "/og/en.png",
@@ -129,8 +131,11 @@ describe.skipIf(!DIR)("the build output", () => {
   // The answers of the agent routes as the Next build stored them (server/app/<route>.body and .meta). The Worker
   // build keeps them in its own cache layout; there the prerender list above is what is checked.
   it.skipIf(worker).each([
+    ["/robots.txt", "text/plain; charset=utf-8", "User-agent: *\nContent-Signal: "],
     ["/llms.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
     ["/llms-full.txt", "text/plain; charset=utf-8", "# Serv\n\n> "],
+    ["/en.md", "text/markdown; charset=utf-8", '---\ntitle: "Serv · Run apps'],
+    ["/id.md", "text/markdown; charset=utf-8", '---\ntitle: "Serv · Jalankan aplikasi'],
     ["/.well-known/agent-skills/index.json", "application/json", '{"$schema":"https://schemas.agentskills.io/discovery/0.2.0/schema.json"'],
     ["/.well-known/agent-skills/serv/SKILL.md", "text/markdown; charset=utf-8", "---\nname: serv\n"],
   ])("stored %s with its content type and its text", (route, type, start) => {
@@ -138,6 +143,13 @@ describe.skipIf(!DIR)("the build output", () => {
     expect(meta.status ?? 200).toBe(200)
     expect(meta.headers["content-type"]).toBe(type)
     expect(readFileSync(join(dir, "server/app", `${route.slice(1)}.body`), "utf8").startsWith(start)).toBe(true)
+  })
+
+  // The middleware sets the Link header of a landing page, and on the Worker it takes the place of one the build stored
+  // (React writes font and style preloads there). So the build must store none, or the page would lose them.
+  it.skipIf(worker).each(["/en", "/id"])("stored no Link header with %s, which the one for AI agents would replace", (route) => {
+    const meta = JSON.parse(readFileSync(join(dir, "server/app", `${route.slice(1)}.meta`), "utf8")) as { headers?: Record<string, string> }
+    expect(Object.keys(meta.headers ?? {}).map((key) => key.toLowerCase())).not.toContain("link")
   })
 
   it("has a /_global-error that is Next's own default page, or else ours and inside the policy", () => {

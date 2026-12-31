@@ -1,3 +1,4 @@
+import { jsonLdScript } from "@efolusi/meridian/agent"
 import { createElement, type ComponentType, type ReactElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
@@ -6,7 +7,6 @@ import EnglishHome from "../app/(en)/en/page"
 import IndonesianLayout from "../app/(id)/layout"
 import IndonesianHome from "../app/(id)/id/page"
 import { COPY, PATHS, type Lang } from "../lib/landing/copy"
-import { jsonForScript } from "../lib/seo/json-ld"
 import { haveCli, source } from "./cli-checkout"
 
 // The structured data of the two home pages, read from the HTML each page renders inside its layout, the way
@@ -82,7 +82,7 @@ describe("the JSON-LD of the home pages", () => {
 
 describe("the JSON of a script element", () => {
   it("escapes a closing script tag in a text, and still parses to the same text", () => {
-    const json = jsonForScript({ name: "a</script><script>alert(1)</script>b" })
+    const json = jsonLdScript({ name: "a</script><script>alert(1)</script>b" })
     expect(json).toBe('{"name":"a\\u003c/script>\\u003cscript>alert(1)\\u003c/script>b"}')
     expect(json).not.toContain("<")
     expect(JSON.parse(json)).toEqual({ name: "a</script><script>alert(1)</script>b" })
